@@ -20,8 +20,8 @@ export const PLAYER = {
   stepHeight: 0.3,
 } as const;
 
-/** Below this the player has left the level and is put back at the start. */
-const KILL_HEIGHT = -5;
+/** Below this the player has left the level and is put back at the start. The tunnel floors are at -8. */
+export const KILL_HEIGHT = -20;
 
 export interface PlayerInput {
   /** Wanted direction in world space, length 0 to 1. */

@@ -1,4 +1,4 @@
-import { EDGES, NODES } from './city';
+import { EDGES, NODES, heightAt } from './city';
 
 export interface RoutePoint {
   x: number;
@@ -12,72 +12,77 @@ export interface OnRoad extends RoutePoint {
   distance: number;
 }
 
-/** Routes keep to the streets unless the traveller or the goal is already underground. */
-const TUNNEL_COST = 6;
+/** Anyone lower than this is on a ramp or in a tunnel. Anyone higher is on the streets. */
+const UNDERGROUND = -1;
 
-/** The nearest point on any road. `streets` leaves out the tunnels. */
-export function nearestRoad(p: { x: number; y?: number; z: number }, streets = false): OnRoad {
+type Place = { x: number; y?: number; z: number };
+
+const fromTo = (a: RoutePoint, b: RoutePoint) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+/** The nearest point on any road, as seen on the map. `streets` leaves out the tunnels, and so does a place without a height. */
+export function nearestRoad(p: Place, streets = false): OnRoad {
+  const under = !streets && p.y !== undefined && p.y < UNDERGROUND;
   const best: OnRoad = { x: 0, y: 0, z: 0, edge: -1, distance: Infinity };
   EDGES.forEach((e, i) => {
-    if (streets && e.under) return;
+    if (e.under !== under) return;
     const a = NODES[e.a]!;
     const b = NODES[e.b]!;
-    const [dx, dy, dz] = [b.x - a.x, b.y - a.y, b.z - a.z];
-    // Without a height, tunnels are never the nearest road.
-    const py = p.y ?? a.y;
-    const t = Math.min(1, Math.max(0, ((p.x - a.x) * dx + (py - a.y) * dy + (p.z - a.z) * dz) / (dx * dx + dy * dy + dz * dz)));
-    const [x, y, z] = [a.x + dx * t, a.y + dy * t, a.z + dz * t];
-    // Height counts for more, so a street above a tunnel is not mistaken for it.
-    const distance = Math.hypot(p.x - x, (p.y === undefined ? 0 : p.y - y) * 4, p.z - z);
-    if (distance < best.distance) Object.assign(best, { x, y, z, edge: i, distance });
+    const [dx, dz] = [b.x - a.x, b.z - a.z];
+    const t = Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz)));
+    const [x, z] = [a.x + dx * t, a.z + dz * t];
+    const distance = Math.hypot(p.x - x, p.z - z);
+    // Streets on the hill follow the ground, not the straight line between crossings.
+    if (distance < best.distance) Object.assign(best, { x, y: under ? a.y + (b.y - a.y) * t : heightAt(x, z), z, edge: i, distance });
   });
   return best;
 }
 
-const LINKS: readonly (readonly { to: number; cost: number }[])[] = (() => {
-  const out = NODES.map(() => [] as { to: number; cost: number }[]);
-  for (const e of EDGES) {
-    const cost = e.length * (e.under ? TUNNEL_COST : 1);
-    out[e.a]!.push({ to: e.b, cost });
-    out[e.b]!.push({ to: e.a, cost });
+const LINKS: readonly (readonly { to: number; length: number; under: boolean }[])[] = (() => {
+  const out = NODES.map(() => [] as { to: number; length: number; under: boolean }[]);
+  for (const { a, b, length, under } of EDGES) {
+    out[a]!.push({ to: b, length, under });
+    out[b]!.push({ to: a, length, under });
   }
   return out;
 })();
 
-/** The shortest way by road, from the road nearest `from` to the road nearest `to`. */
-export function findRoute(from: { x: number; y?: number; z: number }, to: { x: number; y?: number; z: number }): RoutePoint[] {
-  const start = nearestRoad(from, from.y === undefined);
-  const end = nearestRoad(to, to.y === undefined);
+/**
+ * The shortest way by road, from the road nearest `from` to the road nearest `to`.
+ * It keeps to the streets unless the traveller or the goal is already underground.
+ */
+export function findRoute(from: Place, to: Place): RoutePoint[] {
+  const start = nearestRoad(from);
+  const end = nearestRoad(to);
   const point = ({ x, y, z }: RoutePoint): RoutePoint => ({ x, y, z });
   if (start.edge === end.edge) return [point(start), point(end)];
 
-  const reach = (p: RoutePoint, edge: number, node: number) => {
-    const n = NODES[node]!;
-    return Math.hypot(p.x - n.x, p.y - n.y, p.z - n.z) * (EDGES[edge]!.under ? TUNNEL_COST : 1);
-  };
+  const first = EDGES[start.edge]!;
+  const last = EDGES[end.edge]!;
+  const tunnels = first.under || last.under;
   const cost = new Float64Array(NODES.length).fill(Infinity);
   const before = new Int32Array(NODES.length).fill(-1);
   const done = new Uint8Array(NODES.length);
-  const first = EDGES[start.edge]!;
-  const last = EDGES[end.edge]!;
-  for (const n of [first.a, first.b]) cost[n] = reach(start, start.edge, n);
+  for (const n of [first.a, first.b]) cost[n] = fromTo(start, NODES[n]!);
 
   for (;;) {
     let here = -1;
     for (let i = 0; i < cost.length; i++) if (!done[i] && cost[i]! < (here < 0 ? Infinity : cost[here]!)) here = i;
     if (here < 0) break;
     done[here] = 1;
-    for (const { to: next, cost: c } of LINKS[here]!) {
-      if (cost[here]! + c < cost[next]!) {
-        cost[next] = cost[here]! + c;
+    for (const { to: next, length, under } of LINKS[here]!) {
+      if (under && !tunnels) continue;
+      if (cost[here]! + length < cost[next]!) {
+        cost[next] = cost[here]! + length;
         before[next] = here;
       }
     }
   }
-  const total = (n: number) => cost[n]! + reach(end, end.edge, n);
+  const total = (n: number) => cost[n]! + fromTo(NODES[n]!, end);
   const middle: RoutePoint[] = [];
   for (let n = total(last.a) <= total(last.b) ? last.a : last.b; n >= 0; n = before[n]!) middle.push(point(NODES[n]!));
-  return [point(start), ...middle.reverse(), point(end)];
+  // A route that starts or ends at a crossing should not hold that crossing twice.
+  const between = middle.reverse().filter((p) => fromTo(p, start) > 0.01 && fromTo(p, end) > 0.01);
+  return [point(start), ...between, point(end)];
 }
 
 export function routeLength(points: readonly RoutePoint[]): number {

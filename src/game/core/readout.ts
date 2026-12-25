@@ -4,6 +4,10 @@ export const readout = {
   y: 0,
   z: 0,
   speed: 0,
+  /** Direction faced by the camera, in radians. 0 is north. */
+  yaw: 0,
+  /** Damage to the vehicle being driven, from 0 to 1. */
+  damage: 0,
   grounded: false,
   crouching: false,
   fps: 0,

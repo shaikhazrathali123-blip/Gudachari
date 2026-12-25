@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { ACTIONS, type Action, type Bindings, DEFAULT_BINDINGS, completeBindings, rebind } from './bindings';
 
 export type Phase = 'loading' | 'ready' | 'playing' | 'paused';
-export type Panel = 'intro' | 'inspect' | 'talk' | 'board' | 'ending';
+export type Panel = 'intro' | 'inspect' | 'talk' | 'board' | 'map' | 'ending';
 export type Target = { kind: 'clue' | 'person' | 'car'; id: string };
 
 /** True on phones and tablets, where a finger is the main pointer. */
@@ -23,6 +23,8 @@ interface GameState {
   dpr: number;
   /** True while Rhea is at the wheel. */
   driving: boolean;
+  /** Where the player wants to go, chosen on the city map. */
+  marker: { x: number; z: number } | null;
   /** The clue open in the inspect screen. */
   inspecting: string | null;
   /** What the interact key would use now. */
@@ -43,6 +45,7 @@ export const useGame = create<GameState>()((set) => ({
   level: 'pier-9',
   dpr: 1,
   driving: false,
+  marker: null,
   inspecting: null,
   target: null,
   meter: null,

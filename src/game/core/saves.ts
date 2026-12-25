@@ -3,7 +3,7 @@ import { caseStateSchema } from '../missions/caseState';
 
 /** Saves live in the browser's IndexedDB. Cloud copies arrive in Phase 7. */
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 const num = z.number();
 export const worldSnapshotSchema = z.object({
@@ -12,8 +12,12 @@ export const worldSnapshotSchema = z.object({
   crates: z.record(z.string(), z.array(num).length(7)),
   /** Metres walked along their path by each person. */
   people: z.record(z.string(), num),
-  /** Null in places without a car. */
-  car: z.object({ at: z.array(num).length(7), driving: z.boolean() }).nullable(),
+  /** Position then rotation of every vehicle, and its damage from 0 to 1. */
+  vehicles: z.record(z.string(), z.object({ at: z.array(num).length(7), damage: num.min(0).max(1) })),
+  /** The vehicle Rhea is driving. Null on foot. */
+  driving: z.string().nullable(),
+  /** The place chosen on the city map. */
+  marker: z.object({ x: num, z: num }).nullable(),
 });
 export type WorldSnapshot = z.infer<typeof worldSnapshotSchema>;
 
@@ -36,6 +40,14 @@ const UPGRADES: Record<number, Upgrade> = {
     case: { ...(old.case as object), radio: 0 },
     world: { ...(old.world as object), car: null },
   }),
+  // Version 3 allows several vehicles, damage and a map marker.
+  2: (old) => {
+    const { car, ...world } = old.world as { car: { at: number[]; driving: boolean } | null };
+    return {
+      ...old,
+      world: { ...world, vehicles: car ? { car: { at: car.at, damage: 0 } } : {}, driving: car?.driving ? 'car' : null, marker: null },
+    };
+  },
 };
 
 export function upgradeSave(raw: unknown, upgrades = UPGRADES, target: number = SAVE_VERSION): unknown {

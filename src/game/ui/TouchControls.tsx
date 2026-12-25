@@ -14,13 +14,15 @@ interface Props {
   input: InputManager;
   onInteract: () => void;
   onBoard: () => void;
+  onMap: () => void;
   onPause: () => void;
 }
 
 /** On-screen controls. Shown only while the player is in control, so closing them lets go of everything. */
-export function TouchControls({ input, onInteract, onBoard, onPause }: Props) {
+export function TouchControls({ input, onInteract, onBoard, onMap, onPause }: Props) {
   const target = useTargetLabel();
   const driving = useGame((s) => s.driving);
+  const city = useGame((s) => s.level === 'city');
   const [focusing, setFocusing] = useState(false);
   const base = useRef<HTMLDivElement>(null);
   const knob = useRef<HTMLDivElement>(null);
@@ -90,7 +92,7 @@ export function TouchControls({ input, onInteract, onBoard, onPause }: Props) {
         </div>
       </div>
       <div className="touch-top">
-        <TouchButton onPress={onBoard}>Board</TouchButton>
+        {city ? <TouchButton onPress={onMap}>Map</TouchButton> : <TouchButton onPress={onBoard}>Board</TouchButton>}
         <TouchButton onPress={onPause}>Pause</TouchButton>
       </div>
       <div className="touch-actions">

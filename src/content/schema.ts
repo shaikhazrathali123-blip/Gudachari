@@ -17,7 +17,7 @@ export const effectSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('giveClue'), id }),
 ]);
 
-export const levelIdSchema = z.enum(['test-area', 'pier-9']);
+export const levelIdSchema = z.enum(['test-area', 'pier-9', 'city']);
 export type LevelId = z.infer<typeof levelIdSchema>;
 
 const conditions = z.array(conditionSchema).default([]);
@@ -133,6 +133,8 @@ export const objectiveSchema = z.discriminatedUnion('type', [
   z.object({ ...base, type: z.literal('accuse') }),
   /** Get back in the car and leave. */
   z.object({ ...base, type: z.literal('depart') }),
+  /** Never ends. For exploring freely. */
+  z.object({ ...base, type: z.literal('roam') }),
 ]);
 
 export const missionSchema = z.object({

@@ -1,0 +1,15 @@
+{
+  "id": "t03-free-roam",
+  "practice": true,
+  "level": "city",
+  "title": "Explore Port Verity",
+  "intro": "No case, no clock. Take a car, open the map, put a marker anywhere in the city and drive there.",
+  "zones": {},
+  "clues": [],
+  "deductions": [],
+  "characters": [],
+  "suspects": [],
+  "objectives": [
+    { "id": "roam", "type": "roam", "text": "Explore the city" }
+  ]
+}

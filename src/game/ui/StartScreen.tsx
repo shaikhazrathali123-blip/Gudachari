@@ -43,11 +43,12 @@ export function StartScreen({ onStart }: { onStart: (mission: string, save: Save
         {Object.values(CASES).filter((c) => c.mission.practice === practice).map(({ mission }) => {
           const save = saves?.[mission.id];
           const total = mission.objectives.length;
+          const roam = mission.objectives.some((o) => o.type === 'roam');
           return (
             <li key={mission.id}>
               <div>
                 <h2>{mission.title}</h2>
-                <p>{save ? `${Math.min(save.case.objective, total)} of ${total} steps done` : 'Not started'}</p>
+                <p>{roam ? 'Drive or walk anywhere' : save ? `${Math.min(save.case.objective, total)} of ${total} steps done` : 'Not started'}</p>
               </div>
               <div className="row">
                 {save && (

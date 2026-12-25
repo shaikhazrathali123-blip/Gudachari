@@ -2,7 +2,9 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { Euler, Quaternion } from 'three';
 import { CameraRig } from '@/game/core/cameraRig';
 import { PLAYER, PlayerSim, type PlayerInput, TIME_STEP } from '@/game/player/playerSim';
-import { CAR, CHASSIS, type CarInput, CarSim, turned } from '@/game/vehicles/carSim';
+import { type CarInput, CarSim, turned } from '@/game/vehicles/carSim';
+import { SPECS, type VehicleKind } from '@/game/vehicles/specs';
+import { DISTRICT_BOXES, TERRAIN } from '@/game/world/city';
 import { LEVELS } from '@/game/world/levels';
 
 await RAPIER.init();
@@ -14,7 +16,10 @@ export function createGame({ crates = true, level: id = 'test-area' }: { crates?
   const level = LEVELS[id];
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = TIME_STEP;
-  for (const b of level.boxes) {
+  // In tests the whole city is loaded at once.
+  const boxes = id === 'city' ? [...level.boxes, ...Object.values(DISTRICT_BOXES).flat()] : level.boxes;
+  if (id === 'city') world.createCollider(RAPIER.ColliderDesc.trimesh(TERRAIN.vertices, TERRAIN.indices));
+  for (const b of boxes) {
     if (b.kind === 'crate' && !crates) continue;
     const q = new Quaternion().setFromEuler(new Euler(...b.rotation));
     const desc = b.kind === 'crate' ? RAPIER.RigidBodyDesc.dynamic() : RAPIER.RigidBodyDesc.fixed();
@@ -57,15 +62,16 @@ export function seeded(seed: number) {
   };
 }
 
-/** The real car in a real level, without a screen. */
-export function createCar(level: keyof typeof LEVELS = 'pier-9') {
+/** A real vehicle in a real level, without a screen. */
+export function createCar(level: keyof typeof LEVELS = 'pier-9', kind: VehicleKind = 'saloon') {
   const g = createGame({ level, crates: false });
   g.sim.teleport(0, -40, 0);
-  const { position, yaw } = LEVELS['pier-9'].car!;
-  const body = g.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(...(position as [number, number, number])).setRotation(turned(yaw)));
-  const [w, h, l] = CHASSIS.half;
-  g.world.createCollider(RAPIER.ColliderDesc.cuboid(w, h, l).setTranslation(0, CHASSIS.y, 0).setDensity(0).setFriction(0.2), body);
-  const car = new CarSim(g.world, body);
+  const { position, yaw } = (LEVELS[level].vehicles.find((v) => v.kind === kind) ?? LEVELS['pier-9'].vehicles[0])!;
+  const body = g.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(...(position as [number, number, number])).setRotation(turned(yaw)).setCanSleep(false));
+  const { chassis, topSpeed } = SPECS[kind];
+  const [w, h, l] = chassis.half;
+  g.world.createCollider(RAPIER.ColliderDesc.cuboid(w, h, l).setTranslation(0, chassis.y, 0).setDensity(0).setFriction(0.2), body);
+  const car = new CarSim(g.world, body, SPECS[kind]);
   const drive = (seconds: number, input: CarInput | (() => CarInput), each?: () => void) => {
     for (let i = 0; i < Math.round(seconds / TIME_STEP); i++) {
       car.step(typeof input === 'function' ? input() : input);
@@ -73,5 +79,5 @@ export function createCar(level: keyof typeof LEVELS = 'pier-9') {
       each?.();
     }
   };
-  return { ...g, body, car, drive, top: CAR.topSpeed };
+  return { ...g, body, car, drive, top: topSpeed };
 }

@@ -23,7 +23,9 @@ const save = (): Save => {
       player: { x: 1.25, y: 0, z: -3, yaw: 0.4, pitch: 0.1, facing: 2, crouch: true },
       crates: { 'crate-1': [1, 2, 3, 0, 0, 0, 1] },
       people: { holt: 12.5 },
-      car: null,
+      vehicles: { car: { at: [1, 0, 2, 0, 0, 0, 1], damage: 0.25 } },
+      driving: null,
+      marker: { x: 40, z: 300 },
     },
   };
 };
@@ -52,9 +54,17 @@ it('upgrades old saves one version at a time', () => {
 });
 
 it('opens saves made before cars and the radio existed', () => {
-  const { car: _c, ...world } = save().world;
+  const { vehicles: _v, driving: _d, marker: _m, ...world } = save().world;
   const { radio: _r, ...rest } = save().case;
-  expect(parseSave({ ...save(), version: 1, world, case: rest })).toEqual(save());
+  expect(parseSave({ ...save(), version: 1, world, case: rest })).toEqual({ ...save(), world: { ...world, vehicles: {}, driving: null, marker: null } });
+});
+
+it('opens saves made when there was only one car', () => {
+  const { vehicles: _v, driving: _d, marker: _m, ...world } = save().world;
+  const at = [1, 0, 2, 0, 0, 0, 1];
+  const old = (driving: boolean) => parseSave({ ...save(), version: 2, world: { ...world, car: { at, driving } } })?.world;
+  expect(old(true)).toEqual({ ...world, vehicles: { car: { at, damage: 0 } }, driving: 'car', marker: null });
+  expect(old(false)?.driving).toBeNull();
 });
 
 it('keeps keys chosen in Phase 1 when new actions are added', () => {

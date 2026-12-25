@@ -34,6 +34,7 @@ const PAD_RIGHT_TRIGGER = 7;
 const PAD_VIEW = 8;
 const PAD_START = 9;
 const PAD_RIGHT_STICK = 11;
+const PAD_UP = 12;
 
 /** Removes stick drift, then rescales so movement still starts from zero. */
 export function deadzone(x: number, y: number): { x: number; y: number } {
@@ -63,7 +64,7 @@ export class InputManager {
       bindings: () => Bindings;
       /** False while a menu is open, so its keys and clicks are left alone. */
       active: () => boolean;
-      onAction: (action: Extract<Action, 'pause' | 'debug' | 'interact' | 'board'>) => void;
+      onAction: (action: Extract<Action, 'pause' | 'debug' | 'interact' | 'board' | 'map'>) => void;
     },
   ) {}
 
@@ -145,8 +146,9 @@ export class InputManager {
     }
     if (!this.options.active()) return;
     if (Object.values(keys).includes(e.code)) e.preventDefault();
-    if (e.code === keys.interact || e.code === keys.board) {
-      if (!e.repeat) this.options.onAction(e.code === keys.board ? 'board' : 'interact');
+    for (const action of ['interact', 'board', 'map'] as const) {
+      if (e.code !== keys[action]) continue;
+      if (!e.repeat) this.options.onAction(action);
       return;
     }
     if (e.code === keys.crouch && !e.repeat) this.crouchQueued = true;
@@ -219,9 +221,11 @@ export class InputManager {
     if (this.pressed(pad, PAD_START)) this.options.onAction('pause');
     const interact = this.pressed(pad, PAD_X);
     const board = this.pressed(pad, PAD_VIEW);
+    const map = this.pressed(pad, PAD_UP);
     if (!this.options.active()) return;
     if (interact) this.options.onAction('interact');
     else if (board) this.options.onAction('board');
+    else if (map) this.options.onAction('map');
   }
 
   /** True only in the frame the button goes down. */

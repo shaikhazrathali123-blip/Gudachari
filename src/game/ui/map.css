@@ -1,0 +1,101 @@
+/* The full-screen map. ".game" in front makes these win over the general screen styles, whichever loads last. */
+.game .overlay.map-screen {
+  display: grid;
+  grid-template: 'head head' auto 'map side' minmax(0, 1fr) / minmax(0, 1fr) 16rem;
+  align-items: stretch;
+  gap: 0.75rem 1rem;
+  overflow: hidden;
+  text-align: left;
+}
+.map-screen header { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; }
+.map-screen header p { flex: 1; min-width: 12rem; max-width: none; color: var(--ink); }
+.map-screen header button { order: 1; }
+.map-area { grid-area: map; position: relative; min-height: 0; }
+/* Taken out of the layout, so the size of the canvas cannot push its box larger. */
+.map-area canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.map-area canvas:focus-visible { outline-offset: -2px; }
+.map-screen aside { grid-area: side; display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; padding: 3px; overflow-y: auto; }
+.map-screen aside h3 { margin: 0; }
+.map-screen aside button { padding: 0.4rem 0.8rem; text-align: left; }
+.map-screen aside button[aria-pressed='true'] { border-color: var(--lamp); color: var(--lamp); }
+
+@media (max-width: 60rem), (max-height: 30rem) {
+  .game .overlay.map-screen {
+    gap: 0.5rem 0.75rem;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+      max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  }
+  .map-screen aside h3 { display: none; }
+  .map-screen aside, .map-screen aside .row { gap: 0.4rem; }
+  .map-screen aside button { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+}
+@media (max-width: 60rem) and (orientation: portrait) {
+  .game .overlay.map-screen { grid-template: 'head' auto 'map' minmax(0, 1fr) 'side' auto / minmax(0, 1fr); }
+  .map-screen header h2 { flex: 1; }
+  .map-screen header p { order: 2; flex-basis: 100%; }
+  .map-screen aside { max-height: 36dvh; }
+}
+@media (max-height: 30rem) and (orientation: landscape) {
+  /* The map takes the whole height, with everything else beside it. */
+  .game .overlay.map-screen { grid-template: 'map head' auto 'map side' minmax(0, 1fr) / minmax(0, 1fr) 16rem; }
+  .map-screen header h2 { flex: 1; font-size: 1.35rem; }
+  .map-screen header p { order: 2; flex-basis: 100%; font-size: 0.9rem; }
+}
+
+/* The small map: bottom right with a mouse, below or beside the top buttons on a touch screen. */
+.minimap {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: 11rem;
+  text-align: center;
+  pointer-events: none;
+}
+.minimap canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--quiet);
+  border-radius: 50%;
+  background: var(--night);
+}
+.minimap p { border-radius: 4px; background: rgb(14 19 25 / 0.85); }
+.minimap p:empty { display: none; }
+.minimap .notice { padding: 0.15rem 0.7rem; font: 600 1.1rem/1.4 Georgia, 'Times New Roman', serif; opacity: 0; }
+.minimap .gauges { padding: 0.1rem 0.7rem; font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: pre-line; }
+
+/* Key hints and subtitles stop short of the map. */
+.game:not(.touch) .minimap ~ .hints { max-width: calc(100% - 14rem); }
+.game:not(.touch) .minimap ~ .captions { max-width: min(38rem, calc(100% - 26rem)); }
+
+.touch .minimap {
+  top: calc(4.75rem + env(safe-area-inset-top));
+  right: calc(1rem + env(safe-area-inset-right));
+  bottom: auto;
+  width: 7rem;
+}
+.touch .minimap .notice { order: 1; font-size: 0.9rem; }
+.touch .minimap .gauges { font-size: 0.75rem; }
+.touch .minimap.with-debug { top: calc(17.5rem + env(safe-area-inset-top)); }
+@media (max-height: 30rem) and (orientation: landscape) {
+  .touch .minimap, .touch .minimap.with-debug {
+    top: calc(0.75rem + env(safe-area-inset-top));
+    right: calc(14.5rem + env(safe-area-inset-right));
+    width: 6.5rem;
+  }
+  .touch .objective:has(~ .minimap) { max-width: min(24rem, calc(100% - 23rem - env(safe-area-inset-left) - env(safe-area-inset-right))); }
+}

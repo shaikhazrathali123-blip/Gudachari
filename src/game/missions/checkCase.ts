@@ -70,7 +70,7 @@ export function findProblems(c: CaseContent): string[] {
         if (!c.characters[o.target]?.path) problems.push(`${where}: "${o.target}" has no path to walk`);
         break;
       case 'depart':
-        if (!LEVELS[mission.level].car) problems.push(`${where}: there is no car to leave in`);
+        if (LEVELS[mission.level].vehicles.length === 0) problems.push(`${where}: there is no car to leave in`);
         break;
       case 'accuse':
         if (mission.suspects.length === 0) problems.push(`${where}: there is nobody to accuse`);
@@ -83,7 +83,7 @@ export function findProblems(c: CaseContent): string[] {
     if (!holds(s, e.done)) problems.push(`extra "${e.text}" can never be done`);
     if (!holds(s, e.when)) problems.push(`extra "${e.text}" is never shown`);
   }
-  if (!mission.ending && !mission.objectives.some((o) => o.type === 'accuse')) problems.push('the mission has no ending');
+  if (!mission.ending && !mission.objectives.some((o) => o.type === 'accuse' || o.type === 'roam')) problems.push('the mission has no ending');
   return problems;
 }
 

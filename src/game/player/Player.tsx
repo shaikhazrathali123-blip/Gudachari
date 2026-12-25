@@ -65,7 +65,8 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
         facing.current!.rotation.y = p.facing;
         // Physics may be paused, so move the picture and the camera straight away.
         anchor.current!.parent!.position.set(p.x, p.y, p.z);
-        view.follow(useGame.getState().driving ? (session.car?.body ?? null) : null);
+        const car = useGame.getState().driving ? session.car : null;
+        view.follow(car?.body ?? null, car?.kind, car?.speed);
         view.update(p, p.crouch, 10);
       },
       stand: (p, turn) => {
@@ -123,7 +124,7 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
     // The anchor has the position smoothed between physics steps.
     if (car) feet.copy(car.drawn as Vector3);
     else anchor.current!.getWorldPosition(feet);
-    r.follow(car?.body ?? null);
+    r.follow(car?.body ?? null, car?.kind, car?.speed);
     if (playing && car) {
       if (sinceLook.current > LOOK_PAUSE && Math.abs(car.speed) > 1.5) {
         r.settleBehind(car.yaw, 1.2 + Math.abs(car.speed) * 0.12, dt);
@@ -156,6 +157,8 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
     readout.y = feet.y;
     readout.z = feet.z;
     readout.speed = car ? car.speed : s.speed;
+    readout.yaw = r.yaw;
+    readout.damage = car ? car.damage : 0;
     readout.grounded = car ? true : s.grounded;
     readout.crouching = s.crouching;
   });

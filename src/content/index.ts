@@ -10,6 +10,7 @@ import testDialogue from './dialogue/tests.json';
 import lowWater from './missions/m01-low-water.json';
 import deadAir from './missions/t01-dead-air.json';
 import training from './missions/t02-training.json';
+import freeRoam from './missions/t03-free-roam.json';
 import {
   type Character,
   type Clue,
@@ -66,5 +67,5 @@ export function buildCase(raw: unknown): CaseContent {
 }
 
 export const CASES: Record<string, CaseContent> = Object.fromEntries(
-  [lowWater, deadAir, training].map(buildCase).map((c) => [c.mission.id, c]),
+  [lowWater, deadAir, training, freeRoam].map(buildCase).map((c) => [c.mission.id, c]),
 );

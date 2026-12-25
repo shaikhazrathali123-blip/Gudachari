@@ -291,12 +291,12 @@ function Director({ content, visible }: { content: CaseContent; visible: string[
     let nearest = FOCUS_RANGE;
     let pan = 0;
     const { driving } = useGame.getState();
-    const car = session.car;
-    if (car && driving && Math.abs(car.speed) < CAR_STOPPED) best = { kind: 'car', id: 'car' };
-    if (car && !driving) {
-      const distance = Math.hypot(car.drawn.x - readout.x, car.drawn.z - readout.z);
-      if (distance < CAR_REACH) {
-        best = { kind: 'car', id: 'car' };
+    const { car } = session;
+    if (car && driving && Math.abs(car.speed) < CAR_STOPPED) best = { kind: 'car', id: car.id };
+    if (!driving) for (const v of session.vehicles.values()) {
+      const distance = Math.hypot(v.drawn.x - readout.x, v.drawn.z - readout.z);
+      if (distance < CAR_REACH && distance < bestScore && Math.abs(v.drawn.y - readout.y) < 2) {
+        best = { kind: 'car', id: v.id };
         bestScore = distance;
       }
     }

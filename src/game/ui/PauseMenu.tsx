@@ -118,7 +118,7 @@ export function PauseMenu({ onResume }: { onResume: () => void }) {
             </div>
             <p className="note">
               Gamepad: left stick moves, right stick looks, A sprints, X interacts, left bumper is Focus, View opens the
-              board, press the right stick to crouch, Start pauses.
+              board, D-pad up opens the city map, press the right stick to crouch, Start pauses.
               Driving: right trigger accelerates, left trigger brakes, B is the handbrake. In menus, A selects.
             </p>
           </>

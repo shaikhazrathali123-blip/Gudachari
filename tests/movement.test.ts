@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER, type PlayerInput, TIME_STEP } from '@/game/player/playerSim';
+import { KILL_HEIGHT, PLAYER, type PlayerInput, TIME_STEP } from '@/game/player/playerSim';
 import { STILL, createGame } from './harness';
 
 const north: PlayerInput = { ...STILL, z: -1 };
@@ -130,7 +130,7 @@ describe('tight places', () => {
 
   it('returns to the start if it ever leaves the level', () => {
     const g = createGame();
-    g.sim.teleport(0, -4.9, 50);
+    g.sim.teleport(0, KILL_HEIGHT + 0.1, 50);
     g.run(1, STILL);
     expect(g.sim.position.z).toBeCloseTo(8, 1);
   });

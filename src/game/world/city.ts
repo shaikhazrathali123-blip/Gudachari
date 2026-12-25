@@ -341,7 +341,7 @@ export const { BUILDINGS, CONTAINERS } = (() => {
   }
   // Containers stand where grid roads were left out, and along the Docklands quay.
   for (let n = 0; n < 9; n++) {
-    for (const [side, x] of [276, 280.5, 289.5, 294].entries()) stack(x, 64 + n * 7.6, false, 1 + ((n * 5 + side * 3) % 3), n + side);
+    for (const [side, x] of [278, 282, 288, 292].entries()) stack(x, 64 + n * 7.6, false, 1 + ((n * 5 + side * 3) % 3), n + side);
     if (n % 3 !== 2) stack(-291 + (n % 2) * 12, 66 + n * 7.4, false, 1 + (n % 2), n);
   }
   for (let n = 0; n < 30; n++) stack(104 + n * 9.4, 6.5, true, 1 + ((n * 7) % 3), n);
@@ -450,11 +450,11 @@ export const TUNNEL_BOXES: readonly BoxSpec[] = (() => {
     });
     for (const side of [-1, 1]) {
       along(`cut-${side}`, 'wall', 0, run, side * w, side * (w + thick), floor - 1, 0.9);
-      along(`wall-${side}`, 'wall', run, end, side * w, side * (w + thick), floor - 1, floor + height + 0.5);
+      along(`wall-${side}`, 'wall', run, end - thick, side * w, side * (w + thick), floor - 1, floor + height + 0.5);
     }
     along('header', 'wall', run, run + thick, -w, w, floor + height, 0.9);
     along('floor', 'ground', run - 0.3, end, -w, w, floor - 1, floor);
-    along('ceiling', 'wall', run, end, -w, w, floor + height, floor + height + 1);
+    along('ceiling', 'wall', run + thick, end - thick, -w, w, floor + height, floor + height + 1);
     // The chamber wall on this side, with an opening.
     along('chamber-left', 'wall', end - thick, end, -c.half, -w, floor - 1, floor + c.height);
     along('chamber-right', 'wall', end - thick, end, w, c.half, floor - 1, floor + c.height);
@@ -524,6 +524,7 @@ export const DISTRICT_AREAS: Record<DistrictId, readonly Rect[]> = {
   tunnels: [
     { x0: 43, z0: 60, x1: 52, z1: 277.5 },
     { x0: -180, z0: 273, x1: 275, z1: 282 },
+    around(CHAMBER.x, CHAMBER.z, CHAMBER.half),
   ],
 };
 

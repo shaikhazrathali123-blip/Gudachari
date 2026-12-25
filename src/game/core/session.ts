@@ -1,6 +1,7 @@
 import type { RapierRigidBody } from '@react-three/rapier';
 import { Euler, Quaternion } from 'three';
 import { turned } from '../vehicles/carSim';
+import type { VehicleKind } from '../vehicles/specs';
 import { LEVELS, type Level } from '../world/levels';
 import type { WorldSnapshot } from './saves';
 import { useGame } from './store';
@@ -23,8 +24,12 @@ interface PlayerLink {
 }
 
 export interface CarLink {
-  capture: () => NonNullable<WorldSnapshot['car']>;
-  restore: (car: NonNullable<WorldSnapshot['car']>) => void;
+  readonly id: string;
+  readonly kind: VehicleKind;
+  capture: () => WorldSnapshot['vehicles'][string];
+  restore: (saved: WorldSnapshot['vehicles'][string]) => void;
+  /** From 0 to 1. */
+  readonly damage: number;
   /** Where the car is drawn this frame. */
   readonly drawn: { x: number; y: number; z: number };
   readonly body: RapierRigidBody;
@@ -38,7 +43,12 @@ export interface CarLink {
 export const session = {
   level: LEVELS['pier-9'] as Level,
   player: null as PlayerLink | null,
+  /** Every vehicle in this place, by id. */
+  vehicles: new Map<string, CarLink>(),
+  /** The vehicle being driven, or the last one driven. */
   car: null as CarLink | null,
+  /** Finishes loading everything near a place at once. Set by places that load in parts. */
+  settle: null as ((x: number, z: number) => void) | null,
   crates: new Map<string, RapierRigidBody>(),
   people: {} as Record<string, PersonNow | undefined>,
 };
@@ -58,7 +68,10 @@ export function captureWorld(): WorldSnapshot | null {
   }
   const people: WorldSnapshot['people'] = {};
   for (const [id, p] of Object.entries(session.people)) if (p) people[id] = p.walked;
-  return { player: session.player.capture(), crates, people, car: session.car?.capture() ?? null };
+  const vehicles: WorldSnapshot['vehicles'] = {};
+  for (const [id, link] of session.vehicles) vehicles[id] = link.capture();
+  const { driving, marker } = useGame.getState();
+  return { player: session.player.capture(), crates, people, vehicles, driving: driving ? (session.car?.id ?? null) : null, marker };
 }
 
 /** Puts the world back as saved, or to its starting state. People are placed by startCase, before they appear. */
@@ -74,19 +87,27 @@ export function restoreWorld(saved: WorldSnapshot | null): void {
     body.setLinvel({ x: 0, y: 0, z: 0 }, true);
     body.setAngvel({ x: 0, y: 0, z: 0 }, true);
   }
-  startCar(level, saved?.car ?? null);
+  startVehicles(level, saved);
+  useGame.getState().set({ marker: saved?.marker ?? null });
   const start = standing(level);
-  if (level.car) Object.assign(start, { yaw: level.car.yaw, pitch: 0.2 });
+  if (level.vehicles[0]) Object.assign(start, { yaw: level.vehicles[0].yaw, pitch: 0.2 });
   const player = { ...(saved?.player ?? start) };
   // At the wheel, she is wherever the car is.
   if (session.car && useGame.getState().driving) Object.assign(player, { x: session.car.drawn.x, y: session.car.drawn.y, z: session.car.drawn.z });
+  session.settle?.(player.x, player.z);
   session.player?.restore(player);
 }
 
-function startCar(level: Level, saved: WorldSnapshot['car']): void {
-  if (!level.car) return useGame.getState().set({ driving: false });
-  const q = turned(level.car.yaw);
-  session.car?.restore(saved ?? { at: [...level.car.position, q.x, q.y, q.z, q.w], driving: true });
+/** Puts every vehicle where it was saved, or at its start, and Rhea at the wheel of the right one. */
+function startVehicles(level: Level, saved: WorldSnapshot | null): void {
+  for (const v of level.vehicles) {
+    const q = turned(v.yaw);
+    session.vehicles.get(v.id)?.restore(saved?.vehicles[v.id] ?? { at: [...v.position, q.x, q.y, q.z, q.w], damage: 0 });
+  }
+  const first = level.vehicles[0]?.id ?? null;
+  const wheel = saved ? saved.driving : first;
+  session.car = session.vehicles.get(wheel ?? first ?? '') ?? null;
+  useGame.getState().set({ driving: wheel !== null && session.car !== null });
 }
 
 /** For a player who is stuck: the car goes back to its start, or Rhea to a safe place on foot. */

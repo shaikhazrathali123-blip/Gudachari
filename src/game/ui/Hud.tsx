@@ -5,6 +5,7 @@ import { type Action, keyLabel } from '../core/bindings';
 import { useGame, useSettings } from '../core/store';
 import { useCase } from '../missions/caseStore';
 import { currentObjective, holds } from '../missions/engine';
+import { Minimap } from './Minimap';
 import { Radio } from './Radio';
 import { useTargetLabel } from './useTargetLabel';
 
@@ -12,7 +13,7 @@ const THOUGHT_MS = 6000;
 
 export function Hud() {
   const keys = useSettings((s) => s.bindings);
-  const { touch, driving, meter, saveFailed, seenThought } = useGame();
+  const { touch, driving, level, meter, saveFailed, seenThought } = useGame();
   const action = useTargetLabel();
   const objective = useCase((s) => s.content && currentObjective(s.content, s.state));
   const { content, state } = useCase();
@@ -45,6 +46,7 @@ export function Hud() {
         {meter && <p className="meter">{meter}</p>}
         {saveFailed && <p className="warning">Your progress is not being saved. Check that this browser allows storage.</p>}
       </div>
+      {level === 'city' && <Minimap />}
       {action && !touch && (
         <div className="prompt">
           {key('interact')} {action}
@@ -83,7 +85,7 @@ export function Hud() {
               <span>{key('focus')} Focus</span>
             </>
           )}
-          <span>{key('board')} Board</span>
+          {level === 'city' ? <span>{key('map')} Map</span> : <span>{key('board')} Board</span>}
           <span>{key('pause')} Pause</span>
         </div>
       )}

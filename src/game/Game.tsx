@@ -20,11 +20,13 @@ import { Hud } from './ui/Hud';
 import { InspectPanel } from './ui/InspectPanel';
 import { EndingPanel, IntroPanel } from './ui/IntroPanel';
 import { LoadingScreen, Message } from './ui/LoadingScreen';
+import { MapPanel } from './ui/MapPanel';
 import { PauseMenu } from './ui/PauseMenu';
 import { StartScreen } from './ui/StartScreen';
 import { TalkPanel } from './ui/TalkPanel';
 import { TouchControls } from './ui/TouchControls';
 import { Car } from './vehicles/Car';
+import { CityView } from './world/CityView';
 import { Lighting } from './world/Lighting';
 import { LEVELS } from './world/levels';
 import { PierView } from './world/PierView';
@@ -46,10 +48,12 @@ function frameCap(): number | null {
 
 /** Gets in or out of the car. */
 function toggleCar() {
-  const { driving, set } = useGame.getState();
-  const { car, player } = session;
+  const { driving, target, set } = useGame.getState();
+  const { player } = session;
+  const car = driving ? session.car : session.vehicles.get(target?.id ?? '');
   if (!car || !player) return;
   if (!driving) {
+    session.car = car;
     carDoor();
     set({ driving: true, target: null });
     useCase.getState().dispatch({ type: 'depart' });
@@ -125,6 +129,10 @@ export default function Game() {
     void captureMouse();
   };
 
+  const openMap = () => {
+    if (useGame.getState().level === 'city') useGame.getState().set({ panel: 'map', target: null });
+  };
+
   const interact = () => {
     const { target } = useGame.getState();
     if (!target) return;
@@ -149,6 +157,7 @@ export default function Game() {
           if (action === 'debug') return useGame.getState().set({ debug: !debug });
           if (action === 'interact') return interact();
           if (action === 'board') return useGame.getState().set({ panel: 'board', target: null });
+          if (action === 'map') return openMap();
           if (now === 'playing' && !isLive()) closePanel();
           else if (now === 'playing') pause();
           // One press of Escape can both release the mouse and arrive as a key. Do not undo the pause.
@@ -234,10 +243,12 @@ export default function Game() {
             {level.id === 'test-area' && <Lighting />}
             <Suspense fallback={null}>
               <Physics timeStep={TIME_STEP} updatePriority={-1} paused={!live && phase !== 'ready'}>
-                {level.car && <Car input={input} place={level.car} />}
+                {level.vehicles.map((v) => (
+                  <Car key={v.id} input={input} place={v} />
+                ))}
                 <Player input={input} level={level} />
                 {/* After the player, so reflections use this frame's camera. */}
-                {level.id === 'pier-9' ? <PierView /> : <TestAreaView />}
+                {level.id === 'pier-9' ? <PierView /> : level.id === 'city' ? <CityView /> : <TestAreaView />}
                 <CaseWorld />
               </Physics>
               <Soundscape level={level} input={input} />
@@ -258,6 +269,7 @@ export default function Game() {
           input={input}
           onInteract={interact}
           onBoard={() => useGame.getState().set({ panel: 'board', target: null })}
+          onMap={openMap}
           onPause={pause}
         />
       )}
@@ -273,6 +285,7 @@ export default function Game() {
           onInspect={(clue) => useGame.getState().set({ panel: 'inspect', inspecting: clue })}
         />
       )}
+      {phase === 'playing' && panel === 'map' && <MapPanel onClose={closePanel} />}
       {phase === 'playing' && panel === 'ending' && content && (
         <EndingPanel onLeave={toTitle} onRestart={() => start(content.mission.id, null)} />
       )}
