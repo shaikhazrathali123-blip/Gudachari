@@ -1,0 +1,45 @@
+[
+  {
+    "id": "piet-talk",
+    "start": "hello",
+    "nodes": {
+      "hello": {
+        "speaker": "Piet Vane",
+        "text": "Terrible business. I found him, you know. The door was locked. We had to break it.",
+        "choices": [
+          { "text": "Who else has a key?", "next": "keys" },
+          { "text": "Tell me about last night.", "question": true },
+          { "text": "Lena rode the tram here that night.", "when": [{ "type": "deduction", "id": "green-ink" }], "next": "lena" },
+          { "text": "That's all for now." }
+        ]
+      },
+      "keys": {
+        "speaker": "Piet Vane",
+        "text": "Marek had one. There was a spare in the office, with the accounts.",
+        "choices": [
+          { "text": "Tell me about last night.", "question": true },
+          { "text": "That's all for now." }
+        ]
+      },
+      "lena": {
+        "speaker": "Piet Vane",
+        "text": "Lena? Then it was her on the stairs. Good grief.",
+        "choices": [{ "text": "Keep that to yourself." }]
+      }
+    }
+  },
+  {
+    "id": "lena-talk",
+    "start": "hello",
+    "nodes": {
+      "hello": {
+        "speaker": "Lena Orsk",
+        "text": "Detective. I still can't believe it. How can I help?",
+        "choices": [
+          { "text": "I have some questions.", "question": true },
+          { "text": "Later." }
+        ]
+      }
+    }
+  }
+]

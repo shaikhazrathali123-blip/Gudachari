@@ -1,0 +1,39 @@
+[
+  {
+    "id": "radio",
+    "name": "Smashed radio",
+    "kind": "physical",
+    "model": "radio",
+    "position": [15, 0.17, -9.3],
+    "text": "A heavy valve radio, one corner broken and stained. It did not fall this far on its own.",
+    "detail": { "facing": [0, 0, -1], "text": "A note is taped to the back in Marek's handwriting: \"Ask L. about the £4,000. Tonight, nine.\"" }
+  },
+  {
+    "id": "ledger",
+    "name": "Workshop ledger",
+    "kind": "document",
+    "model": "ledger",
+    "position": [18, 0.94, -11.4],
+    "text": "The workshop accounts. Three withdrawals add up to £4,000 with no receipts. Every entry is in the same green ink."
+  },
+  {
+    "id": "ticket",
+    "name": "Tram ticket",
+    "kind": "document",
+    "model": "ticket",
+    "position": [4, 2.18, -10.4],
+    "when": [{ "type": "flag", "id": "saw-woman" }],
+    "text": "Punched at the harbour stop at 20:52, the night Marek died.",
+    "detail": { "facing": [0, 0, -1], "text": "Someone added up sums on the back, in green ink. The total is 4,000." }
+  },
+  {
+    "id": "key",
+    "name": "Storeroom key",
+    "kind": "physical",
+    "model": "key",
+    "position": [16, 0.04, 5],
+    "when": [{ "type": "flag", "id": "saw-woman" }],
+    "text": "A spare key to the storeroom, thrown deep into the tunnel. This is how a dead man's door was locked from outside.",
+    "detail": { "facing": [0, 0, -1], "text": "The tag on the key ring reads \"ACCOUNTS\"." }
+  }
+]

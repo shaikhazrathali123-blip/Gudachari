@@ -1,0 +1,167 @@
+[
+  {
+    "id": "walt-talk",
+    "start": "hello",
+    "nodes": {
+      "hello": {
+        "speaker": "Walt Dekker",
+        "text": "You're the detective? I found him. Twenty to six, just coming in to tie up.",
+        "choices": [
+          {
+            "text": "Tell me exactly what you saw.",
+            "next": "saw"
+          },
+          {
+            "text": "Did you know him?",
+            "next": "knew"
+          },
+          {
+            "text": "That's all for now."
+          }
+        ]
+      },
+      "saw": {
+        "speaker": "Walt Dekker",
+        "text": "A coat, I thought. Caught on the timbers under the pier. Then it rolled over. I got a line round him and shouted till your lot came.",
+        "choices": [
+          {
+            "text": "Did you move anything?",
+            "next": "moved"
+          },
+          {
+            "text": "Did you know him?",
+            "next": "knew"
+          },
+          {
+            "text": "That's all for now."
+          }
+        ]
+      },
+      "moved": {
+        "speaker": "Walt Dekker",
+        "text": "Only him. Up the steps and onto the boards. He was cold as the sea. He'd been in for hours.",
+        "choices": [
+          {
+            "text": "Did you see anyone else out there?",
+            "next": "anyone"
+          },
+          {
+            "text": "That's all for now."
+          }
+        ]
+      },
+      "anyone": {
+        "speaker": "Walt Dekker",
+        "text": "In that rain? Nobody. This isn't the first one I've heard of, mind. People round here have stopped being surprised.",
+        "choices": [
+          {
+            "text": "Did you know him?",
+            "next": "knew"
+          },
+          {
+            "text": "That's all for now."
+          }
+        ]
+      },
+      "knew": {
+        "speaker": "Walt Dekker",
+        "text": "Never saw him before. Not a dock man, not with those shoes. There's things lying about him still. The constable's put markers down.",
+        "choices": [
+          {
+            "text": "Tell me exactly what you saw.",
+            "next": "saw"
+          },
+          {
+            "text": "That's all for now."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "lund-talk",
+    "start": "hello",
+    "nodes": {
+      "hello": {
+        "speaker": "Constable Bea Lund",
+        "text": "Morning, ma'am. Nothing's been touched since we taped it off. There's a yellow marker by everything we've spotted.",
+        "choices": [
+          {
+            "text": "Any idea who he is?",
+            "next": "who"
+          },
+          {
+            "text": "Thank you, Constable."
+          }
+        ]
+      },
+      "who": {
+        "speaker": "Constable Bea Lund",
+        "text": "I didn't like to go through his things. Dr. Lorne is sending a van for him at seven, so have a good look before then.",
+        "choices": [
+          {
+            "text": "Thank you, Constable."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nora-talk",
+    "start": "hello",
+    "nodes": {
+      "hello": {
+        "speaker": "Nora Strand",
+        "text": "Detective Kade? Nora Strand, I look after the tides for the city. What a dreadful way to start a morning. How can I help?",
+        "choices": [
+          {
+            "text": "When was high water last night?",
+            "next": "table"
+          },
+          {
+            "text": "Could the current have carried him here?",
+            "next": "current"
+          }
+        ]
+      },
+      "current": {
+        "speaker": "Nora Strand",
+        "text": "Easily. Once the tide turns, everything loose in the harbour drifts past this pier. You'll want the times for that.",
+        "choices": [
+          {
+            "text": "When was high water last night?",
+            "next": "table"
+          }
+        ]
+      },
+      "table": {
+        "speaker": "Nora Strand",
+        "text": "I thought you'd ask, so I printed last night's table. High water was at half past midnight. Keep it.",
+        "effects": [
+          {
+            "type": "giveClue",
+            "id": "tide-table"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Have you worked on many of these?",
+            "next": "many"
+          },
+          {
+            "text": "Thank you. That's a real help."
+          }
+        ]
+      },
+      "many": {
+        "speaker": "Nora Strand",
+        "text": "More than I'd like. People don't respect the water. Call me any time, Detective. I mean it.",
+        "choices": [
+          {
+            "text": "Thank you. That's a real help."
+          }
+        ]
+      }
+    }
+  }
+]

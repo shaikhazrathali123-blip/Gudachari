@@ -1,0 +1,65 @@
+[
+  {
+    "id": "walt",
+    "name": "Walt Dekker",
+    "role": "Fisherman",
+    "nature": "nervous",
+    "hair": "beanie",
+    "colours": {
+      "coat": "#a88420",
+      "trousers": "#2b3036",
+      "skin": "#b98b72",
+      "hair": "#27323a"
+    },
+    "position": [-13, 0, 3],
+    "facing": 2.5,
+    "dialogue": "walt-talk"
+  },
+  {
+    "id": "nora",
+    "name": "Nora Strand",
+    "role": "City tide engineer",
+    "nature": "calm",
+    "hair": "bob",
+    "colours": {
+      "coat": "#2f5a58",
+      "trousers": "#22262b",
+      "skin": "#d6ab8e",
+      "hair": "#7a5634"
+    },
+    "position": [14.6, 0, 5.2],
+    "facing": 2.4,
+    "dialogue": "nora-talk"
+  },
+  {
+    "id": "lund",
+    "name": "Constable Bea Lund",
+    "role": "First officer at the scene",
+    "nature": "calm",
+    "hair": "cap",
+    "colours": {
+      "coat": "#18202c",
+      "trousers": "#141a22",
+      "skin": "#7d5540",
+      "hair": "#141a24"
+    },
+    "position": [2.6, 0, -28.6],
+    "facing": 3.3,
+    "dialogue": "lund-talk"
+  },
+  {
+    "id": "officer",
+    "name": "Constable",
+    "role": "On guard",
+    "nature": "calm",
+    "hair": "cap",
+    "colours": {
+      "coat": "#18202c",
+      "trousers": "#141a22",
+      "skin": "#c79a80",
+      "hair": "#141a24"
+    },
+    "position": [-5.9, 0, 7.2],
+    "facing": 3.6
+  }
+]

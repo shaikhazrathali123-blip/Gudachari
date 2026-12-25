@@ -1,0 +1,102 @@
+[
+  {
+    "id": "piet",
+    "name": "Piet Vane",
+    "role": "Neighbour",
+    "nature": "nervous",
+    "colours": { "coat": "#7a5a3a", "trousers": "#3a3f45", "skin": "#d0a488", "hair": "#8b7a62" },
+    "position": [10, 0, -4],
+    "facing": 3.14,
+    "dialogue": "piet-talk",
+    "interrogation": {
+      "trust": 50,
+      "pressure": 30,
+      "unmoved": "",
+      "wrongEvidence": "What's that got to do with me? You're trying to pin this on me!",
+      "nothingMore": "I've told you everything. I swear it.",
+      "lawyer": {
+        "text": "I want a lawyer. And write this down: a woman ran up the stairs that night, and something metal went into the low tunnel. That is all I will say.",
+        "effects": [{ "type": "setFlag", "id": "saw-woman" }]
+      },
+      "statements": [
+        {
+          "id": "asleep",
+          "text": "I went to bed early. I didn't hear a thing.",
+          "believe": "Good. Yes. A heavy sleeper, me.",
+          "press": {
+            "text": "All right! There was shouting around nine, then a woman ran for the stairs. She threw something metal into the low tunnel as she went.",
+            "effects": [{ "type": "setFlag", "id": "saw-woman" }]
+          }
+        },
+        {
+          "id": "debt",
+          "text": "Marek was a decent man. I owed him a little, but he never chased me for it.",
+          "believe": "He really was. Decent.",
+          "press": { "text": "Sixty pounds! Nobody dies over sixty pounds.", "effects": [] }
+        }
+      ]
+    }
+  },
+  {
+    "id": "lena",
+    "name": "Lena Orsk",
+    "role": "Marek's business partner",
+    "nature": "calm",
+    "colours": { "coat": "#54606e", "trousers": "#23272d", "skin": "#e0b89c", "hair": "#6b2f22" },
+    "position": [24, 0, -3],
+    "facing": 2.2,
+    "dialogue": "lena-talk",
+    "interrogation": {
+      "trust": 60,
+      "pressure": 20,
+      "unmoved": "Raising your voice will not change my answer, Detective.",
+      "wrongEvidence": "I don't see what that has to do with me.",
+      "nothingMore": "We have been through all of this, Detective.",
+      "lawyer": { "text": "I think we are finished. Speak to my lawyer.", "effects": [] },
+      "crack": {
+        "at": 60,
+        "text": "I went to explain about the money. He would not listen. He reached for the telephone, and the radio was in my hands.",
+        "effects": [{ "type": "setFlag", "id": "lena-admits" }]
+      },
+      "statements": [
+        {
+          "id": "partners",
+          "text": "Marek ran the workshop and I kept the accounts. Nine years.",
+          "believe": "We were a good team.",
+          "press": { "text": "", "effects": [] }
+        },
+        {
+          "id": "home",
+          "text": "I left at six and stayed at home. I was nowhere near the harbour that night.",
+          "believe": "Thank you. It has been a dreadful day.",
+          "press": { "text": "", "effects": [] },
+          "expose": {
+            "with": ["green-ink"],
+            "text": "My ink. Yes. I suppose that is my ticket.",
+            "effects": [{ "type": "setFlag", "id": "lena-lied" }]
+          },
+          "replies": {
+            "ticket": "Hundreds of people take that tram. Why would that ticket be mine?",
+            "ledger": "Of course that is my writing. Keeping the accounts is my job."
+          }
+        },
+        {
+          "id": "blame",
+          "text": "Piet owed him money, you know. Perhaps you should ask him.",
+          "believe": "I am only trying to help.",
+          "press": { "text": "", "effects": [] }
+        }
+      ]
+    }
+  },
+  {
+    "id": "holt",
+    "name": "Amir Holt",
+    "role": "Constable",
+    "nature": "calm",
+    "colours": { "coat": "#1f3a5f", "trousers": "#1b1f26", "skin": "#8d5f45", "hair": "#15110f" },
+    "position": [6, 0, 14],
+    "facing": 1.57,
+    "path": [[6, 14], [-10, 14], [-25, 15]]
+  }
+]

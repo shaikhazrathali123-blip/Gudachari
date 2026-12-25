@@ -1,0 +1,236 @@
+'use client';
+
+import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
+import { TRIES_BEFORE_HINT } from '../investigation/board';
+import { useGame } from '../core/store';
+import { useCase } from '../missions/caseStore';
+import { outcomeSchema } from '../missions/caseState';
+import { currentObjective } from '../missions/engine';
+import { usePadNavigation } from './usePadNavigation';
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** Where a card starts before the player moves it. Positions are the card's pin, from 0 to 1. */
+function defaultPlace(index: number): Point {
+  const column = index % 3;
+  const row = Math.floor(index / 3);
+  return { x: 0.18 + column * 0.32, y: 0.06 + row * 0.47 + (column === 1 ? 0.05 : 0) };
+}
+
+const percent = (v: number) => `${v * 100}%`;
+
+export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInspect: (clue: string) => void }) {
+  const { content, state, dispatch } = useCase();
+  const board = useRef<HTMLDivElement>(null);
+  /** The card a string is being tied from. */
+  const [from, setFrom] = useState<string | null>(null);
+  const [loose, setLoose] = useState<Point | null>(null);
+  const [moving, setMoving] = useState<({ id: string } & Point) | null>(null);
+  /** Where on the card the pointer took hold. */
+  const hold = useRef<Point>({ x: 0, y: 0 });
+  /** Set between pressing a pin and the click that ends that same press. */
+  const picked = useRef(false);
+  const [openedAt] = useState(state.thought.n);
+  usePadNavigation(() => (from ? setFrom(null) : onClose()));
+
+  const toBoard = (e: { clientX: number; clientY: number }): Point => {
+    const r = board.current!.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+  };
+
+  // While a string is held, follow the pointer and tie it to the card it is dropped on.
+  const dragging = loose !== null;
+  useEffect(() => {
+    if (!dragging || !from) return;
+    const abort = new AbortController();
+    const { signal } = abort;
+    window.addEventListener('pointermove', (e) => setLoose(toBoard(e)), { signal });
+    window.addEventListener(
+      'pointerup',
+      (e) => {
+        const card = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-card]')?.dataset.card;
+        setLoose(null);
+        if (card !== from) picked.current = false;
+        // Letting go on the same pin leaves the string in hand, so a second click can tie it.
+        if (card === from) return;
+        setFrom(null);
+        if (card) dispatch({ type: 'link', a: from, b: card });
+      },
+      { signal },
+    );
+    return () => abort.abort();
+  }, [dragging, from, dispatch]);
+
+  if (!content) return null;
+
+  const place = (id: string): Point =>
+    moving?.id === id ? moving : (state.cards[id] ?? defaultPlace(state.clues.indexOf(id)));
+
+  const usePin = (id: string) => {
+    if (from === null) return setFrom(id);
+    setFrom(null);
+    if (from !== id) dispatch({ type: 'link', a: from, b: id });
+  };
+
+  const grab = (e: ReactPointerEvent<HTMLElement>, id: string) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
+    if (e.pointerType === 'mouse') e.currentTarget.setPointerCapture(e.pointerId);
+    const pointer = toBoard(e);
+    const at = place(id);
+    hold.current = { x: at.x - pointer.x, y: at.y - pointer.y };
+    setMoving({ id, ...at });
+  };
+  const drag = (e: ReactPointerEvent<HTMLElement>) => {
+    if (!moving) return;
+    const pointer = toBoard(e);
+    setMoving({
+      id: moving.id,
+      x: Math.min(0.85, Math.max(0.15, pointer.x + hold.current.x)),
+      y: Math.min(0.75, Math.max(0.03, pointer.y + hold.current.y)),
+    });
+  };
+  const drop = () => {
+    if (moving) dispatch({ type: 'moveCard', clue: moving.id, x: moving.x, y: moving.y });
+    setMoving(null);
+  };
+
+  const pairs = (ids: string[]) => ids.slice(1).map((id, i) => [ids[i]!, id] as const);
+  const solved = state.deductions.map((id) => content.deductions[id]!);
+  const objective = currentObjective(content, state);
+
+  return (
+    <div className="overlay solid board-screen" role="dialog" aria-modal="true" aria-label="Evidence board">
+      <header>
+        <h2>Evidence board</h2>
+        <p>
+          {from
+            ? `Now choose the clue that belongs with the ${content.clues[from]!.name.toLowerCase()}.`
+            : 'Drag from a pin to another card to tie a string. Drag a card to move it.'}
+        </p>
+        <button autoFocus onClick={onClose}>
+          Close
+        </button>
+      </header>
+
+      <div className="board" ref={board}>
+        <svg aria-hidden>
+          {solved.flatMap((d) =>
+            pairs(d.links).map(([a, b]) => <String key={`${d.id}-${a}-${b}`} a={place(a)} b={place(b)} kind="solved" />),
+          )}
+          {pairs(state.pending).map(([a, b]) => (
+            <String key={`pending-${a}-${b}`} a={place(a)} b={place(b)} kind="pending" />
+          ))}
+          {from && loose && <String a={place(from)} b={loose} kind="pending" />}
+        </svg>
+        {state.clues.length === 0 && <p className="empty">Nothing here yet. Clues you find are pinned to this board.</p>}
+        {state.clues.map((id) => {
+          const clue = content.clues[id]!;
+          const p = place(id);
+          return (
+            <article
+              key={id}
+              data-card={id}
+              className="card"
+              style={{ left: percent(p.x), top: percent(p.y) }}
+              onPointerDown={(e) => grab(e, id)}
+              onPointerMove={drag}
+              onPointerUp={drop}
+              onPointerCancel={drop}
+            >
+              <button
+                className={from === id ? 'pin held' : 'pin'}
+                aria-label={`Tie string to ${clue.name}`}
+                aria-pressed={from === id}
+                onPointerDown={(e) => {
+                  if (e.button !== 0 || from !== null) return;
+                  picked.current = true;
+                  setFrom(id);
+                  setLoose(toBoard(e));
+                }}
+                onClick={() => {
+                  // Pressing the mouse already picked this pin up. Keyboards and gamepads only send a click.
+                  if (!picked.current) usePin(id);
+                  picked.current = false;
+                }}
+              />
+              <h3>{clue.name}</h3>
+              <p>{clue.text}</p>
+              {state.details.includes(id) && clue.detail && <p className="found">{clue.detail.text}</p>}
+              <button onClick={() => onInspect(id)}>Look again</button>
+            </article>
+          );
+        })}
+      </div>
+
+      <aside>
+        {state.thought.n > openedAt && (
+          <p className="thought" aria-live="polite" key={state.thought.n}>
+            {state.thought.text}
+          </p>
+        )}
+        {state.wrongLinks >= TRIES_BEFORE_HINT && <button onClick={() => dispatch({ type: 'hint' })}>Ask for a hint</button>}
+        {objective?.type === 'accuse' && <Accuse />}
+        <h3>What I know</h3>
+        {solved.length === 0 && <p>No deductions yet.</p>}
+        {solved.map((d) => (
+          <section key={d.id}>
+            <h4>{d.title}</h4>
+            <p>{d.text}</p>
+          </section>
+        ))}
+      </aside>
+    </div>
+  );
+}
+
+function String({ a, b, kind }: { a: Point; b: Point; kind: string }) {
+  return <line className={kind} x1={percent(a.x)} y1={percent(a.y)} x2={percent(b.x)} y2={percent(b.y)} />;
+}
+
+/** The server decides how it ends. The browser never holds the solution. */
+function Accuse() {
+  const { content, state, dispatch, round } = useCase();
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'failed'>('idle');
+  if (!content) return null;
+
+  const send = async () => {
+    setStatus('sending');
+    try {
+      const response = await fetch('/api/accuse', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ mission: content.mission.id, suspect: chosen, clues: state.clues }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) throw new Error(`Accusation failed: ${response.status}`);
+      const outcome = outcomeSchema.parse(await response.json());
+      // Ignore an answer that arrives after the player has left this case.
+      if (useCase.getState().round !== round || useGame.getState().phase !== 'playing') return;
+      dispatch({ type: 'outcome', outcome });
+    } catch (error) {
+      console.error(error);
+      setStatus('failed');
+    }
+  };
+
+  return (
+    <section className="accuse">
+      <h3>{content.mission.question}</h3>
+      {content.mission.suspects.map((id) => (
+        <label key={id}>
+          <input type="radio" name="suspect" checked={chosen === id} onChange={() => setChosen(id)} />
+          {content.characters[id]!.name}
+        </label>
+      ))}
+      <button className="primary" disabled={!chosen || status === 'sending'} onClick={() => void send()}>
+        {status === 'sending' ? 'Filing the charge' : 'Accuse'}
+      </button>
+      {status === 'failed' && <p role="alert">The charge could not be sent. Check your connection and try again.</p>}
+      <p>You cannot take this back.</p>
+    </section>
+  );
+}
