@@ -1,4 +1,5 @@
-import { BoxGeometry, type BufferGeometry, Color, ExtrudeGeometry, Float32BufferAttribute, Matrix4, Shape } from 'three';
+import { BoxGeometry, type BufferGeometry, Color, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, Matrix4, Shape, TorusGeometry } from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GlowPoint } from '../world/Glows';
 import { type Nodes, PALETTE, bake } from '../world/models';
@@ -66,6 +67,31 @@ function box([x, y, z]: Vec, [w, h, d]: Vec, colour: string, tilt = 0): BufferGe
 
 const pair = (at: Vec, size: Vec, colour: string, tilt = 0) => [box(at, size, colour, tilt), box([-at[0], at[1], at[2]], size, colour, tilt)];
 
+/** A box with soft edges, for the parts people see up close. */
+function soft([x, y, z]: Vec, [w, h, d]: Vec, colour: string, tilt = 0): BufferGeometry {
+  const g = new RoundedBoxGeometry(w, h, d, 1, Math.min(w, h, d) * 0.35);
+  return painted(g.applyMatrix4(new Matrix4().makeRotationX(tilt).setPosition(x, y, z)), colour);
+}
+
+const softPair = (at: Vec, size: Vec, colour: string, tilt = 0) => [soft(at, size, colour, tilt), soft([-at[0], at[1], at[2]], size, colour, tilt)];
+
+/** Raised lips round the four wheel openings. */
+function arches(kind: 'van' | 'coupe', x: number, gap: number, colour: string): BufferGeometry[] {
+  const { wheels, wheelRadius } = SPECS[kind];
+  return [wheels[0][2], wheels[2][2]].flatMap((z) =>
+    [-x, x].map((side) => painted(new TorusGeometry(wheelRadius + gap, 0.025, 5, 14, Math.PI).rotateY(Math.PI / 2).translate(side, wheelRadius, z), colour)),
+  );
+}
+
+/** An exhaust pipe with a dark opening, pointing backwards. */
+function exhaust(x: number, y: number, z: number): BufferGeometry[] {
+  const pipe = (r: number, length: number, colour: string, back: number) => painted(new CylinderGeometry(r, r, length, 12).rotateX(Math.PI / 2).translate(x, y, back), colour);
+  return [pipe(0.04, 0.2, chrome, z), pipe(0.03, 0.01, trim, z + 0.1)];
+}
+
+/** Dark letters on a number plate. */
+const letters = (y: number, z: number) => [-0.19, -0.127, -0.064, 0.064, 0.127, 0.19].map((x) => box([x, y, z], [0.034, 0.065, 0.006], trim));
+
 /** A side view made solid, `width` metres across. With `arches`, wheel openings are cut from its underside. */
 function solid(outline: readonly Point[], width: number, colour: string, arches?: { floor: number; radius: number; hub: number; at: readonly number[] }): BufferGeometry {
   const s = new Shape();
@@ -114,7 +140,8 @@ function van(): VehicleShapes {
       solid([[-2.5, 0.42], [-2.62, 0.62], [-2.6, 1.0], [-2.3, 1.2], [-1.58, 2.06], [-1.36, 2.16], [2.5, 2.16], [2.6, 2.06], [2.6, 0.42]], 1.96, paint, {
         floor: 0.42, radius: wheelRadius + 0.08, hub: wheelRadius, at: [wheels[0][2], wheels[2][2]],
       }),
-      ...pair([1.07, 1.3, -1.72], [0.16, 0.26, 0.1], paint),
+      ...softPair([1.07, 1.3, -1.72], [0.16, 0.28, 0.12], paint),
+      ...arches('van', 0.97, 0.09, paint),
     ]),
     glass: join([
       box([0, 1.64, -1.955], [1.66, 0.96, 0.03], glass, screen),
@@ -122,12 +149,29 @@ function van(): VehicleShapes {
       ...pair([0.42, 1.65, 2.6], [0.6, 0.5, 0.03], glass),
     ]),
     rest: join([
-      box([0, 0.52, -2.6], [1.9, 0.24, 0.16], trim),
-      box([0, 0.5, 2.6], [1.9, 0.2, 0.16], trim),
-      box([0, 0.84, -2.62], [1.0, 0.2, 0.05], trim),
+      soft([0, 0.52, -2.6], [1.94, 0.24, 0.18], trim),
+      soft([0, 0.5, 2.6], [1.94, 0.2, 0.18], trim),
+      soft([0, 0.84, -2.62], [1.0, 0.22, 0.06], trim),
+      ...[0.77, 0.84, 0.91].map((y) => box([0, y, -2.655], [0.92, 0.018, 0.012], chrome)),
+      ...softPair([0.74, 0.84, -2.59], [0.38, 0.28, 0.06], trim),
+      ...softPair([0.86, 0.72, 2.6], [0.14, 0.16, 0.05], white),
+      ...softPair([1.07, 1.3, -1.655], [0.13, 0.23, 0.02], chrome),
+      // Door edges, hinges, handles and the rear step.
+      ...pair([0.985, 1.25, -1.5], [0.015, 1.1, 0.015], trim),
+      ...pair([0.985, 1.25, -0.6], [0.015, 1.5, 0.015], trim),
+      ...pair([0.985, 1.98, -0.27], [0.015, 0.015, 0.66], trim),
+      ...softPair([0.99, 1.2, 0.2], [0.04, 0.05, 0.2], trim),
+      ...softPair([0.1, 1.15, 2.62], [0.05, 0.2, 0.04], chrome),
+      ...[0.75, 1.3, 1.85].flatMap((y) => softPair([0.94, y, 2.61], [0.08, 0.1, 0.04], trim)),
+      soft([0, 0.36, 2.66], [1.3, 0.05, 0.2], chrome),
+      // Wipers, resting on the bottom of the windscreen.
+      ...pair([0.4, 1.33, -2.235], [0.62, 0.02, 0.025], trim, screen),
+      ...exhaust(-0.6, 0.32, 2.62),
+      ...letters(0.55, -2.7),
+      ...letters(0.8, 2.62),
       box([0, 0.55, 0], [1.3, 0.5, 4.9], trim),
       ...pair([0.985, 0.95, 0.35], [0.025, 0.16, 3.7], '#33505e'),
-      ...pair([0.985, 1.2, -0.72], [0.03, 0.04, 0.2], trim),
+      ...softPair([0.99, 1.2, -0.76], [0.04, 0.05, 0.2], trim),
       ...pair([0.985, 1.45, 0.05], [0.015, 1.2, 0.015], trim),
       box([0, 1.35, 2.605], [0.02, 1.5, 0.02], trim),
       ...pair([0.72, 2.2, 0.6], [0.05, 0.07, 3.4], trim),
@@ -135,8 +179,8 @@ function van(): VehicleShapes {
       box([0, 0.55, -2.69], [0.5, 0.11, 0.012], white),
       box([0, 0.8, 2.61], [0.5, 0.11, 0.012], white),
     ]),
-    head: join(pair([0.74, 0.84, -2.61], [0.3, 0.2, 0.06], headlight)),
-    tail: join(pair([0.86, 1.05, 2.6], [0.14, 0.42, 0.05], taillight)),
+    head: join(softPair([0.74, 0.84, -2.61], [0.3, 0.2, 0.09], headlight)),
+    tail: join(softPair([0.86, 1.05, 2.6], [0.14, 0.42, 0.07], taillight)),
   };
 }
 
@@ -151,23 +195,39 @@ function coupe(): VehicleShapes {
       }),
       // The roof panel, over a cabin that is all glass.
       taper(solid([[0.06, 1.2], [0.14, 1.235], [0.8, 1.235], [0.96, 1.17], [0.9, 1.15], [0.12, 1.17]], 1.5, paint), 0.84, 1.24, 0.24),
-      ...pair([0.96, 0.92, -0.42], [0.18, 0.1, 0.1], paint),
-      box([0, 1.03, 2.06], [1.56, 0.035, 0.26], paint, 0.12),
+      ...softPair([0.96, 0.95, -0.42], [0.2, 0.12, 0.12], paint),
+      soft([0, 1.03, 2.06], [1.56, 0.04, 0.26], paint, 0.12),
+      soft([0, 0.86, -1.05], [0.6, 0.07, 0.7], paint, -0.05),
+      ...arches('coupe', 0.91, 0.06, paint),
     ]),
     glass: taper(solid([[-0.86, 0.8], [0.08, 1.2], [0.85, 1.21], [1.86, 0.88], [1.86, 0.8]], 1.52, glass), 0.84, 1.24, 0.24),
     rest: join([
-      box([0, 0.3, -2.2], [1.6, 0.14, 0.12], trim),
-      box([0, 0.4, 2.2], [1.5, 0.22, 0.08], trim),
+      soft([0, 0.3, -2.2], [1.64, 0.14, 0.14], trim),
+      soft([0, 0.4, 2.2], [1.54, 0.22, 0.1], trim),
+      ...[-0.36, -0.12, 0.12, 0.36].map((x) => box([x, 0.27, 2.25], [0.02, 0.14, 0.08], trim)),
+      ...softPair([0.64, 0.56, -2.18], [0.48, 0.12, 0.08], trim),
+      ...softPair([0.96, 0.95, -0.355], [0.16, 0.09, 0.015], chrome),
+      // Door edges, side vents, bonnet slots and wipers.
+      ...pair([0.918, 0.58, -0.62], [0.014, 0.5, 0.014], trim),
+      ...pair([0.918, 0.58, 0.62], [0.014, 0.5, 0.014], trim),
+      ...pair([0.918, 0.34, 0], [0.014, 0.014, 1.24], trim),
+      ...[0.5, 0.58, 0.66].flatMap((y) => pair([0.918, y, 0.78], [0.016, 0.03, 0.2], trim)),
+      ...[-1.2, -1.05, -0.9].flatMap((z) => pair([0.17, 0.897, z], [0.18, 0.012, 0.05], trim)),
+      ...pair([0.33, 0.865, -0.79], [0.56, 0.018, 0.02], trim),
+      box([0, 0.915, 1.6], [1.4, 0.012, 0.014], trim),
+      ...exhaust(-0.45, 0.33, 2.24),
+      ...exhaust(0.45, 0.33, 2.24),
+      ...letters(0.4, -2.273),
+      ...letters(0.58, 2.233),
       box([0, 0.42, 0], [1.2, 0.36, 4.1], trim),
       ...pair([0.9, 0.24, 0], [0.07, 0.07, 1.75], trim),
       ...pair([0.62, 0.97, 2.06], [0.05, 0.12, 0.1], trim),
       ...pair([0.915, 0.72, 0.42], [0.02, 0.025, 0.16], chrome),
-      ...pair([0.45, 0.33, 2.24], [0.12, 0.08, 0.1], chrome),
       box([0, 0.4, -2.265], [0.5, 0.1, 0.012], white),
       box([0, 0.58, 2.225], [0.5, 0.11, 0.012], white),
     ]),
-    head: join(pair([0.64, 0.56, -2.2], [0.4, 0.07, 0.08], headlight)),
-    tail: join([box([0, 0.72, 2.21], [1.5, 0.07, 0.05], taillight)]),
+    head: join(softPair([0.64, 0.56, -2.2], [0.4, 0.07, 0.1], headlight)),
+    tail: join([soft([0, 0.72, 2.21], [1.5, 0.08, 0.07], taillight)]),
   };
 }
 

@@ -25,6 +25,11 @@ interface GameState {
   driving: boolean;
   /** Where the player wants to go, chosen on the city map. */
   marker: { x: number; z: number } | null;
+  /** Police heat, from 0 to 3. */
+  heat: number;
+  /** From 0 to 100. */
+  health: number;
+  ammo: number;
   /** The clue open in the inspect screen. */
   inspecting: string | null;
   /** What the interact key would use now. */
@@ -46,6 +51,9 @@ export const useGame = create<GameState>()((set) => ({
   dpr: 1,
   driving: false,
   marker: null,
+  heat: 0,
+  health: 100,
+  ammo: 12,
   inspecting: null,
   target: null,
   meter: null,

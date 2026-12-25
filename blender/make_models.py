@@ -160,6 +160,73 @@ def join(name, parts):
     return ob
 
 
+def sweep(name, pts, r, material, n=6, closed=False):
+    """Round tube along a path. The radius can be one number or one for each point."""
+    pts = [Vector(p) for p in pts]
+    radii = r if isinstance(r, (list, tuple)) else [r] * len(pts)
+    count, verts, faces, side = len(pts), [], [], None
+    for i, p in enumerate(pts):
+        a = pts[i - 1] if closed or i else p
+        b = pts[(i + 1) % count] if closed or i < count - 1 else p
+        t = (b - a).normalized()
+        if side is None:
+            side = t.orthogonal()
+        side = (side - t * side.dot(t)).normalized()
+        up = t.cross(side)
+        for k in range(n):
+            q = 2 * math.pi * k / n
+            verts.append(p + (side * math.cos(q) + up * math.sin(q)) * radii[i])
+    for i in range(count if closed else count - 1):
+        for k in range(n):
+            a, b, c = i * n, (i + 1) % count * n, (k + 1) % n
+            faces.append((a + k, a + c, b + c, b + k))
+    if not closed:
+        faces += [tuple(range(n)), tuple(range((count - 1) * n, count * n))]
+    return mesh(name, verts, faces, material)
+
+
+def hit(ob, origin, direction):
+    ok, at, _, _ = ob.ray_cast(Vector(origin), Vector(direction))
+    return at if ok else None
+
+
+def patch(name, on, place, lift, material, nu=8, nv=4):
+    """Cloth or skin laid on the front of a shape. place(u, v) gives x and z. The border tucks in."""
+    bpy.context.view_layer.update()
+    verts, faces, last = [], [], 0.08
+    for i in range(nu + 1):
+        for j in range(nv + 1):
+            x, z = place(i / nu, j / nv)
+            at = hit(on, (x, 1, z), (0, -1, 0))
+            last = at.y if at else last
+            verts.append((x, last + (-0.002 if i in (0, nu) or j in (0, nv) else lift), z))
+    for i in range(nu):
+        for j in range(nv):
+            a = i * (nv + 1) + j
+            faces.append((a, a + 1, a + nv + 2, a + nv + 1))
+    ob = mesh(name, verts, faces, material)
+    if sum(q.normal.y for q in ob.data.polygons) < 0:
+        ob.data.flip_normals()
+    return ob
+
+
+def shape(ob, move):
+    """Moves every vertex with move(x, y, z)."""
+    for v in ob.data.vertices:
+        v.co = move(*v.co)
+    ob.data.update()
+    return ob
+
+
+def folds(ob, amount, count, top, bottom, phase=0.0):
+    """Soft vertical folds that grow from top to bottom."""
+    def move(x, y, z):
+        t = min(1, max(0, (top - z) / (top - bottom)))
+        k = 1 + amount * t * math.cos(count * math.atan2(y, x) + phase)
+        return (x * k, y * k, z)
+    return shape(ob, move)
+
+
 MODELS = []
 
 
@@ -169,42 +236,110 @@ def model(name, parts):
 
 # ---------------------------------------------------------------- people
 
+# x, z, width, height, push: what turns an egg into a face.
+FACE = [(0, 0.732, 0.0065, 0.02, 0.010), (0, 0.704, 0.0085, 0.009, 0.019), (0.011, 0.700, 0.005, 0.006, 0.008), (0.030, 0.745, 0.014, 0.010, -0.009),
+        (0.028, 0.765, 0.018, 0.006, 0.004), (0.046, 0.715, 0.014, 0.013, 0.004), (0, 0.671, 0.018, 0.009, 0.005), (0, 0.652, 0.016, 0.005, -0.004),
+        (0, 0.630, 0.017, 0.010, 0.008), (0.048, 0.648, 0.012, 0.014, 0.003)]
+
+
+def head_shape():
+    rings = smooth_rings([
+        (0.605, 0.022, 0.026, 0, 0.055), (0.625, 0.045, 0.05, 0, 0.038), (0.665, 0.062, 0.074, 0, 0.022), (0.71, 0.071, 0.087, 0, 0.012),
+        (0.76, 0.076, 0.094, 0, 0.004), (0.81, 0.076, 0.096, 0, 0), (0.855, 0.062, 0.08, 0, -0.004), (0.885, 0.028, 0.036, 0, -0.006)], 5)
+    # Close rings only where the face is.
+    rings = [r for i, r in enumerate(rings) if 0.645 < r[0] < 0.772 or i % 3 == 0 or i == len(rings) - 1]
+    n, verts, faces = 28, [], []
+    for z, rx, ry, cx, cy in rings:
+        for i in range(n):
+            u = 2 * i / n - 1
+            a = math.pi * u * (0.42 + 0.58 * u * u)  # Closer together at the front.
+            x, y = cx + rx * math.sin(a), cy + ry * math.cos(a)
+            if math.cos(a) > 0:
+                for fx, fz, w, h, push in FACE:
+                    for sx in ((fx, -fx) if fx else (0,)):
+                        y += push * math.exp(-(((x - sx) / w) ** 2 + ((z - fz) / h) ** 2) / 1.4)
+            verts.append((x, y, z))
+    for r in range(len(rings) - 1):
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append((r * n + i, r * n + j, (r + 1) * n + j, (r + 1) * n + i))
+    faces += [tuple(range(n)), tuple(range((len(rings) - 1) * n, len(rings) * n))]
+    return mesh("head", verts, faces, "skin")
+
+
 def person():
     torso = smooth_rings([
         (-0.31, 0.225, 0.185, 0, 0), (-0.12, 0.195, 0.155, 0, 0), (0.05, 0.165, 0.122, 0, 0), (0.2, 0.182, 0.13, 0, 0.004),
-        (0.34, 0.205, 0.13, 0, 0), (0.43, 0.212, 0.112, 0, -0.006), (0.485, 0.165, 0.095, 0, -0.01), (0.535, 0.092, 0.078, 0, -0.012), (0.565, 0.06, 0.06, 0, -0.01)])
+        (0.34, 0.205, 0.13, 0, 0), (0.43, 0.212, 0.112, 0, -0.006), (0.485, 0.165, 0.095, 0, -0.01), (0.535, 0.092, 0.078, 0, -0.012), (0.565, 0.06, 0.06, 0, -0.01)], 2)
+    body = folds(loft("torso", torso, "coat", 24, 2.3), 0.04, 6, 0.0, -0.31)
     parts = [
-        loft("torso", torso, "coat", 20, 2.3),
+        body,
         loft("collar", [(0.49, 0.105, 0.09, 0, -0.012), (0.575, 0.083, 0.088, 0, -0.012), (0.595, 0.088, 0.093, 0, -0.012),
-                        (0.565, 0.066, 0.07, 0, -0.012)], "coat", 18),
-        loft("belt", [(0.02, 0.172, 0.13, 0, 0), (0.025, 0.177, 0.135, 0, 0), (0.065, 0.177, 0.135, 0, 0), (0.07, 0.172, 0.13, 0, 0)],
+                        (0.565, 0.066, 0.07, 0, -0.012)], "coat", 22),
+        loft("belt", [(0.02, 0.172, 0.13, 0, 0), (0.025, 0.179, 0.137, 0, 0), (0.065, 0.179, 0.137, 0, 0), (0.07, 0.172, 0.13, 0, 0)],
              "boots", 20, 2.3),
-        box("placket", (0.02, 0.137, 0.22), (0.035, 0.012, 0.4), "coat", 0.004, (0.0, 0, 0)),
-        box("pocketL", (-0.1, 0.142, -0.08), (0.1, 0.02, 0.03), "coat", 0.006, (0.1, 0, 0.5)),
-        box("pocketR", (0.1, 0.142, -0.08), (0.1, 0.02, 0.03), "coat", 0.006, (0.1, 0, -0.5)),
+        sweep("buckle", [(-0.026, 0.141, 0.02), (0.026, 0.141, 0.02), (0.026, 0.141, 0.07), (-0.026, 0.141, 0.07)], 0.004, "chrome", 5, True),
+        patch("shirt", body, lambda u, v: ((v * 2 - 1) * (0.004 + 0.05 * u), 0.27 + 0.235 * u), 0.003, "white", 6, 4),
+        patch("tie", body, lambda u, v: ((v * 2 - 1) * (0.012 - 0.003 * u), 0.27 + 0.235 * u), 0.007, "boots", 6, 2),
+        patch("front", body, lambda u, v: (0.014 + (v * 2 - 1) * 0.016, -0.3 + 0.58 * u), 0.005, "coat", 12, 2),
+        sweep("hem", [(0.226 * math.cos(q * math.pi / 12) * (1 + 0.04 * math.cos(6 * q * math.pi / 12)),
+                       0.186 * math.sin(q * math.pi / 12) * (1 + 0.04 * math.cos(6 * q * math.pi / 12)), -0.306) for q in range(24)], 0.006, "coat", 4, True),
         loft("neck", [(0.5, 0.052, 0.055, 0, -0.01), (0.65, 0.05, 0.055, 0, 0.0)], "skin", 12),
     ]
-    head = smooth_rings([
-        (0.605, 0.022, 0.026, 0, 0.055), (0.625, 0.045, 0.05, 0, 0.038), (0.665, 0.062, 0.074, 0, 0.022), (0.71, 0.071, 0.087, 0, 0.012),
-        (0.76, 0.076, 0.094, 0, 0.004), (0.81, 0.076, 0.096, 0, 0), (0.855, 0.062, 0.08, 0, -0.004), (0.885, 0.028, 0.036, 0, -0.006)])
-    parts.append(loft("head", head, "skin", 20))
-    parts.append(loft("nose", [(0.692, 0.013, 0.012, 0, 0.097), (0.702, 0.0135, 0.02, 0, 0.102), (0.735, 0.007, 0.011, 0, 0.097),
-                               (0.755, 0.004, 0.004, 0, 0.094)], "skin", 8))
-    parts.append(ball("lips", (0, 0.092, 0.668), (0.02, 0.006, 0.005), "scrape", 10, 4))
     for s in (-1, 1):
-        parts.append(ball("ear", (s * 0.078, -0.008, 0.728), (0.009, 0.017, 0.026), "skin", 8, 6))
-        parts.append(ball("eye", (s * 0.029, 0.087, 0.744), (0.012, 0.007, 0.0055), "white", 10, 4))
-        parts.append(ball("iris", (s * 0.029, 0.0925, 0.744), (0.0055, 0.003, 0.0055), "boots", 8, 4))
-        parts.append(box("brow", (s * 0.03, 0.094, 0.763), (0.034, 0.008, 0.006), "hair", 0.002, (0, s * 0.12, -s * 0.15)))
+        def lapel(u, v, s=s):
+            inner = 0.004 + 0.05 * u
+            wide = 0.012 + 0.055 * min(1, u / 0.62) if u < 0.7 else 0.05 - 0.05 * (u - 0.7)
+            return (s * (inner + wide * v), 0.27 + 0.235 * u - 0.012 * v)
+        parts.append(patch("lapel", body, lapel, 0.010, "coat", 10, 4))
+        parts.append(patch("flap", body, lambda u, v, s=s: (s * (0.065 + 0.085 * u), -0.055 - 0.05 * v - 0.012 * u), 0.010, "coat", 6, 3))
+        for z in (0.19, 0.1, -0.03):
+            x = 0.014 + s * 0.042
+            at = hit(body, (x, 1, z), (0, -1, 0))
+            parts.append(ball("button", (x, at.y + 0.002, z), (0.0085, 0.005, 0.0085), "boots", 6, 3))
+        parts.append(box("tab", (s * 0.142, -0.008, 0.503), (0.095, 0.045, 0.012), "coat", 0, (0, s * 0.62, 0)))
+    head = head_shape()
+    parts.append(head)
+
+    def mouth(z, h):
+        return lambda u, v: ((u * 2 - 1) * 0.022, z + 0.0015 * abs(u * 2 - 1) + h * (v - 0.5) * (1.05 - (u * 2 - 1) ** 2))
+    parts.append(patch("lipU", head, mouth(0.6715, 0.009), 0.0022, "scrape", 10, 3))
+    parts.append(patch("lipL", head, mouth(0.6640, 0.010), 0.003, "scrape", 10, 3))
+    for s in (-1, 1):
+        parts.append(ball("ear", (s * 0.076, -0.008, 0.728), (0.007, 0.015, 0.025), "skin", 8, 4))
+        parts.append(sweep("helix", [(s * (0.079 + 0.004 * math.sin(q)), -0.008 - 0.017 * math.sin(q), 0.728 + 0.027 * math.cos(q))
+                                     for q in (k * math.pi / 7 - 0.6 for k in range(9))], 0.0038, "skin", 5))
+        y = hit(head, (s * 0.030, 1, 0.745), (0, -1, 0)).y
+        parts.append(ball("eye", (s * 0.030, y - 0.0025, 0.745), (0.0135, 0.0075, 0.0065), "white", 10, 4))
+        parts.append(ball("iris", (s * 0.030, y + 0.0038, 0.745), (0.0052, 0.0022, 0.0054), "boots", 8, 3))
+        for up, r in ((1, 0.0032), (-1, 0.002)):
+            parts.append(sweep("lid", [(s * 0.030 + 0.0145 * math.cos(q), y + 0.004 * math.sin(q) - 0.0005, 0.745 + up * 0.0068 * math.sin(q))
+                                       for q in (k * math.pi / 4 for k in range(5))], r, "skin", 4))
+        parts.append(patch("brow", head, lambda u, v, s=s: (s * (0.012 + 0.036 * u), 0.7635 + 0.005 * math.sin(u * 2.4) + (v - 0.5) * 0.009 * (1.1 - u * 0.8)),
+                           0.0035, "hair", 7, 2))
     model("upper", parts)
 
     cap = [(0.735, 0.07, 0.06, 0, -0.04), (0.755, 0.082, 0.085, 0, -0.022), (0.79, 0.086, 0.1, 0, -0.008), (0.84, 0.081, 0.099, 0, -0.004),
            (0.885, 0.058, 0.073, 0, -0.008), (0.905, 0.022, 0.03, 0, -0.01)]
-    fringe = lambda: box("fringe", (0.012, 0.083, 0.818), (0.105, 0.03, 0.035), "hair", 0.012, (0.35, 0.12, 0))
-    model("hair-short", [loft("h", smooth_rings(cap), "hair", 18), fringe()])
-    model("hair-tied", [loft("h", smooth_rings(cap), "hair", 18), fringe(), ball("bun", (0, -0.125, 0.79), (0.038, 0.035, 0.038), "hair")])
+
+    def fringe():
+        """Locks swept from a side parting over the forehead."""
+        locks = []
+        for i in range(7):
+            x = -0.066 + i * 0.022
+            front = math.sqrt(max(0.05, 1 - (x / 0.088) ** 2))
+            locks.append(sweep("lock", [(x * 0.55 - 0.012, 0.035 * front, 0.893), (x * 0.85 - 0.004, 0.075 * front, 0.875), (x, 0.097 * front, 0.842),
+                                        (x + 0.008, 0.1 * front, 0.812 + 0.004 * (i % 3))], [0.011, 0.017, 0.0155, 0.004], "hair", 5))
+        for s in (-1, 1):
+            locks.append(sweep("side", [(s * 0.074, 0.02, 0.8), (s * 0.078, 0.022, 0.755), (s * 0.074, 0.022, 0.715)], [0.012, 0.009, 0.002], "hair", 5))
+        return join("fringe", locks)
+
+    def strands(rings):
+        return folds(loft("h", smooth_rings(rings, 2), "hair", 28), 0.018, 7, 0.9, 0.8)
+    model("hair-short", [strands(cap), fringe()])
+    model("hair-tied", [strands(cap), fringe(), ball("bun", (0, -0.125, 0.79), (0.038, 0.035, 0.038), "hair")])
     bob = [(0.625, 0.06, 0.035, 0, -0.062), (0.66, 0.084, 0.055, 0, -0.045), (0.73, 0.09, 0.07, 0, -0.035)] + cap[1:]
-    model("hair-bob", [loft("h", smooth_rings(bob), "hair", 18), fringe()])
+    model("hair-bob", [strands(bob), fringe()])
     beanie = [(0.775, 0.086, 0.104, 0, -0.002), (0.782, 0.091, 0.109, 0, -0.002), (0.812, 0.091, 0.109, 0, -0.002), (0.818, 0.086, 0.103, 0, -0.002),
               (0.87, 0.075, 0.092, 0, -0.006), (0.915, 0.03, 0.04, 0, -0.012)]
     model("hair-beanie", [loft("h", beanie, "hair", 20),
@@ -217,16 +352,38 @@ def person():
                        box("badge", (0, 0.108, 0.812), (0.024, 0.008, 0.026), "chrome", 0.003)])
 
     arm = smooth_rings([(0.056, 0.012, 0.016, -0.0, 0), (0.046, 0.034, 0.04, 0, 0), (0.018, 0.053, 0.06, 0, 0), (-0.03, 0.058, 0.064, 0, 0), (-0.1, 0.056, 0.06, 0, 0), (-0.27, 0.048, 0.052, 0, 0.004),
-                        (-0.42, 0.045, 0.05, 0, 0.014), (-0.5, 0.05, 0.053, 0, 0.022)])
-    hand = smooth_rings([(-0.48, 0.022, 0.03, 0, 0.022), (-0.54, 0.02, 0.042, 0, 0.026), (-0.6, 0.019, 0.038, 0, 0.032), (-0.655, 0.013, 0.022, 0, 0.036)])
-    model("arm", [loft("a", arm, "coat", 14), loft("h", hand, "skin", 12),
-                  tube("thumb", (0, 0.058, -0.52), (0, 0.078, -0.585), 0.011, "skin")])
-    model("thigh", [loft("t", smooth_rings([(0.05, 0.07, 0.075, 0, 0), (-0.05, 0.092, 0.095, 0, 0), (-0.25, 0.076, 0.082, 0, 0.004),
-                                            (-0.45, 0.06, 0.066, 0, 0.004)]), "trousers", 14)])
-    model("shin", [loft("s", smooth_rings([(0.03, 0.06, 0.064, 0, 0.004), (-0.12, 0.062, 0.068, 0, -0.008), (-0.36, 0.055, 0.062, 0, 0)]), "trousers", 14),
-                   loft("ankle", [(-0.28, 0.05, 0.056, 0, 0), (-0.41, 0.047, 0.062, 0, 0.004)], "boots", 14),
-                   loft("foot", [(-0.43, 0.048, 0.135, 0, 0.062), (-0.415, 0.05, 0.138, 0, 0.062), (-0.385, 0.046, 0.12, 0, 0.05),
-                                 (-0.35, 0.036, 0.06, 0, 0.012)], "boots", 16, 2.6)])
+                        (-0.42, 0.045, 0.05, 0, 0.014), (-0.5, 0.05, 0.053, 0, 0.022)], 2)
+    palm = smooth_rings([(-0.48, 0.021, 0.026, 0, 0.022), (-0.52, 0.018, 0.034, 0, 0.026), (-0.56, 0.0165, 0.04, 0, 0.03), (-0.588, 0.011, 0.036, 0, 0.032)], 1)
+    sleeve = shape(loft("a", arm, "coat", 14),
+                   lambda x, y, z: (x * (1 + 0.035 * math.sin(z * 75) * math.exp(-((z + 0.25) / 0.07) ** 2)),
+                                    y * (1 + 0.05 * math.sin(z * 75 + x * 20) * math.exp(-((z + 0.25) / 0.07) ** 2)), z))
+    parts = [sleeve, loft("h", palm, "skin", 12),
+             loft("cuff", [(-0.44, 0.047, 0.052, 0, 0.016), (-0.445, 0.053, 0.057, 0, 0.017), (-0.502, 0.055, 0.058, 0, 0.022), (-0.505, 0.046, 0.05, 0, 0.022)], "coat", 14),
+             sweep("thumb", [(0, 0.045, -0.515), (0, 0.07, -0.545), (0, 0.08, -0.575), (0, 0.08, -0.6)], [0.014, 0.0125, 0.0105, 0.006], "skin", 5)]
+    for i, length in enumerate((0.066, 0.078, 0.083, 0.074)):
+        y = 0.004 + i * 0.0185
+        parts.append(sweep("finger", [(0, y, -0.572), (0, y + 0.001, -0.59 - length * 0.35), (0, y + 0.004, -0.588 - length * 0.75), (0, y + 0.007, -0.588 - length)],
+                           [0.0098, 0.0092, 0.0084, 0.0045], "skin", 5))
+    model("arm", parts)
+
+    def crease(ob):
+        """Pressed line down the front and back of the leg, and folds at the knee and ankle."""
+        def move(x, y, z):
+            y += math.copysign(0.009 * math.exp(-(x / 0.012) ** 2), y)
+            k = 1 + 0.022 * math.sin(z * 85 + x * 25) * (math.exp(-((z + 0.42) / 0.07) ** 2) + math.exp(-((z + 0.3) / 0.07) ** 2))
+            return (x * k, y * k, z)
+        return shape(ob, move)
+    model("thigh", [crease(loft("t", smooth_rings([(0.05, 0.07, 0.075, 0, 0), (-0.05, 0.092, 0.095, 0, 0), (-0.25, 0.076, 0.082, 0, 0.004),
+                                                   (-0.45, 0.06, 0.066, 0, 0.004)], 3), "trousers", 16))])
+    laces = [sweep("lace", [(-0.02, 0.078 + i * 0.02, -0.362 - i * 0.008), (0, 0.082 + i * 0.02, -0.354 - i * 0.008), (0.02, 0.078 + i * 0.02, -0.362 - i * 0.008)], 0.0028, "trim", 4)
+             for i in range(3)]
+    model("shin", [crease(loft("s", smooth_rings([(0.03, 0.06, 0.064, 0, 0.004), (-0.12, 0.062, 0.068, 0, -0.008), (-0.36, 0.057, 0.066, 0, 0)], 4), "trousers", 16)),
+                   loft("ankle", [(-0.28, 0.05, 0.056, 0, 0), (-0.41, 0.047, 0.062, 0, 0.004)], "boots", 10),
+                   loft("sole", [(-0.43, 0.049, 0.137, 0, 0.062), (-0.428, 0.052, 0.141, 0, 0.062), (-0.411, 0.052, 0.141, 0, 0.062), (-0.409, 0.047, 0.136, 0, 0.062)],
+                        "rubber", 14, 2.5),
+                   box("heel", (0, -0.045, -0.421), (0.092, 0.06, 0.018), "rubber"),
+                   loft("foot", smooth_rings([(-0.412, 0.047, 0.135, 0, 0.062), (-0.392, 0.047, 0.13, 0, 0.058), (-0.37, 0.042, 0.098, 0, 0.034),
+                                              (-0.345, 0.041, 0.064, 0, 0.01), (-0.31, 0.044, 0.056, 0, 0.002)], 1), "boots", 16, 2.3), *laces])
 
 
 # ---------------------------------------------------------------- the victim's hand, for the inspect screen
@@ -345,8 +502,6 @@ def car():
             box("sill", (side * 0.86, 0.02, 0.23), (0.07, 1.95, 0.09), "trim", 0.02),
             box("handle1", (side * 0.905, 0.02, 0.79), (0.02, 0.17, 0.025), "chrome", 0.006),
             box("handle2", (side * 0.905, -0.92, 0.79), (0.02, 0.17, 0.025), "chrome", 0.006),
-            box("seam1", (side * 0.898, 0.5, 0.6), (0.012, 0.012, 0.6), "trim"),
-            box("seam2", (side * 0.905, -0.25, 0.6), (0.012, 0.012, 0.6), "trim"),
         ]
     parts += [
         box("grille", (0, 2.235, 0.57), (0.74, 0.06, 0.15), "trim", 0.02), box("grilleBar", (0, 2.262, 0.57), (0.7, 0.02, 0.018), "chrome", 0.005),
@@ -354,13 +509,72 @@ def car():
         box("plateF", (0, 2.275, 0.38), (0.5, 0.012, 0.11), "white", 0.004), box("plateR", (0, -2.262, 0.68), (0.5, 0.012, 0.11), "white", 0.004),
         box("floor", (0, 0, 0.3), (1.35, 3.9, 0.14), "trim"),
     ]
-    model("car", parts)
-    rim = [wheel_shape("tyre", WHEEL_R, 0.215, "rubber")]
+    bpy.context.view_layer.update()
+
+    def along(points, axis, r, material, on=body):
+        """A thin line that follows the bodywork."""
+        found = []
+        for q in points:
+            origin, way = ((q[0], q[1], 3), (0, 0, -1)) if axis == "z" else ((math.copysign(3, q[0]), q[1], q[2]), (-math.copysign(1, q[0]), 0, 0))
+            at = hit(on, origin, way)
+            if at:
+                found.append(at)
+        return sweep("line", found, r, material, 4)
+
+    # Bonnet and boot lids.
+    parts.append(along([(-0.72 + 1.44 * i / 10, 1.98, 0) for i in range(11)], "z", 0.006, "trim"))
+    parts.append(along([(-0.7 + 1.4 * i / 10, -2.02, 0) for i in range(11)], "z", 0.006, "trim"))
     for side in (-1, 1):
-        rim.append(wheel_shape("rim", 0.22, 0.02, "chrome", 24, side * 0.103))
-        for k in range(5):
-            a = 2 * math.pi * k / 5
-            rim.append(box("gap", (side * 0.114, 0.125 * math.cos(a), 0.125 * math.sin(a)), (0.006, 0.075, 0.075), "rubber", 0.0, (a, 0, 0)))
+        parts.append(along([(side * (0.74 - 0.02 * i / 8), 1.12 + 0.86 * i / 8, 0) for i in range(9)], "z", 0.006, "trim"))
+        parts.append(along([(side * 0.36, 1.2 + 0.7 * i / 6, 0) for i in range(7)], "z", 0.01, "paint"))
+        # Door edges, front to back, and the trim line along the side.
+        for y in (0.72, -0.25, -1.02):
+            low = 0.28 if y > -1 else 0.72
+            parts.append(along([(side, y, low + (0.9 - low) * i / 8) for i in range(9)], "x", 0.006, "trim"))
+        parts.append(along([(side, 0.85 - 1.65 * i / 10, 0.55) for i in range(11)], "x", 0.014, "trim"))
+        parts.append(along([(side, 1.0 - 2.4 * i / 16, 0.945) for i in range(17)], "x", 0.009, "chrome", glasshouse))
+        for axle in AXLES:
+            lip = []
+            for k in range(17):
+                q = math.pi * (k / 16 * 1.12 - 0.06)
+                y, z = axle + 0.405 * math.cos(q), WHEEL_R + 0.405 * math.sin(q)
+                lip.append((side * (lerp_table(half, y) * 0.99), y, z))
+            parts.append(sweep("arch", lip, 0.02, "paint", 6))
+        parts += [
+            tube("mirrorArm", (side * 0.84, 0.64, 0.95), (side * 0.95, 0.62, 0.98), 0.018, "trim", 6),
+            box("mirrorGlass", (side * 0.975, 0.573, 0.99), (0.135, 0.006, 0.08), "chrome", 0.002),
+            sweep("lampRim", [(side * 0.6 + 0.165 * math.cos(q), 2.215 - side * math.cos(q) * 0.036, 0.62 + 0.066 * math.sin(q))
+                              for q in (2 * math.pi * k / 16 for k in range(16))], 0.009, "chrome", 5, True),
+            box("fog", (side * 0.58, 2.265, 0.36), (0.16, 0.02, 0.055), "headlight", 0.008),
+            box("reverse", (side * 0.41, -2.255, 0.74), (0.09, 0.03, 0.09), "white", 0.008),
+            tube("exhaust", (side * 0.5, -2.05, 0.23), (side * 0.5, -2.33, 0.23), 0.036, "chrome", 12),
+            tube("exhaustIn", (side * 0.5, -2.3, 0.23), (side * 0.5, -2.333, 0.23), 0.027, "rubber", 10),
+            sweep("wiper", [(side * 0.5 - 0.08, 1.07, 0.965), (side * 0.36 - 0.08, 0.88, 1.085), (side * 0.1 - 0.08, 0.79, 1.14)], [0.011, 0.008, 0.005], "trim", 5),
+            box("seat", (side * 0.36, -0.12, 1.02), (0.46, 0.12, 0.4), "trousers", 0.04, (0.15, 0, 0)),
+            box("headrest", (side * 0.36, -0.17, 1.26), (0.24, 0.08, 0.13), "trousers", 0.03),
+            box("bumperTrim", (side * 0.35, 2.272, 0.4), (0.68, 0.012, 0.014), "chrome"),
+        ]
+    parts += [box("bench", (0, -0.98, 1.0), (1.1, 0.14, 0.3), "trousers", 0.04, (0.2, 0, 0)), box("dash", (0, 0.72, 0.985), (1.3, 0.24, 0.07), "trim", 0.02),
+              sweep("steering", [(-0.36 + 0.17 * math.cos(q), 0.42 + 0.06 * math.sin(q), 1.04 + 0.15 * math.sin(q)) for q in (2 * math.pi * k / 16 for k in range(16))],
+                    0.012, "rubber", 5, True), box("bumperTrimR", (0, -2.284, 0.42), (1.4, 0.012, 0.016), "chrome"),
+              tube("aerial", (0.62, -1.75, 0.95), (0.66, -1.95, 1.6), 0.005, "chrome", 4)]
+    parts += [box("slat", (-0.33 + i * 0.066, 2.264, 0.57), (0.012, 0.014, 0.13), "chrome") for i in range(11)]
+    for i in range(7):
+        if i != 3:
+            parts += [box("letter", (-0.19 + i * 0.063, 2.283, 0.38), (0.034, 0.004, 0.065), "trim"), box("letterR", (-0.19 + i * 0.063, -2.27, 0.68), (0.034, 0.004, 0.065), "trim")]
+    model("car", parts)
+    # Blocks of tread stand on a slightly smaller tyre, so the wheel keeps its size.
+    rim = [wheel_shape("tyre", WHEEL_R - 0.006, 0.215, "rubber")]
+    for k in range(26):
+        a = 2 * math.pi * k / 26
+        r = WHEEL_R - 0.006
+        rim.append(box("tread", ((0.04 if k % 2 else -0.04), -r * math.sin(a), r * math.cos(a)), (0.075, 0.05, 0.011), "rubber", 0.0, (a, 0, 0)))
+    for side in (-1, 1):
+        rim.append(sweep("rim", [(side * 0.108, 0.2 * math.cos(q), 0.2 * math.sin(q)) for q in (2 * math.pi * k / 22 for k in range(22))], 0.014, "chrome", 4, True))
+        for k in range(8):
+            a = 2 * math.pi * k / 8
+            rim.append(box("spoke", (side * 0.112, -0.115 * math.sin(a), 0.115 * math.cos(a)), (0.016, 0.03, 0.17), "chrome", 0.0, (a, 0, 0)))
+        rim.append(ball("hub", (side * 0.112, 0, 0), (0.016, 0.045, 0.045), "chrome", 10, 4))
     model("wheel", rim)
 
 
@@ -508,9 +722,16 @@ if "--preview" in sys.argv:
             people += [put("thigh", (x + s, 0, 0.86)), put("shin", (x + s, 0, 0.43))]
     shoot("people", people, (0.5, 2, 0.25), 1.3)
     shoot("faces", [p for p in people if "upper" in p.name or "hair" in p.name], (0.4, 2, 0.15), 1.5)
+    shoot("person", people[:8], (0.7, 2, 0.2), 0.85)
+    shoot("face", people[:2], (0.55, 2, 0.1), 1.6)
+    camera.data.lens = 160
+    camera.location = Vector((0.45, 1.9, 1.66))
+    camera.rotation_euler = (Vector((0, 0, 1.6)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+    bpy.ops.render.render(write_still=True)
+    camera.data.lens = 50
     wheels = [put("wheel", (s * 0.78, a, WHEEL_R)) for s in (-1, 1) for a in AXLES]
-    shoot("car-front", [by["car"], *wheels], (1.4, 1.6, 0.6), 1.5)
-    shoot("car-back", [by["car"], *wheels], (-1.8, -1.3, 0.5), 1.5)
+    shoot("car-front", [by["car"], *wheels], (1.4, 1.6, 0.6), 0.95)
+    shoot("car-back", [by["car"], *wheels], (-1.3, -1.8, 0.5), 0.95)
     for name in ("hand", "container", "warehouse", "crane", "boat", "hut"):
         shoot(name, [by[name]], (1.2, 1.4, 0.9), 1.3)
     for c in copies:

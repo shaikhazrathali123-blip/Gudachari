@@ -477,6 +477,8 @@ export const TUNNEL_LIGHTS: readonly Vec3[] = [
     ]);
   }),
   [CHAMBER.x, -TUNNEL.depth + CHAMBER.height - 0.4, CHAMBER.z],
+  // One in each corner, so the walls can be seen.
+  ...[-13, 13].flatMap((x) => [-13, 13].map((z): Vec3 => [CHAMBER.x + x, -TUNNEL.depth + CHAMBER.height - 0.4, CHAMBER.z + z])),
 ];
 
 const EDGE_HEIGHT = 5;

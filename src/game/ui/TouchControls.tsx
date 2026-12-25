@@ -1,6 +1,7 @@
 'use client';
 
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { life } from '../ai/life';
 import type { InputManager } from '../core/input';
 import { STICK_RADIUS, STICK_RUN } from '../core/input';
 import { unlockSound } from '../core/sound';
@@ -100,6 +101,13 @@ export function TouchControls({ input, onInteract, onBoard, onMap, onPause }: Pr
           <TouchButton className="primary" onPress={onInteract}>
             {target}
           </TouchButton>
+        )}
+        {city && !driving && (
+          <div className="row">
+            <TouchButton onPress={() => life.act?.('shove')}>Shove</TouchButton>
+            <TouchButton onPress={() => life.act?.('arrest')}>Arrest</TouchButton>
+            <TouchButton onPress={() => life.act?.('fire')}>Fire</TouchButton>
+          </div>
         )}
         {driving ? (
           <div className="row pedals">

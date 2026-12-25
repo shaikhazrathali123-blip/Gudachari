@@ -115,7 +115,7 @@ export function CityLighting({ light }: { light: boolean }) {
     // 0 in the street and 1 on the tunnel floor.
     const under = Math.min(1, Math.max(0, (-readout.y - 1) / 5));
     moon.current!.intensity = MOONLIGHT * (1 - 0.85 * a) * (1 - under);
-    ambient.current!.intensity = AMBIENT * (1 - 0.6 * a) * (1 - 0.7 * under);
+    ambient.current!.intensity = AMBIENT * (1 - 0.6 * a) * (1 - 0.35 * under);
     cityUniforms.uLamps.value = 1 - 0.7 * a;
     const { fog, background } = scene;
     if (fog instanceof Fog) {

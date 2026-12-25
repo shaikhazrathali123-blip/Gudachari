@@ -1,12 +1,13 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, Euler, InstancedMesh, LinearFilter, Matrix4, MeshBasicMaterial,
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, Euler, InstancedBufferAttribute, InstancedMesh, LinearFilter, Matrix4, MeshBasicMaterial,
   MeshStandardMaterial, Quaternion, RGFormat, Vector3,
 } from 'three';
 import {
   BUILDINGS, CHAMBER, CITY, CITY_BOXES, CONTAINERS, DISTRICTS, type DistrictId, FLAT_GROUND, HILL, HOLES, LAMPS, LANDMARKS,
   PAVEMENT, PIER_DECK, PORTALS, ROAD_HALF, TERRAIN, TUNNEL, TUNNEL_LIGHTS, XS, ZS, blockColourIndex, hasEast, hasSouth,
 } from './city';
-import { NOISE, getNoise } from './noise';
+import { FACADE_FRAGMENT, FACADE_VERTEX, FACADE_VERTEX_HEAD, STYLE, buildingDetail, buildingStyle, landmarkStyles } from './cityDetail';
+import { HASH, NOISE, getNoise } from './noise';
 import { WATER_LEVEL } from './pier9';
 import type { Loader } from './streaming';
 import type { BoxKind, Vec3 } from './testArea';
@@ -17,6 +18,8 @@ export interface DrawnBox {
   size: Vec3;
   colour: string;
   rotation?: Vec3;
+  /** How the shader paints it, from STYLE. Plain when left out. */
+  style?: number;
 }
 
 // ---------------------------------------------------------------- what to draw
@@ -30,7 +33,10 @@ const upright = (p: { x: number; y: number; z: number; w: number; h: number; d: 
 
 /** The big shapes of a district, which are visible from far away. */
 export function bigBoxes(id: DistrictId): DrawnBox[] {
-  return [...BUILDINGS, ...CONTAINERS].filter((b) => b.district === id).map(upright);
+  return [
+    ...BUILDINGS.filter((b) => b.district === id).map((b) => ({ ...upright(b), style: buildingStyle(id) })),
+    ...CONTAINERS.filter((b) => b.district === id).map((b) => ({ ...upright(b), style: STYLE.container })),
+  ];
 }
 
 /** Everything in a district, as seen from close by. Landmarks are not here, because they are always drawn. */
@@ -44,7 +50,7 @@ export function nearBoxes(id: DistrictId): DrawnBox[] {
       colour: '#30363b',
     },
   ]);
-  return [...bigBoxes(id), ...posts];
+  return [...bigBoxes(id), ...posts, ...BUILDINGS.filter((b) => b.district === id).flatMap(buildingDetail)];
 }
 
 const KIND_COLOURS: Partial<Record<BoxKind, string>> = { ground: '#54585a', ramp: '#565a5c', wall: '#6a6f70', solid: '#7a7466', barrier: '#5d6163' };
@@ -75,7 +81,8 @@ export function fixedBoxes(): DrawnBox[] {
 }
 
 export function landmarkBoxes(): DrawnBox[] {
-  return LANDMARKS.flatMap((l) => l.parts.map(upright));
+  const styles = landmarkStyles();
+  return LANDMARKS.flatMap((l) => l.parts.map(upright)).map((b, i) => ({ ...b, style: styles[i]! }));
 }
 
 /** A lit band round each landmark at the height of its light. */
@@ -257,10 +264,10 @@ export const cityUniforms = {
 export function cityMaterial(kind: 'ground' | 'solid' | 'landmark', lamps: DataTexture, blocks: DataTexture | null = null): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ roughness: 0.9 });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, cityUniforms, { tLamps: { value: lamps } });
-    if (kind === 'ground') Object.assign(shader.uniforms, { tBlocks: { value: blocks }, tNoise: getNoise() });
+    Object.assign(shader.uniforms, cityUniforms, { tLamps: { value: lamps }, tNoise: getNoise() });
+    if (kind === 'ground') Object.assign(shader.uniforms, { tBlocks: { value: blocks } });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCity;')
+      .replace('#include <common>', `#include <common>\nvarying vec3 vCity;\n${kind === 'ground' ? '' : FACADE_VERTEX_HEAD}`)
       .replace(
         '#include <project_vertex>',
         /* glsl */ `#include <project_vertex>
@@ -268,7 +275,8 @@ export function cityMaterial(kind: 'ground' | 'solid' | 'landmark', lamps: DataT
         #ifdef USE_INSTANCING
           cityAt = instanceMatrix * cityAt;
         #endif
-        vCity = (modelMatrix * cityAt).xyz;`,
+        vCity = (modelMatrix * cityAt).xyz;
+        ${kind === 'ground' ? '' : FACADE_VERTEX}`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -278,7 +286,8 @@ export function cityMaterial(kind: 'ground' | 'solid' | 'landmark', lamps: DataT
         uniform sampler2D tLamps;
         uniform float uLamps;
         ${GROUND_GLSL}
-        ${kind === 'ground' ? NOISE + ROADS : ''}`,
+        ${NOISE}
+        ${kind === 'ground' ? ROADS : HASH + FACADE_FRAGMENT}`,
       )
       .replace(
         '#include <emissivemap_fragment>',
@@ -289,12 +298,18 @@ export function cityMaterial(kind: 'ground' | 'solid' | 'landmark', lamps: DataT
           float street = pools.r * exp(-max(0.0, above) * 0.2) * smoothstep(-1.5, -0.2, above);
           float tunnel = pools.g * (1.0 - smoothstep(-3.0, -1.0, vCity.y));
           totalEmissiveRadiance += diffuseColor.rgb * uLamps * (street * vec3(1.5, 0.86, 0.4) + tunnel * vec3(0.72, 0.95, 0.8));
+          ${kind === 'ground' ? '' : 'totalEmissiveRadiance += windowGlow * uLamps;'}
         }`,
       );
     if (kind === 'ground') {
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <color_fragment>',
         '#include <color_fragment>\ndiffuseColor.rgb *= cityGround(vCity.xz);',
+      );
+    } else {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        '#include <color_fragment>\nvec3 windowGlow;\ndiffuseColor.rgb = facade(diffuseColor.rgb, windowGlow);',
       );
     }
     if (kind === 'landmark') {
@@ -325,6 +340,13 @@ function setBox(mesh: InstancedMesh, i: number, b: DrawnBox): void {
   mesh.setColorAt(i, c.set(b.colour));
 }
 
+/** A box with a style for each instance. Every mesh has its own copy, so it can be thrown away with the mesh. */
+function styledBox(box: BoxGeometry, boxes: readonly DrawnBox[]): BufferGeometry {
+  const g = box.clone();
+  g.setAttribute('aStyle', new InstancedBufferAttribute(Float32Array.from(boxes, (b) => b.style ?? 0), 1));
+  return g;
+}
+
 /** Boxes written in one step. */
 const BATCH = 60;
 
@@ -341,7 +363,7 @@ export function createCityMeshes() {
   const lantern = new MeshBasicMaterial({ fog: false });
 
   const many = (boxes: readonly DrawnBox[], material: MeshStandardMaterial | MeshBasicMaterial) => {
-    const mesh = new InstancedMesh(box, material, boxes.length);
+    const mesh = new InstancedMesh(styledBox(box, boxes), material, boxes.length);
     boxes.forEach((b, i) => setBox(mesh, i, b));
     mesh.computeBoundingSphere();
     return mesh;
@@ -364,7 +386,7 @@ export function createCityMeshes() {
   const loader = (add: (mesh: InstancedMesh) => void): Loader =>
     function* (id) {
       const boxes = near[id];
-      const mesh = new InstancedMesh(box, solid, boxes.length);
+      const mesh = new InstancedMesh(styledBox(box, boxes), solid, boxes.length);
       mesh.castShadow = mesh.receiveShadow = true;
       for (let i = 0; i < boxes.length; i++) {
         setBox(mesh, i, boxes[i]!);
@@ -380,6 +402,7 @@ export function createCityMeshes() {
         if (shapeFar) shapeFar.visible = true;
         mesh.removeFromParent();
         mesh.dispose();
+        mesh.geometry.dispose();
       };
     };
 
@@ -397,7 +420,10 @@ export function createCityMeshes() {
       solid.roughness = landmark.roughness = 0.9 - 0.3 * rain;
     },
     dispose() {
-      for (const m of [fixed, towers, lanterns, ...far.values()]) m.dispose();
+      for (const m of [fixed, towers, lanterns, ...far.values()]) {
+        m.dispose();
+        m.geometry.dispose();
+      }
       for (const d of [box, shape, blocks, lamps, ground, solid, landmark, sea, lantern]) d.dispose();
     },
   };

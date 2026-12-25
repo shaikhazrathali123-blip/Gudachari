@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /** Every action the keyboard can trigger. Later phases add to the list. */
 export const ACTIONS = [
-  'forward', 'back', 'left', 'right', 'sprint', 'handbrake', 'crouch', 'interact', 'focus', 'board', 'map', 'pause', 'debug',
+  'forward', 'back', 'left', 'right', 'sprint', 'handbrake', 'crouch', 'interact', 'focus', 'board', 'map', 'shove', 'arrest', 'fire', 'pause', 'debug',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -18,6 +18,9 @@ export const ACTION_LABELS: Record<Action, string> = {
   focus: 'Focus (hold)',
   board: 'Evidence board',
   map: 'City map',
+  shove: 'Shove',
+  arrest: 'Arrest',
+  fire: 'Fire pistol',
   pause: 'Pause',
   debug: 'Debug panel',
 };
@@ -37,6 +40,9 @@ export const DEFAULT_BINDINGS: Bindings = {
   focus: 'KeyQ',
   board: 'Tab',
   map: 'KeyM',
+  shove: 'KeyF',
+  arrest: 'KeyG',
+  fire: 'KeyR',
   pause: 'Escape',
   debug: 'F3',
 };
@@ -49,7 +55,7 @@ export const bindingsSchema = z.record(z.enum(ACTIONS), z.string().min(1));
 /** Fills in actions added since the keys were saved, without taking a key the player already uses. */
 export function completeBindings(saved: Partial<Bindings>): Bindings {
   const next: Bindings = { ...DEFAULT_BINDINGS, ...saved };
-  const spare = ['KeyF', 'KeyG', 'KeyR', 'KeyT', 'KeyB', 'KeyV'];
+  const spare = ['KeyT', 'KeyB', 'KeyV', 'KeyX', 'KeyZ', 'KeyH', 'KeyJ', 'KeyK', 'KeyF', 'KeyG', 'KeyR'];
   for (const action of ACTIONS) {
     if (saved[action]) continue;
     const taken = () => ACTIONS.some((a) => a !== action && next[a] === next[action]);

@@ -64,7 +64,7 @@ export class InputManager {
       bindings: () => Bindings;
       /** False while a menu is open, so its keys and clicks are left alone. */
       active: () => boolean;
-      onAction: (action: Extract<Action, 'pause' | 'debug' | 'interact' | 'board' | 'map'>) => void;
+      onAction: (action: Extract<Action, 'pause' | 'debug' | 'interact' | 'board' | 'map' | 'shove' | 'arrest' | 'fire'>) => void;
     },
   ) {}
 
@@ -146,7 +146,7 @@ export class InputManager {
     }
     if (!this.options.active()) return;
     if (Object.values(keys).includes(e.code)) e.preventDefault();
-    for (const action of ['interact', 'board', 'map'] as const) {
+    for (const action of ['interact', 'board', 'map', 'shove', 'arrest', 'fire'] as const) {
       if (e.code !== keys[action]) continue;
       if (!e.repeat) this.options.onAction(action);
       return;

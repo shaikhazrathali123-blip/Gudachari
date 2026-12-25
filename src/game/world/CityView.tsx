@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { useRapier } from '@react-three/rapier';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { Group } from 'three';
+import { CityLife } from '../ai/CityLife';
 import { readout } from '../core/readout';
 import { session } from '../core/session';
 import { isLive, useSettings } from '../core/store';
@@ -68,6 +69,7 @@ export function CityView() {
       ))}
       <group ref={districts} />
       <CityRain light={light} />
+      <CityLife />
     </>
   );
 }

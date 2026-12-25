@@ -7,6 +7,7 @@ import { PCFShadowMap } from 'three';
 import { AutoResolution, FrameCap, FrameStats } from './core/FrameStats';
 import { InputManager } from './core/input';
 import { session } from './core/session';
+import { life } from './ai/life';
 import { carDoor, unlockSound } from './core/sound';
 import type { Save } from './core/saves';
 import { isLive, useGame, useSettings } from './core/store';
@@ -158,6 +159,7 @@ export default function Game() {
           if (action === 'interact') return interact();
           if (action === 'board') return useGame.getState().set({ panel: 'board', target: null });
           if (action === 'map') return openMap();
+          if (action === 'shove' || action === 'arrest' || action === 'fire') return life.act?.(action);
           if (now === 'playing' && !isLive()) closePanel();
           else if (now === 'playing') pause();
           // One press of Escape can both release the mouse and arrive as a key. Do not undo the pause.

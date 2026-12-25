@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { aiReadout } from '../ai/Police';
 import { readout as r } from '../core/readout';
 import { useGame } from '../core/store';
 
@@ -30,6 +31,7 @@ export function DebugPanel() {
         `Geometries   ${r.geometries}`,
         `Textures     ${r.textures}`,
         `JS memory    ${heapMb()}`,
+        `AI time      ${aiReadout.ms.toFixed(2)} / 3 ms`,
         `Position     ${r.x.toFixed(2)}, ${r.y.toFixed(2)}, ${r.z.toFixed(2)}`,
         `Speed        ${r.speed.toFixed(2)} m/s`,
         `State        ${state}`,

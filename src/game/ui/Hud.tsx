@@ -5,6 +5,7 @@ import { type Action, keyLabel } from '../core/bindings';
 import { useGame, useSettings } from '../core/store';
 import { useCase } from '../missions/caseStore';
 import { currentObjective, holds } from '../missions/engine';
+import { LifeHud } from './LifeHud';
 import { Minimap } from './Minimap';
 import { Radio } from './Radio';
 import { useTargetLabel } from './useTargetLabel';
@@ -47,6 +48,7 @@ export function Hud() {
         {saveFailed && <p className="warning">Your progress is not being saved. Check that this browser allows storage.</p>}
       </div>
       {level === 'city' && <Minimap />}
+      {level === 'city' && <LifeHud />}
       {action && !touch && (
         <div className="prompt">
           {key('interact')} {action}

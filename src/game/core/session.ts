@@ -1,5 +1,6 @@
 import type { RapierRigidBody } from '@react-three/rapier';
 import { Euler, Quaternion } from 'three';
+import { FULL_AMMO } from '../ai/life';
 import { turned } from '../vehicles/carSim';
 import type { VehicleKind } from '../vehicles/specs';
 import { LEVELS, type Level } from '../world/levels';
@@ -88,7 +89,7 @@ export function restoreWorld(saved: WorldSnapshot | null): void {
     body.setAngvel({ x: 0, y: 0, z: 0 }, true);
   }
   startVehicles(level, saved);
-  useGame.getState().set({ marker: saved?.marker ?? null });
+  useGame.getState().set({ marker: saved?.marker ?? null, heat: 0, health: 100, ammo: FULL_AMMO });
   const start = standing(level);
   if (level.vehicles[0]) Object.assign(start, { yaw: level.vehicles[0].yaw, pitch: 0.2 });
   const player = { ...(saved?.player ?? start) };
