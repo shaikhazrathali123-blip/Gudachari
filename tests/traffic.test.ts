@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_TRAFFIC } from '@/game/ai/life';
-import { LANE, STREETS, TrafficSim, hasLights, lightAt } from '@/game/ai/trafficSim';
+import { LANE, MIX, STREETS, TrafficSim, hasLights, lightAt } from '@/game/ai/trafficSim';
 import { EDGES, NODES, ROAD_HALF } from '@/game/world/city';
+import { SPECS, VEHICLES } from '@/game/vehicles/specs';
 import { seeded } from './harness';
 
 const DT = 1 / 60;
@@ -23,6 +24,12 @@ const MIDDLE = 4 * 9 + 4;
 const SOUTH = MIDDLE + 9;
 
 describe('traffic', () => {
+  it('mixes every kind of vehicle, the same in each game', () => {
+    for (const kind of VEHICLES) expect(MIX.filter((k) => k === kind).length).toBeGreaterThan(1);
+    expect(new TrafficSim(seeded(1)).cars.map((c) => c.model)).toEqual(MIX);
+    expect(new TrafficSim(seeded(2)).cars.map((c) => c.model)).toEqual(MIX);
+  });
+
   it('never lets both directions through a crossing', () => {
     for (let t = 0; t < 60; t += 0.1) expect([lightAt(MIDDLE, 'x', t), lightAt(MIDDLE, 'z', t)]).toContain('red');
   });
@@ -44,8 +51,9 @@ describe('traffic', () => {
         if (i % 20) continue;
         // The corners and the middle of each side of the body stay inside the kerbs.
         const [hx, hz] = [-Math.sin(c.yaw), -Math.cos(c.yaw)];
-        for (const along of [-2.2, 0, 2.2]) {
-          for (const side of [-0.9, 0.9]) expect(offRoad(c.x + hx * along - hz * side, c.z + hz * along + hx * side)).toBeLessThan(ROAD_HALF);
+        const [w, , l] = SPECS[c.model].chassis.half;
+        for (const along of [-l, 0, l]) {
+          for (const side of [-w, w]) expect(offRoad(c.x + hx * along - hz * side, c.z + hz * along + hx * side)).toBeLessThan(ROAD_HALF);
         }
         if (c.s < c.lane) {
           const a = NODES[c.from]!;
@@ -78,7 +86,9 @@ describe('traffic', () => {
 
   it('stops for someone standing in the road, and the car behind stops too', () => {
     const sim = new TrafficSim(seeded(5));
+    // A saloon with a van behind it.
     const [a, b] = [sim.cars[0]!, sim.cars[1]!];
+    const apart = SPECS[a.model].chassis.half[2] + SPECS[b.model].chassis.half[2];
     sim.place(a, SOUTH, MIDDLE, 20);
     sim.place(b, SOUTH, MIDDLE, 8);
     const x = a.x;
@@ -88,7 +98,7 @@ describe('traffic', () => {
       sim.obstacles.add(x, 0, z, 0.5);
       sim.step(DT, FAR);
       expect(a.z - z).toBeGreaterThan(2.9);
-      expect(b.z - a.z).toBeGreaterThan(4.6);
+      expect(b.z - a.z).toBeGreaterThan(apart + 0.5);
     }
     expect(a.speed).toBe(0);
     expect(a.z - z).toBeLessThan(7);

@@ -1,0 +1,354 @@
+import { describe, expect, it } from 'vitest';
+import { CASES } from '@/content';
+import { POST as accusePost } from '@/app/api/accuse/route';
+import { POST as answerPost } from '@/app/api/faceoff/route';
+import { type CaseState, caseStateSchema, type Faceoff, newCaseState } from '@/game/missions/caseState';
+import { type CaseEvent, cluesInWorld, currentObjective, holds, peopleNow, profileWords, radioLine, reduce } from '@/game/missions/engine';
+import { ASSETS } from '@/game/world/assets';
+import { judge } from '@/server/accuse';
+import { answerLie, confront } from '@/server/faceoff';
+
+const id = 'm01-ninth-line';
+const c = CASES[id]!;
+const PROOF = ['nine-lines', 'gauge-roll', 'gate-record', 'recorder'];
+const LIES = ['mina-statement', 'gauge-roll', 'gate-record', 2, 'nine-lines', 'recorder'];
+
+const show = (evidence: string): CaseEvent => ({ type: 'show', evidence });
+const BELIEVE: CaseEvent = { type: 'believe' };
+const WAIT: CaseEvent = { type: 'wait' };
+const ASK = 'Mimmalni konni prashnalu';
+const OTTO = 'Modati nunchi sarigga';
+
+/** Plays the mission the way a person does: by choosing words on screen. */
+class Player {
+  s: CaseState = newCaseState();
+  do(...events: CaseEvent[]): this {
+    for (const e of events) this.s = reduce(c, this.s, e);
+    return this;
+  }
+  get now() {
+    return currentObjective(c, this.s)?.id;
+  }
+  go(x: number, z: number) {
+    return this.do({ type: 'tick', dt: 0.1, world: { player: { x, y: 0, z }, people: {} } });
+  }
+  take(...clues: string[]) {
+    for (const clue of clues) {
+      expect(cluesInWorld(c, this.s), clue).toContain(clue);
+      this.do({ type: 'collect', clue });
+    }
+    return this;
+  }
+  turn(...clues: string[]) {
+    for (const clue of clues) this.do({ type: 'detail', clue });
+    return this;
+  }
+  talk(person: string, ...words: string[]) {
+    this.do({ type: 'leave' }, { type: 'talk', person });
+    for (const w of words) this.say(w);
+    return this;
+  }
+  get node() {
+    const t = this.s.talk;
+    return t?.kind === 'dialogue' ? { id: t.node, ...c.dialogues[c.characters[t.person]!.dialogue!]!.nodes[t.node]! } : null;
+  }
+  choices() {
+    return this.node?.choices.map((x, i) => ({ ...x, i })).filter((x) => holds(this.s, x.when)) ?? [];
+  }
+  say(words: string) {
+    const choice = this.choices().find((x) => x.text.startsWith(words));
+    expect(choice, `"${words}" can be said`).toBeDefined();
+    return this.do({ type: 'choose', choice: choice!.i });
+  }
+  /** Answers one statement, returns what the person says and moves on. */
+  answer(e: CaseEvent): string {
+    this.do(e);
+    const said = this.s.talk?.kind === 'question' ? this.s.talk.reply! : '';
+    this.do({ type: 'continue' });
+    return said;
+  }
+  link(a: string, b: string) {
+    return this.do({ type: 'link', a, b });
+  }
+  nora(sleep = 'Mokhalu', lost = 'Avunu.') {
+    return this.talk('nora', 'Thanks.', sleep, 'Meeru athanni', lost, 'Antha nammakam', 'Eppudu', 'High water', 'Chanipoyindi');
+  }
+  scene() {
+    return this.go(0, 25).go(0, -57).take('page', 'nine-lines', 'press-card', 'notebook', 'winch').link('page', 'winch');
+  }
+  mina() {
+    this.talk('mina', "I'm sorry", ASK);
+    this.answer(WAIT);
+    this.answer(show('notebook'));
+    this.answer(BELIEVE);
+    return this;
+  }
+  otto() {
+    this.take('patrol-log').turn('patrol-log', 'mina-photo').link('mina-photo', 'patrol-log').talk('otto', OTTO);
+    this.answer(show('left-hut'));
+    return this;
+  }
+  firstHalf() {
+    this.scene().nora().talk('walt').mina().otto();
+    expect(this.now).toBe('closed');
+    return this;
+  }
+  secondHalf() {
+    this.take('hands', 'watch', 'tide-staff', 'gauge-roll', 'gate-record').turn('nine-lines', 'watch', 'gauge-roll', 'gate-record');
+    this.link('nine-lines', 'tide-staff').link('watch', 'gauge-roll').link('hands', 'gate-record');
+    return this;
+  }
+  face() {
+    return this.do({ type: 'faceoff', faceoff: confront(id, 'nora', this.s.flags)! });
+  }
+  /** Breaks a lie, or fails to, and reads everything she says. */
+  answerLie(answer: string | number): Faceoff {
+    const { now, wrong } = this.s.faceoff!;
+    const faceoff = answerLie({ mission: id, step: now.step, answer, wrong, clues: this.s.clues, flags: this.s.flags })!;
+    this.do({ type: 'faceoff', faceoff });
+    return faceoff;
+  }
+}
+
+describe('The Ninth Line', () => {
+  it('solves the whole mystery, step by step', () => {
+    const p = new Player();
+    expect(p.now).toBe('drive');
+    expect(p.go(0, 25).now).toBe('look');
+    expect(p.go(0, -57).now).toBe('search');
+    p.take('page', 'nine-lines', 'press-card', 'notebook', 'winch', 'watch', 'hands', 'recorder');
+    p.turn('page', 'nine-lines', 'notebook', 'watch', 'winch');
+    expect(p.now).toBe('night');
+    expect(p.link('page', 'winch').now).toBe('nora');
+    p.link('hands', 'notebook').nora().say('Thank you. Tea');
+    expect(p.node!.text).toContain('Thondara ledu');
+    expect(p.now).toBe('walt');
+    p.talk('walt', 'Ee page', 'Ee winch', 'Mee peru');
+    expect(p.s.clues).toContain('walt-statement');
+    expect(p.now).toBe('mina');
+    p.mina();
+    expect(p.now).toBe('otto');
+    p.take('crayon').turn('crayon').otto();
+    expect(p.now).toBe('closed');
+    p.do({ type: 'decide', option: 1 });
+    expect(p.now).toBe('staff');
+    p.take('tide-staff', 'gauge-roll', 'gate-record').turn('camera', 'gauge-roll', 'gate-record');
+    expect(p.link('nine-lines', 'tide-staff').now).toBe('water');
+    expect(p.link('watch', 'gauge-roll').now).toBe('gate');
+    expect(p.link('hands', 'gate-record').now).toBe('mina-again');
+    p.link('winch', 'gauge-roll').talk('mina', ASK);
+    expect(p.answer(WAIT)).toContain('water office');
+    expect(p.node!.id).toBe('guilt');
+    p.say('Ledu. Mee valla');
+    expect(p.now).toBe('accuse');
+
+    expect(p.s.deductions.toSorted()).toEqual(Object.keys(c.deductions).toSorted());
+    expect(p.s.clues.toSorted()).toEqual(Object.keys(c.clues).toSorted());
+    expect(c.mission.extras.every((e) => holds(p.s, e.done))).toBe(true);
+    expect(c.mission.gaps.filter((g) => holds(p.s, g.when))).toEqual([]);
+
+    p.face();
+    let last!: Faceoff;
+    for (const x of LIES) last = p.answerLie(x);
+    expect(last.outcome).toMatchObject({ verdict: 'solved' });
+    expect(last.outcome!.text).toContain('Rhea does not answer');
+    p.do({ type: 'outcome', outcome: last.outcome! });
+    expect(p.now).toBeUndefined();
+  });
+
+  it('plays the credits, and lets the player take the charge back', () => {
+    const p = new Player().firstHalf().do({ type: 'decide', option: 0 });
+    expect(p.s.credits).toBe(true);
+    expect(p.now).toBe('closed');
+    // Closing the page during the credits does not skip the choice.
+    p.s = caseStateSchema.parse(JSON.parse(JSON.stringify(p.s)));
+    p.do({ type: 'decide', option: 1 });
+    expect(p.now).toBe('closed');
+    p.do({ type: 'again' });
+    expect(p.now).toBe('staff');
+    expect(p.s.thought.text).toBe('Aagandi.');
+    expect(p.do({ type: 'again' }).now).toBe('staff');
+  });
+
+  it('ends with the wrong person when the credits run out', () => {
+    const p = new Player().firstHalf().do({ type: 'decide', option: 0 });
+    const outcome = judge({ mission: id, suspect: c.mission.credits!.suspect, clues: p.s.clues })!;
+    expect(p.do({ type: 'outcome', outcome }).s).toMatchObject({ credits: false, outcome: { verdict: 'wrong' } });
+  });
+
+  it('never hints during the first half that the case is not over', () => {
+    const p = new Player().firstHalf();
+    expect(cluesInWorld(c, p.s)).not.toEqual(expect.arrayContaining(['tide-staff']));
+    const seen = [...c.mission.gaps, ...c.mission.extras].filter((x) => holds(p.s, x.when)).map((x) => x.text);
+    expect(seen.join('\n')).not.toMatch(/gauge|gate|marked|harbour's own|lines like/i);
+  });
+
+  it.each(['walt', 'mina', 'otto'])('ends badly when %s is accused, and does not name the killer', (suspect) => {
+    expect(confront(id, suspect, [])).toBeNull();
+    const end = judge({ mission: id, suspect, clues: PROOF })!;
+    expect(end.verdict).toBe('wrong');
+    expect(end.text).not.toMatch(/Nora|Strand|engineer|\bshe\b/i);
+  });
+
+  it('needs all four pieces of proof', () => {
+    expect(judge({ mission: id, suspect: 'nora', clues: PROOF })!.verdict).toBe('solved');
+    for (const missing of PROOF) expect(judge({ mission: id, suspect: 'nora', clues: PROOF.filter((x) => x !== missing) })!.verdict).toBe('weak');
+  });
+});
+
+describe('the profile', () => {
+  it('opens after Nora has planted her ideas, and changes how Otto answers', () => {
+    const p = new Player().scene();
+    expect(holds(p.s, c.mission.profile!.when)).toBe(false);
+    p.nora();
+    expect(holds(p.s, c.mission.profile!.when)).toBe(true);
+    expect(p.talk('otto').node!.id).toBe('hello');
+    expect(p.do({ type: 'profile', slot: 'place', option: 'outsider' }).talk('otto').node!.id).toBe('easy');
+    expect(p.do({ type: 'profile', slot: 'place', option: 'works-here' }).talk('otto').node!.id).toBe('careful');
+    expect(p.s.believed).toEqual(['outsider', 'works-here']);
+  });
+
+  it('breaks the nine victims when Mina reads the dates', () => {
+    const p = new Player().scene().nora().talk('walt').do({ type: 'profile', slot: 'lines', option: 'nine-victims' });
+    expect(profileWords(c, p.s, 'lines').open.map((o) => o.id)).not.toContain('nine-nights');
+    p.mina();
+    expect(p.s.profile.lines).toBeUndefined();
+    expect(p.s.believed).toContain('nine-victims');
+    expect(profileWords(c, p.s, 'lines').broken.map((o) => o.id)).toEqual(['nine-victims']);
+    p.do({ type: 'profile', slot: 'lines', option: 'nine-victims' });
+    expect(p.s.profile.lines).toBeUndefined();
+    expect(p.do({ type: 'profile', slot: 'lines', option: 'nine-nights' }).s.profile.lines).toBe('nine-nights');
+  });
+
+  it("uses Nora's own words, exactly as she said them", () => {
+    const lines = Object.values(c.dialogues['nora-talk']!.nodes).map((n) => n.text);
+    for (const { planted } of c.mission.profile!.slots) expect(lines.some((l) => l.includes(planted.quote.replace(/^\.+/, ''))), planted.quote).toBe(true);
+  });
+
+  it('carries on where Nora was interrupted, without asking twice', () => {
+    const p = new Player().talk('nora', 'Thanks.', 'Naa thappulu').talk('nora');
+    expect(p.node!.id).toBe('hatred');
+    expect(p.s.flags.filter((f) => f.startsWith('sleep-'))).toEqual(['sleep-mistakes']);
+  });
+});
+
+describe('questioning', () => {
+  it('Mina closes when pressed and opens when nobody speaks', () => {
+    const p = new Player().scene().talk('mina', "I'm sorry", ASK);
+    p.answer({ type: 'press' });
+    expect(p.s.suspects.mina!.trust).toBe(40);
+    expect(p.s.clues).not.toContain('mina-photo');
+    expect(p.answer(WAIT)).toContain('Ardharaatri kalavali');
+    expect(p.s.clues).toContain('mina-photo');
+  });
+
+  it('waiting does nothing for someone who has nothing to fill the silence with', () => {
+    const p = new Player().talk('otto', OTTO);
+    const before = p.s;
+    expect(p.do(WAIT).s).toEqual(before);
+  });
+
+  it('can still be solved when every suspect stops talking', () => {
+    const p = new Player().scene().take('recorder').nora().talk('walt');
+    const silence = (who: string) => {
+      for (let i = 0; i < 9 && !p.s.suspects[who]!.lawyer; i++) p.answer({ type: 'press' });
+      expect(p.s.suspects[who]!.lawyer, who).toBe(true);
+    };
+    p.talk('mina', "I'm sorry", ASK);
+    silence('mina');
+    p.talk('otto', OTTO);
+    silence('otto');
+    expect(p.now).toBe('closed');
+    p.do({ type: 'decide', option: 1 }).secondHalf();
+    expect(p.now).toBe('mina-again');
+    p.talk('lund', 'Mina meetho');
+    expect(p.now).toBe('accuse');
+    p.face();
+    for (const x of LIES) p.answerLie(x);
+    expect(p.s.faceoff!.outcome!.verdict).toBe('solved');
+  });
+
+  it('reports Walt or protects him, and either way the case goes on', () => {
+    const p = new Player().scene().talk('walt', 'Ee winch', 'Idi naa report');
+    expect(p.s.clues).not.toContain('walt-statement');
+    expect(p.choices().some((x) => x.text.startsWith('Ee winch'))).toBe(false);
+  });
+});
+
+describe('the face-off', () => {
+  const ready = () => new Player().firstHalf().take('recorder').do({ type: 'decide', option: 1 }).secondHalf();
+  const facing = () => {
+    const p = ready().talk('mina', ASK);
+    p.answer(WAIT);
+    return p.say('Meeru cheppina').face();
+  };
+
+  it('moves Nora to the end of the pier and takes the body away', () => {
+    const p = facing();
+    expect(peopleNow(c, p.s).find((x) => x.id === 'nora')!.position[2]).toBeLessThan(-55);
+    expect(peopleNow(c, p.s).some((x) => x.id === 'otto')).toBe(false);
+    expect(c.mission.props.filter((x) => holds(p.s, x.when)).some((x) => x.model === 'kneeling-man')).toBe(false);
+  });
+
+  it('ends on the third wrong choice, and not before', () => {
+    const p = facing();
+    expect(p.answerLie('press-card')).toMatchObject({ wrong: 1, outcome: null, now: { step: 0 } });
+    p.answerLie('mina-statement');
+    expect(p.answerLie('press-card')).toMatchObject({ wrong: 2, outcome: null });
+    expect(p.answerLie('press-card').outcome).toMatchObject({ verdict: 'weak' });
+  });
+
+  it("uses the player's own answers, and only silence keeps the pressure on", () => {
+    const p = facing();
+    for (const x of LIES.slice(0, 3)) p.answerLie(x);
+    const said = p.s.faceoff!.said.map((l) => l.text).join(' ');
+    expect(said).toContain('inko mokham');
+    expect(said).toContain('vadalaleka');
+    expect(said).not.toContain('vanikindi');
+    expect(p.answerLie(0)).toMatchObject({ wrong: 1, now: { step: 4 } });
+  });
+
+  it('cannot be won with a clue the player does not have', () => {
+    const p = facing();
+    p.s = { ...p.s, clues: p.s.clues.filter((x) => x !== 'mina-statement') };
+    expect(p.answerLie('mina-statement').wrong).toBe(1);
+  });
+
+  it('sends one lie at a time and never the answer', async () => {
+    const post = async (route: typeof accusePost, body: object) => {
+      const r = await route(new Request('http://localhost/', { method: 'POST', body: JSON.stringify({ mission: id, clues: [], flags: [], ...body }) }));
+      return [r.status, await r.text()] as const;
+    };
+    const [status, text] = await post(accusePost, { suspect: 'nora' });
+    expect(status).toBe(200);
+    expect(text).not.toMatch(/breaks|right|mina-statement|gauge-roll|Aidava/);
+    expect(JSON.parse((await post(accusePost, { suspect: 'otto' }))[1])).toMatchObject({ verdict: 'wrong' });
+    expect((await post(answerPost, { step: 0, answer: 'page', wrong: 0 }))[0]).toBe(200);
+    expect((await post(answerPost, { step: 40, answer: 'page', wrong: 0 }))[0]).toBe(404);
+    expect((await post(answerPost, { step: 'x' }))[0]).toBe(400);
+  });
+
+  it('keeps the answers out of everything the browser is given', () => {
+    expect(JSON.stringify(c)).not.toMatch(/Aidava geetha|gauge nene repair|Bhayapadithe manushulu/);
+  });
+});
+
+describe('the scene', () => {
+  it('has a model for everything', () => {
+    for (const x of [...Object.values(c.clues), ...c.mission.props]) expect(ASSETS[x.model], x.model).toBeDefined();
+  });
+
+  it('says each line when its moment comes, in order', () => {
+    const p = new Player();
+    for (let i = 0; i < 9; i++) p.do({ type: 'radio' });
+    expect(p.s.radio).toBe(4);
+    expect(radioLine(c, p.s)).toBeUndefined();
+    p.go(0, 25).go(0, -57);
+    expect(radioLine(c, p.s)!.text).toContain('prarthana');
+  });
+
+  it("repeats the killer's words in all three scenes", () => {
+    expect(c.mission.opening.map((l) => l.text).join(' ')).toContain('Thondara ledu');
+    expect(c.dialogues['nora-talk']!.nodes.bye!.text).toContain('Thondara ledu');
+  });
+});

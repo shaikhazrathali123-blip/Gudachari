@@ -178,10 +178,45 @@ export const BOLLARDS: readonly Placed[] = [
   ...[-28, -20, -10, 10.5, 24, 30].map((x) => ({ x, z: 0.8, yaw: 0 })),
 ];
 
+/** Things left about the pier. All stand against a rail or wall, away from people and clues. */
+export const FISH_BOXES: readonly (Placed & { high: number })[] = [
+  { x: -17.6, z: 1.05, yaw: 0.05, high: 5 },
+  { x: -18.55, z: 1.1, yaw: -0.08, high: 3 },
+  { x: 6.3, z: -9.4, yaw: Math.PI / 2, high: 4 },
+];
+export const LOBSTER_POTS: readonly (Placed & { y: number })[] = [
+  { x: -16.6, y: 0, z: 0.95, yaw: Math.PI / 2 },
+  { x: -15.8, y: 0, z: 0.98, yaw: Math.PI / 2 },
+  { x: -16.2, y: 0.25, z: 0.96, yaw: Math.PI / 2 },
+];
+export const CRATES: readonly (Placed & { y: number; size: number })[] = [
+  { x: -6.2, y: 0, z: -22, yaw: 0.06, size: 0.8 },
+  { x: -6.24, y: 0, z: -22.95, yaw: -0.05, size: 0.8 },
+  { x: -6.2, y: 0.81, z: -22.3, yaw: 0.3, size: 0.6 },
+];
+export const BENCH: Placed = { x: -6.35, z: -7.5, yaw: 0 };
+export const BIN: Placed = { x: -6.4, z: -9.1, yaw: 0 };
+export const GENERATOR: Placed = { x: -6, z: -55.8, yaw: 0 };
+
 /** The scene of the search. */
-export const BODY: Placed = { x: 0.4, z: -36, yaw: 0 };
-export const TAPE = { west: -5, east: 5.4, north: -43, south: -30, gap: [-1.2, 1.2] } as const;
-export const WORK_LIGHT: Placed = { x: -4.2, z: -41.6, yaw: 0 };
+export const BODY: Placed = { x: 0.2, z: -61.15, yaw: 0 };
+/** Holds the tide gauge. The nine lines are on its south side, and the winch beside it lifts the gauge's float. */
+export const GAUGE_HOUSE: Placed = { x: 2.2, z: -59.85, yaw: 0 };
+export const WINCH: Placed = { x: 3.7, z: -61.3, yaw: 0 };
+/** The rail closes the north side. */
+export const TAPE = { west: -5.4, east: 5.4, north: -61.7, south: -53, gap: [-1.2, 1.2] } as const;
+export const WORK_LIGHT: Placed = { x: -4.1, z: -56.6, yaw: 0 };
+export const FLOOD_AIM: Vec3 = [0.9, 0.7, -60.6];
+
+/** White boards that show the height of the water. The first is on the quay, and the others are beside the road. */
+export const TIDE_STAFFS: readonly (Placed & { low: number; high: number })[] = [
+  { x: 14.4, z: -0.12, yaw: 0, low: WATER_LEVEL - 0.4, high: 1.9 },
+  ...[38, 54].map((back) => {
+    const p = roadAt(ROAD_LENGTH - back);
+    const [x, z] = beside(p, ROAD.wall - 0.3);
+    return { x, z, yaw: p.yaw, low: 0, high: 2.3 };
+  }),
+];
 
 function solid(id: string, p: Placed, size: Vec3, kind: BoxSpec['kind'] = 'solid', bottom = 0): BoxSpec {
   return { id, kind, position: [p.x, bottom + size[1] / 2, p.z], rotation: [0, p.yaw, 0], size };
@@ -212,6 +247,15 @@ export const PIER_BOXES: readonly BoxSpec[] = [
   ),
   ...POLICE_CARS.map((c, i) => solid(`police-${i}`, c, [CAR_SIZE.width, CAR_SIZE.height, CAR_SIZE.length])),
   solid('hut', HUT, [2.6, 2.6, 2.2]),
-  solid('body', BODY, [0.55, 0.4, 1.8]),
+  ...FISH_BOXES.map((b, i) => solid(`fish-boxes-${i}`, b, [0.8, b.high * 0.24, 0.5])),
+  solid('lobster-pots', { x: -16.2, z: 0.96, yaw: 0 }, [1.5, 0.5, 0.5]),
+  solid('crates', { x: -6.22, z: -22.48, yaw: 0 }, [0.85, 1.4, 1.8]),
+  solid('bench', BENCH, [0.6, 0.8, 1.7]),
+  solid('bin', BIN, [0.44, 0.8, 0.44]),
+  solid('generator', GENERATOR, [0.5, 0.6, 0.7]),
+  // Low, so that Rhea can reach over him.
+  solid('body', BODY, [0.5, 0.8, 0.9]),
+  solid('gauge-house', GAUGE_HOUSE, [1.5, 2.1, 0.6]),
+  solid('winch', WINCH, [0.45, 1.1, 0.4]),
   solid('work-light', WORK_LIGHT, [0.5, 1.9, 0.5]),
 ];

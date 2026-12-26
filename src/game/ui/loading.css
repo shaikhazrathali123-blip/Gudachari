@@ -1,0 +1,66 @@
+/* One wide shot. She stands at 63% of the height of the picture, and the camera moves towards her. */
+.overlay.loading { overflow: hidden; background: #04070b; }
+.loading .shot { position: absolute; inset: 0; overflow: hidden; animation: open 1.6s ease-out both; }
+.loading .shot img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 63%; transition: transform 1.2s ease-out; }
+.loading .shot::after { content: ''; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(transparent, #04070b 85%); }
+/* Mist that drifts past, slow behind her and faster in front. */
+.loading .mist { position: absolute; left: -60%; bottom: 14%; width: 220%; height: 34%; background: radial-gradient(closest-side at 22% 60%, rgb(170 200 235 / 0.13), transparent), radial-gradient(closest-side at 52% 45%, rgb(170 200 235 / 0.1), transparent), radial-gradient(closest-side at 80% 65%, rgb(170 200 235 / 0.14), transparent); animation: drift 34s linear infinite alternate; }
+.loading .mist.near { bottom: -4%; animation-duration: 19s; animation-direction: alternate-reverse; }
+.loading .title { position: absolute; z-index: 1; top: 15%; left: 0; right: 0; display: grid; justify-items: center; animation: open 2.4s 0.3s ease-out both; }
+/* The space after the last letter is evened out in front of the first. */
+.overlay.loading h1.film { margin: 0; padding: 0.06em 0 0.06em 0.3em; font-size: min(7vw, 15svh); letter-spacing: 0.3em; }
+.loading .words { position: absolute; left: max(4vw, env(safe-area-inset-left)); right: max(4vw, env(safe-area-inset-right)); bottom: max(2.2rem, calc(env(safe-area-inset-bottom) + 1.2rem)); display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; text-align: left; }
+.overlay.loading .words p { max-width: none; }
+.overlay.loading .words .tip { color: #dfe8f2; font-size: 1.2rem; text-wrap: balance; animation: appear 0.8s both; }
+.loading .state { flex: none; font-variant-numeric: tabular-nums; }
+.loading .state span { display: inline-block; min-width: 2.6em; color: #fff; text-align: right; }
+.loading .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(255 255 255 / 0.12); }
+.loading .bar i { display: block; height: 100%; background: linear-gradient(90deg, #7fb0ff, #fff); box-shadow: 0 0 16px 2px rgb(120 175 255 / 0.8); transform-origin: 0 50%; transition: transform 0.2s linear; }
+@keyframes open { from { opacity: 0; } }
+@keyframes drift { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+@media (orientation: portrait) {
+  .loading .title { top: 24%; }
+  .overlay.loading h1.film { padding-left: 0.17em; font-size: 9.5vw; letter-spacing: 0.17em; }
+  .loading .words { flex-direction: column; gap: 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .overlay.loading *, .overlay.loading .words .tip { animation: none; } .loading .shot img { transition: none; } }
+
+/* The start menu: the film cuts to her face, and the empty side of the picture holds one case and one button. */
+.overlay.start { display: block; padding: 0; text-align: left; background: #04070b; }
+.start .shot { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 30%; animation: open 1.2s ease-out both, settle 9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.start .lobby { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 1.5rem; min-height: 100%; padding: max(2rem, env(safe-area-inset-top)) max(5vw, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(5vw, env(safe-area-inset-left)); background: linear-gradient(90deg, rgb(4 7 11 / 0.8), rgb(4 7 11 / 0.35) 45%, transparent 62%); }
+.start .name { padding: 0; border: 0; font-size: 1.25rem; letter-spacing: 0.16em; }
+.start .name:hover { background: none; color: #fff; }
+.start section { align-self: center; width: min(42rem, 50vw); animation: open 1.4s 0.25s ease-out both; }
+.game .overlay.start h1 { font-size: clamp(2rem, 4.2vw, 3.9rem); line-height: 1.05; text-wrap: balance; text-shadow: 0 0 1.2em rgb(70 135 255 / 0.45); }
+.start .case p { margin: 1.4rem 0 2.4rem; max-width: 29rem; color: #c3cedb; font-size: 1.2rem; text-wrap: pretty; }
+.start .row { align-items: center; gap: 0.8rem 1.8rem; }
+/* A quiet choice next to the main one: words only. */
+.start button.plain { padding: 0.7rem 0; border: 0; background: none; color: #b7c3d1; font-weight: 500; text-transform: none; }
+.start button.plain:hover:not(:disabled) { background: none; color: #fff; text-shadow: 0 0 0.8em rgb(120 175 255 / 0.9); }
+.start .primary { padding: 0.95rem 1.5rem; }
+.start .case .primary { min-width: 11rem; padding: 1.35rem 2.4rem; font-size: 1.2rem; }
+.start .list ul { max-width: 33rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
+.start .list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; padding: 1.1rem 0; border-top: 1px solid rgb(190 205 220 / 0.16); }
+.start .list h2 { font-size: 1.3rem; }
+.start .list .row { flex: none; flex-direction: row-reverse; }
+.start footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 2rem; min-height: 2.5rem; }
+@keyframes settle { from { transform: scale(1.06); } }
+@media (orientation: portrait) {
+  .start .shot { height: 72%; object-position: 73% 0; }
+  .start .lobby { background: linear-gradient(transparent 28%, rgb(4 7 11 / 0.88) 56%, #04070b 72%); }
+  .start section { align-self: end; width: 100%; }
+  .start .case p { margin: 1rem 0 1.6rem; font-size: 1.1rem; }
+  .start .list li { flex-wrap: wrap; }
+}
+@media (max-height: 30rem) and (orientation: landscape) {
+  .start .lobby { gap: 0.6rem; padding-top: max(1.1rem, env(safe-area-inset-top)); padding-bottom: max(0.8rem, env(safe-area-inset-bottom)); }
+  .start section { width: min(33rem, 54vw); }
+  .start .case p { margin: 0.7rem 0 1.1rem; font-size: 1.05rem; }
+  .start .case .primary { padding: 1.05rem 2rem; font-size: 1.05rem; }
+  .start .list ul { max-width: 45vw; margin-top: 0.6rem; }
+  .start .list h2 { font-size: 1.05rem; }
+  .start .list .primary { padding: 0.8rem 1.1rem; font-size: 0.95rem; }
+  .start .list li { padding: 0.45rem 0; }
+}
+@media (prefers-reduced-motion: reduce) { .overlay.start * { animation: none; } }

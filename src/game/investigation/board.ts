@@ -24,7 +24,7 @@ export function link(c: CaseContent, s: CaseState, a: string, b: string): void {
     s.pending = [];
     if (s.deductions.includes(match.id)) return think(s, 'I have already worked that out.');
     const unseen = match.details.find((id) => !s.details.includes(id));
-    if (unseen) return think(s, `There is something here. I should look at the ${name(c, unseen)} more closely.`);
+    if (unseen) return think(s, `There is something here. I should look at ${name(c, unseen)} more closely.`);
     s.deductions.push(match.id);
     s.wrongLinks = 0;
     return think(s, match.title + '.');
@@ -48,7 +48,10 @@ export function askHint(c: CaseContent, s: CaseState): void {
   const ready = open.find((d) => d.links.every((id) => s.clues.includes(id)));
   if (!ready) return think(s, open.length ? 'I need more evidence before this makes sense.' : 'I have worked out all I can.');
   const unseen = ready.details.find((id) => !s.details.includes(id));
-  think(s, unseen ? `I should turn over the ${name(c, unseen)}.` : ready.hint);
+  think(s, unseen ? `I should ${c.clues[unseen]!.detail!.zoom ? 'look closely at' : 'turn over'} ${name(c, unseen)}.` : ready.hint);
 }
 
-const name = (c: CaseContent, clue: string) => c.clues[clue]!.name.toLowerCase();
+/** A clue inside a sentence: "the tide table", but "Ilan's camera". */
+export const inWords = (name: string) => (/'s |^his /i.test(name) ? name.replace(/^His /, 'his ') : `the ${name.toLowerCase()}`);
+
+const name = (c: CaseContent, clue: string) => inWords(c.clues[clue]!.name);

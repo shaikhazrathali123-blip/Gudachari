@@ -135,7 +135,7 @@ function Turntable({ clue, view, onNotice }: { clue: Clue; view: RefObject<View>
 
     if (!clue.detail || seen.current.told) return;
     facing.set(...clue.detail.facing).applyQuaternion(g.quaternion);
-    seen.current.seconds = facing.z > NOTICE_FACING ? seen.current.seconds + dt : 0;
+    seen.current.seconds = facing.z > NOTICE_FACING && view.current.zoom >= clue.detail.zoom ? seen.current.seconds + dt : 0;
     if (seen.current.seconds < NOTICE_SECONDS) return;
     seen.current.told = true;
     onNotice();

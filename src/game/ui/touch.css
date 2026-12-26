@@ -1,0 +1,151 @@
+/* On-screen controls. Sizes are for thumbs on a phone held sideways. ".game" in front makes these win over the general styles. */
+.touch-zone { position: absolute; inset: 0; touch-action: none; }
+.game .pad {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 0;
+  border: 1.5px solid rgb(238 241 244 / 0.5);
+  border-radius: 50%;
+  background: rgb(14 19 25 / 0.42);
+  color: rgb(238 241 244 / 0.92);
+  font-size: 0.62rem;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+  touch-action: none;
+}
+.pad svg { width: 1.6rem; height: 1.6rem; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.7)); }
+.game .pad:active, .game .pad.on { background: rgb(238 241 244 / 0.3); }
+.game .pad[aria-pressed='true'] { border-color: var(--lamp); background: rgb(240 195 90 / 0.25); color: var(--lamp); }
+
+.stick {
+  position: absolute;
+  left: calc(6.5rem + env(safe-area-inset-left));
+  top: calc(100% - 6.2rem - env(safe-area-inset-bottom));
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border: 2px solid rgb(238 241 244 / 0.4);
+  border-radius: 50%;
+  background: rgb(14 19 25 / 0.25);
+  pointer-events: none;
+}
+.stick.held { border-color: var(--ink); }
+.stick.running { border-color: var(--lamp); }
+.knob { position: absolute; left: 30px; top: 30px; width: 48px; height: 48px; border-radius: 50%; background: rgb(238 241 244 / 0.6); }
+.stick.running .knob { background: var(--lamp); }
+/* Appears while running. Let go on it, and she keeps running. */
+.stick .lock { position: absolute; left: 50%; top: -72px; display: none; width: 34px; height: 34px; margin-left: -17px; padding: 7px; border-radius: 50%; background: rgb(14 19 25 / 0.6); }
+.stick .lock svg { display: block; width: 100%; }
+.stick.running .lock { display: block; }
+.stick.locked .lock { background: var(--lamp); color: #1b1508; }
+
+.pads {
+  position: absolute;
+  right: calc(1rem + env(safe-area-inset-right));
+  bottom: calc(0.8rem + env(safe-area-inset-bottom));
+  width: 0;
+  height: 0;
+}
+/* The button size setting grows them out of the corner. */
+.pads { transform: scale(var(--size)); }
+.game .pads .pad { position: absolute; width: 3.3rem; height: 3.3rem; }
+.game .pads .main { right: 3.5rem; bottom: 2.5rem; width: 5.2rem; height: 5.2rem; font-size: 0.72rem; }
+.pads .main svg { width: 2.4rem; height: 2.4rem; }
+.pads .corner { right: 0; bottom: 0; }
+.pads .upper { right: 0; bottom: 6.3rem; }
+.pads .inner { right: 9.4rem; bottom: 1rem; }
+.pads .top { right: 6.6rem; bottom: 8.4rem; }
+.game .pads .go, .game .pads .brake { border-radius: 1rem; width: 4.8rem; font-size: 0.75rem; }
+.game .pads .go { right: 0; bottom: 0.4rem; height: 6.6rem; }
+.game .pads .brake { right: 5.6rem; bottom: 0.4rem; height: 4.8rem; }
+.pads .handbrake { right: 6.35rem; bottom: 6rem; }
+.game .pads .handbrake span { display: none; }
+
+.game .pad.auto { position: absolute; left: calc(0.8rem + env(safe-area-inset-left)); bottom: calc(10.6rem + env(safe-area-inset-bottom)); width: 3.3rem; height: 3.3rem; transform: scale(var(--size)); transform-origin: left bottom; }
+
+.steering {
+  position: absolute;
+  left: calc(1.2rem + env(safe-area-inset-left));
+  bottom: calc(1.2rem + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 12.5rem;
+  height: 5rem;
+  padding: 0 0.7rem;
+  border: 1.5px solid rgb(238 241 244 / 0.5);
+  border-radius: 2.5rem;
+  background: rgb(14 19 25 / 0.42);
+  transform: scale(var(--size));
+  transform-origin: left bottom;
+  touch-action: none;
+}
+.steering svg { width: 2rem; height: 2rem; opacity: 0.85; pointer-events: none; }
+.steering .grip { position: absolute; left: calc(100% / 3); top: 50%; width: calc(100% / 3); height: 3.4rem; margin-top: -1.7rem; border-radius: 1.7rem; background: rgb(238 241 244 / 0.35); pointer-events: none; }
+.steering.held { border-color: var(--lamp); }
+.steering.held .grip { background: rgb(240 195 90 / 0.7); }
+
+.touch-top {
+  position: absolute;
+  top: calc(0.8rem + env(safe-area-inset-top));
+  right: calc(1rem + env(safe-area-inset-right));
+  display: flex;
+  gap: 0.6rem;
+}
+.game .touch-top .small { width: 2.9rem; height: 2.9rem; }
+
+/* What can be used now. */
+.game .use {
+  position: absolute;
+  right: calc(1rem + env(safe-area-inset-right));
+  bottom: calc(13.4rem + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 17rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.6rem;
+  border-color: var(--lamp);
+  background: rgb(14 19 25 / 0.78);
+  font-size: 0.92rem;
+  line-height: 1.2;
+  text-align: left;
+}
+.use svg { flex: none; width: 1.6rem; color: var(--lamp); }
+
+.touch .captions { bottom: calc(17rem + env(safe-area-inset-bottom)); max-width: min(34rem, 88%); }
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  .game .use { right: calc(1rem + 12.8rem * var(--size) + env(safe-area-inset-right)); bottom: calc(6.4rem + env(safe-area-inset-bottom)); }
+  /* In the car, clear of the car itself. */
+  .touch-controls:has(.steering) .use { right: calc(1rem + env(safe-area-inset-right)); top: calc(4.5rem + env(safe-area-inset-top)); bottom: auto; }
+  .touch-controls.city:has(.steering) .use { right: calc(8.2rem + env(safe-area-inset-right)); }
+  /* Between the stick and the buttons. */
+  .touch .captions {
+    left: calc(11.2rem + env(safe-area-inset-left));
+    right: calc(1rem + 13.2rem * var(--size) + env(safe-area-inset-right));
+    bottom: calc(0.7rem + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+  .touch .captions p { font-size: 0.88rem; line-height: 1.35; }
+  /* In the car the arrows are wider than the stick. */
+  .touch:has(.steering) .captions { left: calc(1.5rem + 12.7rem * var(--size) + env(safe-area-inset-left)); right: calc(1.4rem + 11rem * var(--size) + env(safe-area-inset-right)); }
+  .touch .objective { top: calc(0.6rem + env(safe-area-inset-top)); padding: 0.4rem 0.7rem; font-size: 0.82rem; line-height: 1.35; }
+  .touch .objective .extra { font-size: 0.75rem; }
+  /* The map has the corner. */
+  .touch-controls.city .touch-top { right: calc(8.2rem + env(safe-area-inset-right)); }
+}
+
+@media (orientation: portrait) and (max-width: 30rem) {
+  .steering { left: 0.7rem; width: 9.6rem; height: 4.4rem; }
+}
+
+/* Shown when a phone is held upright. */
+.game .turn-phone { z-index: 10; background: rgb(8 11 15 / 0.96); }
+.game .turn-phone h2 { font-size: 1.35rem; }
+.game .turn-phone button { border: 0; background: none; font-weight: 500; text-transform: none; }
+.turn-phone svg { width: 6rem; color: #dfe9f7; filter: drop-shadow(0 0 0.9rem rgb(90 150 255 / 0.7)); animation: turn-phone 2.6s ease-in-out infinite; }
+@keyframes turn-phone { 0%, 25% { transform: none; } 60%, 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .turn-phone svg { animation: none; transform: rotate(-90deg); } }

@@ -1,13 +1,33 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { onFace, shot } from '../core/shot';
 import { useCase } from '../missions/caseStore';
 import { holds } from '../missions/engine';
 import { usePadNavigation } from './usePadNavigation';
 
+/** How long Rhea says nothing. */
+const SILENCE_MS = 6000;
+
+/** The camera holds on somebody's face, and nobody speaks. */
+function Silence({ person, name }: { person: string; name: string }) {
+  const dispatch = useCase((s) => s.dispatch);
+  useEffect(() => {
+    shot.current = onFace(person, () => 0.75);
+    const id = setTimeout(() => dispatch({ type: 'wait' }), SILENCE_MS);
+    return () => {
+      clearTimeout(id);
+      shot.current = null;
+    };
+  }, [person, dispatch]);
+  return <div className="overlay silence" role="dialog" aria-modal="true" aria-label={`Saying nothing to ${name}`} />;
+}
+
 export function TalkPanel({ onClose }: { onClose: () => void }) {
   const { content, state, dispatch } = useCase();
   const [choosing, setChoosing] = useState(false);
+  /** The statement that Rhea is answering with silence. */
+  const [silent, setSilent] = useState<string | null>(null);
   usePadNavigation(() => (choosing ? setChoosing(false) : onClose()));
   const { talk } = state;
   if (!content || !talk) return null;
@@ -30,10 +50,11 @@ export function TalkPanel({ onClose }: { onClose: () => void }) {
 
   const suspect = state.suspects[talk.person]!;
   const statement = person.interrogation!.statements[talk.statement]!;
+  if (silent === statement.id && talk.reply === null) return <Silence person={person.id} name={person.name} />;
   const meters = (
     <div className="meters">
-      <Meter label="Trust" value={suspect.trust} />
-      <Meter label="Pressure" value={suspect.pressure} />
+      <Meter label="Nammakam" value={suspect.trust} />
+      <Meter label="Othidi" value={suspect.pressure} />
     </div>
   );
 
@@ -41,7 +62,7 @@ export function TalkPanel({ onClose }: { onClose: () => void }) {
     return (
       <Box name={person.name} role={person.role} text={talk.reply} extra={meters}>
         <button key="continue" className="primary" autoFocus onClick={() => dispatch({ type: 'continue' })}>
-          Continue
+          Munduku
         </button>
       </Box>
     );
@@ -67,21 +88,26 @@ export function TalkPanel({ onClose }: { onClose: () => void }) {
               {e.name}
             </button>
           ))}
-          <button onClick={() => setChoosing(false)}>Back</button>
+          <button onClick={() => setChoosing(false)}>Venakki</button>
         </>
       ) : (
         <>
           <button key="believe" autoFocus onClick={() => dispatch({ type: 'believe' })}>
-            Believe
+            Nammu
           </button>
           <button key="press" onClick={() => dispatch({ type: 'press' })}>
-            Press
+            Gattiga adugu
           </button>
+          {statement.silence && (
+            <button key="wait" onClick={() => setSilent(statement.id)}>
+              Emi matladaku
+            </button>
+          )}
           <button key="show" disabled={evidence.length === 0} onClick={() => setChoosing(true)}>
-            Show evidence
+            Evidence chupinchu
           </button>
           <button key="leave" className="quiet" onClick={onClose}>
-            Stop here
+            Ikkada aapu
           </button>
         </>
       )}
@@ -89,7 +115,7 @@ export function TalkPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Box(props: { name: string; role: string; text: string; extra?: React.ReactNode; children: React.ReactNode }) {
+export function Box(props: { name: string; role: string; text: string; extra?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="overlay talk" role="dialog" aria-modal="true" aria-label={`Talking to ${props.name}`}>
       <div className="speech">
@@ -100,10 +126,10 @@ function Box(props: { name: string; role: string; text: string; extra?: React.Re
           </div>
           {props.extra}
         </div>
-        <p className="line" aria-live="polite">
+        <p className="line" lang="te-Latn" aria-live="polite">
           {props.text}
         </p>
-        <div className="row">{props.children}</div>
+        <div className="row" lang="te-Latn">{props.children}</div>
       </div>
     </div>
   );

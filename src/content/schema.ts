@@ -2,11 +2,16 @@ import { z } from 'zod';
 
 /** The shape of every content file. Missions are data: nothing here knows about a specific case. */
 
+/** Everyone made by blender/people. The names match the files. */
+export const PEOPLE = ['rhea', 'nora', 'walt', 'lund', 'officer', 'mina', 'otto', 'ilan'] as const;
+export type PersonModel = (typeof PEOPLE)[number];
+
 const id = z.string().regex(/^[a-z0-9-]+$/);
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
 
 export const conditionSchema = z.object({
-  type: z.enum(['flag', 'clue', 'detail', 'deduction']),
+  /** `profile` holds while that word is chosen in the profile. */
+  type: z.enum(['flag', 'clue', 'detail', 'deduction', 'profile']),
   id,
   /** True means the condition must NOT hold. */
   not: z.boolean().optional(),
@@ -22,6 +27,7 @@ export type LevelId = z.infer<typeof levelIdSchema>;
 
 const conditions = z.array(conditionSchema).default([]);
 const effects = z.array(effectSchema).default([]);
+const lineSchema = z.object({ speaker: z.string(), text: z.string() });
 
 export const clueSchema = z.object({
   id,
@@ -34,10 +40,19 @@ export const clueSchema = z.object({
   action: z.string().default('Pick up'),
   /** Stays where it is after being examined, for things Rhea cannot take. */
   stays: z.boolean().default(false),
+  /** False when a prop already shows it, such as a page on someone's face. */
+  drawn: z.boolean().default(true),
   /** The clue is only in the world while these hold. */
   when: conditions,
   /** A second fact, found by turning this side of the object towards the camera. */
-  detail: z.object({ facing: vec3, text: z.string() }).optional(),
+  detail: z
+    .object({
+      facing: vec3,
+      text: z.string(),
+      /** Too small to notice until the player looks this close. 1 is the normal distance. */
+      zoom: z.number().max(2.4).default(0),
+    })
+    .optional(),
 });
 
 export const deductionSchema = z.object({
@@ -53,10 +68,14 @@ export const deductionSchema = z.object({
 const statementSchema = z.object({
   id,
   text: z.string(),
+  /** Only said while these hold. */
+  when: conditions,
   believe: z.string(),
   press: z.object({ text: z.string(), effects }),
   /** Present when the statement is a lie. Any one item in `with` breaks it. */
   expose: z.object({ with: z.array(id).min(1), text: z.string(), effects }).optional(),
+  /** What comes out when Rhea says nothing and waits. `next` is a place in the person's dialogue to go on from. */
+  silence: z.object({ text: z.string(), effects, next: id.optional() }).optional(),
   /** Answers to evidence that is close but not enough. These cost no trust. */
   replies: z.record(id, z.string()).default({}),
 });
@@ -81,6 +100,10 @@ export const characterSchema = z.object({
   nature: z.enum(['calm', 'nervous']),
   colours: z.object({ coat: z.string(), trousers: z.string(), skin: z.string(), hair: z.string() }),
   hair: z.enum(['short', 'tied', 'bob', 'beanie', 'cap']).default('short'),
+  /** A detailed model from public/assets/models/people. Without one, the person is drawn simply from `colours` and `hair`. */
+  model: z.enum(PEOPLE).optional(),
+  /** The person is only here while these hold. */
+  when: conditions,
   position: vec3,
   /** Direction faced, in radians. 0 faces north. */
   facing: z.number(),
@@ -93,6 +116,8 @@ export const characterSchema = z.object({
 export const dialogueSchema = z.object({
   id,
   start: id,
+  /** Other ways to begin. The first one that holds is used instead of `start`. */
+  openings: z.array(z.object({ when: z.array(conditionSchema).min(1), node: id })).default([]),
   nodes: z.record(
     id,
     z.object({
@@ -131,11 +156,37 @@ export const objectiveSchema = z.discriminatedUnion('type', [
   /** The clock starts in `from` and must be beaten to `target`. */
   z.object({ ...base, type: z.literal('timer'), from: id, target: id, seconds: z.number() }),
   z.object({ ...base, type: z.literal('accuse') }),
+  /** Somebody speaks, and the player decides. An option with `credits` plays the mission's credits first. */
+  z.object({
+    ...base,
+    type: z.literal('choice'),
+    lines: z.array(lineSchema).min(1),
+    options: z.array(z.object({ text: z.string(), effects, credits: z.boolean().default(false) })).min(2),
+  }),
   /** Get back in the car and leave. */
   z.object({ ...base, type: z.literal('depart') }),
   /** Never ends. For exploring freely. */
   z.object({ ...base, type: z.literal('roam') }),
 ]);
+
+/** Part of the profile: one thing about the kind of person who did this. */
+const profileSlotSchema = z.object({
+  id,
+  label: z.string(),
+  options: z
+    .array(
+      z.object({
+        id,
+        text: z.string(),
+        when: conditions,
+        /** Once these hold, the word breaks and can no longer be chosen. */
+        broken: z.array(conditionSchema).optional(),
+      }),
+    )
+    .min(2),
+  /** The word somebody put in the player's head, and how. */
+  planted: z.object({ option: id, speaker: z.string(), quote: z.string(), /** Shown instead of the word, for something every player believed. */ fact: z.string().optional() }),
+});
 
 export const missionSchema = z.object({
   id,
@@ -144,8 +195,21 @@ export const missionSchema = z.object({
   /** Listed under practice instead of the story. */
   practice: z.boolean().default(false),
   intro: z.string(),
-  /** Spoken over the radio from the start, with subtitles. */
-  radio: z.array(z.object({ speaker: z.string(), text: z.string(), seconds: z.number().positive() })).default([]),
+  /** Heard on a black screen before anything is seen. A line without `text` is only sound. */
+  opening: z
+    .array(
+      z.object({
+        speaker: z.string().optional(),
+        text: z.string().optional(),
+        seconds: z.number().positive(),
+        sound: z.enum(['drip', 'intercom', 'gate', 'flood', 'silence', 'rain']).optional(),
+      }),
+    )
+    .default([]),
+  /** Spoken in order, with subtitles. A line with `when` waits for it, and so do the lines after it. */
+  radio: z
+    .array(lineSchema.extend({ seconds: z.number().positive(), when: conditions, /** Said beside Rhea, not over the radio. */ inPerson: z.boolean().default(false) }))
+    .default([]),
   zones: z.record(id, zoneSchema),
   clues: z.array(id),
   deductions: z.array(id),
@@ -153,10 +217,41 @@ export const missionSchema = z.object({
   suspects: z.array(id),
   /** Asked when naming a suspect. */
   question: z.string().default('Who did it?'),
-  props: z.array(z.object({ model: z.string(), position: vec3, rotation: z.number().default(0) })).default([]),
+  /** Things that cannot be examined. One with `when` is only there while that holds. */
+  props: z.array(z.object({ model: z.string(), position: vec3, rotation: z.number().default(0), when: conditions })).default([]),
   objectives: z.array(objectiveSchema).min(1),
   /** Things worth doing that never block the mission. Shown while `when` holds, ticked off as `done` comes true. */
   extras: z.array(z.object({ text: z.string(), when: conditions, done: z.array(conditionSchema).min(1) })).default([]),
+  /** Shown on the board while `when` holds, so the player always knows what is missing. */
+  gaps: z.array(z.object({ text: z.string(), when: z.array(conditionSchema).min(1) })).default([]),
+  /** The board asks what kind of person did this, from the moment `when` holds. */
+  profile: z.object({ question: z.string(), when: conditions, slots: z.array(profileSlotSchema).min(1), last: z.string() }).optional(),
+  /** Where everyone was. The board shows `before`, and turns to `after` once `flips` holds. */
+  alibis: z
+    .object({
+      when: conditions,
+      flips: z.array(conditionSchema).min(1),
+      before: z.string(),
+      after: z.string(),
+      people: z.array(z.object({ person: id, before: z.string(), after: z.string(), safeBefore: z.boolean(), safeAfter: z.boolean() })).min(1),
+    })
+    .optional(),
+  /** Played after a choice with `credits`. Near the end the player may take the choice back. */
+  credits: z
+    .object({
+      /** Charged when the credits run to the end. */
+      suspect: id,
+      seconds: z.number().positive(),
+      /** The camera drifts from the first place to the second until the prompt appears. */
+      shot: z.object({ from: vec3, to: vec3, lookFrom: vec3, lookTo: vec3 }),
+      lines: z.array(lineSchema.extend({ at: z.number(), seconds: z.number().positive() })),
+      roll: z.array(z.object({ title: z.string(), names: z.array(z.string()).min(1) })),
+      /** Seconds into the credits when the prompt appears. */
+      prompt: z.object({ at: z.number(), text: z.string() }),
+      /** What Rhea says, and where she stands, when she takes it back. */
+      back: z.object({ text: z.string(), position: vec3, facing: z.number() }),
+    })
+    .optional(),
   /** Shown at the end when the mission has no accusation. */
   ending: z.object({ title: z.string(), text: z.string() }).optional(),
   /** The new place this mission puts on the city map. */
@@ -174,3 +269,4 @@ export type Dialogue = z.infer<typeof dialogueSchema>;
 export type Objective = z.infer<typeof objectiveSchema>;
 export type Mission = z.infer<typeof missionSchema>;
 export type Zone = z.infer<typeof zoneSchema>;
+export type Line = z.infer<typeof lineSchema>;

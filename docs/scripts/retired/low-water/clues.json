@@ -1,0 +1,228 @@
+[
+  {
+    "id": "press-card",
+    "name": "Press card",
+    "kind": "document",
+    "model": "press-card",
+    "position": [
+      -2.3,
+      0.03,
+      -38.1
+    ],
+    "text": "Ilan Mercer, reporter, Verity Courier."
+  },
+  {
+    "id": "watch",
+    "name": "Wristwatch",
+    "kind": "physical",
+    "model": "watch",
+    "position": [
+      1.25,
+      0.03,
+      -36.4
+    ],
+    "text": "A steel watch with a leather strap. The glass is cracked and there is water inside.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "It stopped at 23:18."
+    }
+  },
+  {
+    "id": "notebook",
+    "name": "Wet notebook",
+    "kind": "document",
+    "model": "notebook",
+    "position": [
+      2.9,
+      0.03,
+      -33.8
+    ],
+    "text": "A reporter's notebook, soaked through. Most of the ink has run.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "On the last page, eight dates are still legible. Beside each one: \"Heavy rain. Tunnel dry.\" Below them: \"Tonight makes nine.\""
+    }
+  },
+  {
+    "id": "knuckles",
+    "name": "Scraped knuckles",
+    "kind": "physical",
+    "model": "hand",
+    "position": [
+      -0.1,
+      0.05,
+      -35.7
+    ],
+    "action": "Examine",
+    "stays": true,
+    "text": "The knuckles of his right hand are scraped raw. He was beating on something hard."
+  },
+  {
+    "id": "concrete-dust",
+    "name": "Concrete dust",
+    "kind": "physical",
+    "model": "coat",
+    "position": [
+      1.45,
+      0.03,
+      -38.2
+    ],
+    "action": "Examine",
+    "stays": true,
+    "text": "His coat. Wet concrete dust is packed into the seams and under the collar. Pier 9 is timber from end to end."
+  },
+  {
+    "id": "strap",
+    "name": "Camera strap",
+    "kind": "physical",
+    "model": "camera-strap",
+    "position": [
+      0.35,
+      0.03,
+      -37.6
+    ],
+    "text": "A wide camera strap, grey with silt. There is no camera on it.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "One end is cut straight through. The silt has soaked into the whole strap, but the cut threads are clean."
+    }
+  },
+  {
+    "id": "walt-statement",
+    "name": "Walt's statement",
+    "kind": "statement",
+    "model": "walt-statement",
+    "text": "Walt Dekker: \"Nenu vellesariki alaage undi. Medalo strap undi, daani chivara emi ledu. Nenu daanni koyaledu.\""
+  },
+  {
+    "id": "mina-photo",
+    "name": "Mina's photograph",
+    "kind": "photo",
+    "model": "mina-photo",
+    "text": "An instant print of Pier 9 in the dark. A small yellow light shows at the foot of the pier steps. Far out, one boat is coming in.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "On the back, in pencil: 05:31."
+    }
+  },
+  {
+    "id": "tide-table",
+    "name": "Tide table",
+    "kind": "document",
+    "model": "tide-table",
+    "text": "Pier 9, last night, from the city tide engineer. High water 00:30."
+  },
+  {
+    "id": "gauge-roll",
+    "name": "Tide gauge roll",
+    "kind": "document",
+    "model": "gauge-roll",
+    "position": [
+      3.5,
+      1.25,
+      -61.38
+    ],
+    "action": "Take",
+    "text": "A pen draws the height of the water on a paper roll. The line climbs all evening and turns at 23:50.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "At 23:20 the line jumps. A great deal of water came into the harbour at once, and it did not come from the sea."
+    }
+  },
+  {
+    "id": "gate-record",
+    "name": "Storm gate record",
+    "kind": "document",
+    "model": "gate-record",
+    "position": [
+      12.6,
+      1.22,
+      0.78
+    ],
+    "action": "Take",
+    "text": "Storm gate, harbour tunnel. Opened 23:10. Closed 23:40.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "Opened from another place, with the engineer's code."
+    }
+  },
+  {
+    "id": "patrol-log",
+    "name": "Patrol log",
+    "kind": "document",
+    "model": "patrol-log",
+    "position": [
+      18.36,
+      1.35,
+      3.7
+    ],
+    "action": "Take",
+    "text": "The watchman's log. 05:00, walked the pier, all quiet. 05:30, in the hut, all quiet. 06:00, in the hut, all quiet.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "Overleaf, the 07:00 entry is already filled in. All quiet."
+    }
+  },
+  {
+    "id": "camera",
+    "name": "Ilan's camera",
+    "kind": "physical",
+    "model": "camera",
+    "position": [
+      17.4,
+      0.34,
+      1.55
+    ],
+    "when": [
+      {
+        "type": "flag",
+        "id": "bucket-moved"
+      }
+    ],
+    "action": "Take",
+    "text": "A sealed camera with a cut strap. It still works. The last picture was taken at 22:26: Otto Pell in a dry concrete tunnel, carrying a crate.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "A second person is counting money. Her face is turned away, but her coat has the city's water badge on the back."
+    }
+  },
+  {
+    "id": "otto-statement",
+    "name": "Otto's statement",
+    "kind": "statement",
+    "model": "otto-statement",
+    "text": "Otto Pell: \"Nenu boxes mosanu. Lopala torch light chusa, anduke phone chesi tunnel lo oka manishi unnadani cheppa. Aa gate nenu asalu muttukoledu. Naa daggara code ledu.\""
+  }
+]

@@ -1,0 +1,76 @@
+import { z } from 'zod';
+import type { Outcome } from '@/game/missions/caseState';
+
+/** The solutions. This folder is only used by backend routes, so none of it reaches the browser. */
+
+interface Solution {
+  culprit: string;
+  /** Clues needed for a conviction. */
+  proof: string[];
+  endings: Record<'solved' | 'weak' | 'wrong', { title: string; text: string }>;
+}
+
+const SOLUTIONS: Record<string, Solution> = {
+  'm01-low-water': {
+    culprit: 'nora',
+    // When he died, how and by whose code, that her table was wrong, and why.
+    proof: ['watch', 'gate-record', 'gauge-roll', 'camera'],
+    endings: {
+      solved: {
+        title: 'Case closed',
+        text: [
+          'Nora Strand opened the storm gate at 23:10, knowing there was a man in the tunnel. Eight minutes later his watch stopped. She walked in front of a camera, printed a false tide table and came to the pier to help.',
+          'She is charged with the murder of Ilan Mercer. Otto Pell is charged with smuggling and with taking the camera from a dead man. He tells the court whom he rang that night.',
+          "The Courier prints Ilan's last story on its front page. The picture is his. The credit reads: Ilan Mercer and Mina Voss.",
+        ].join('\n\n'),
+      },
+      weak: {
+        title: 'Not enough',
+        text: [
+          'It was her, and you both know it. But there is a hole in the case, and her lawyer finds it before lunch. Nora Strand thanks you for your time and drives home.',
+          'Something at the pier would have held her. You did not find it.',
+        ].join('\n\n'),
+      },
+      wrong: {
+        title: 'The wrong person',
+        text: [
+          'The charge is murder, and it falls apart within the week. The person you named was not the one who let the water in.',
+          "By then the tunnel has been washed clean, and Ilan Mercer's file is stamped: accident.",
+        ].join('\n\n'),
+      },
+    },
+  },
+  't01-dead-air': {
+    culprit: 'lena',
+    proof: ['ledger', 'ticket', 'key'],
+    endings: {
+      solved: {
+        title: 'Case closed',
+        text: 'The ledger gives the reason, the ticket puts her at the harbour and the key locks the door behind her. Lena Orsk is charged with the murder of Marek Dunn.',
+      },
+      weak: {
+        title: 'Not enough',
+        text: 'It was her, and you both know it. But nobody can explain the locked door, and by evening Lena Orsk walks free.',
+      },
+      wrong: {
+        title: 'The wrong man',
+        text: 'Piet Vane is charged with murder over sixty pounds. Two streets away, someone buys a new bottle of green ink.',
+      },
+    },
+  },
+};
+
+export const accusationSchema = z.object({
+  mission: z.string().max(64),
+  suspect: z.string().max(64),
+  clues: z.array(z.string().max(64)).max(100),
+});
+
+/** Returns null when the mission has no solution. */
+export function judge({ mission, suspect, clues }: z.infer<typeof accusationSchema>): Outcome | null {
+  const solution = Object.hasOwn(SOLUTIONS, mission) ? SOLUTIONS[mission] : undefined;
+  if (!solution) return null;
+  const verdict =
+    suspect !== solution.culprit ? 'wrong' : solution.proof.every((id) => clues.includes(id)) ? 'solved' : 'weak';
+  return { verdict, ...solution.endings[verdict] };
+}

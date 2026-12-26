@@ -11,7 +11,12 @@
       "skin": "#b98b72",
       "hair": "#27323a"
     },
-    "position": [-13, 0, 3],
+    "model": "walt",
+    "position": [
+      -13,
+      0,
+      3
+    ],
     "facing": 2.5,
     "dialogue": "walt-talk"
   },
@@ -27,9 +32,262 @@
       "skin": "#d6ab8e",
       "hair": "#7a5634"
     },
-    "position": [14.6, 0, 5.2],
+    "model": "nora",
+    "position": [
+      14.6,
+      0,
+      5.2
+    ],
     "facing": 2.4,
     "dialogue": "nora-talk"
+  },
+  {
+    "id": "mina",
+    "name": "Mina Voss",
+    "role": "Photographer, Verity Courier",
+    "nature": "calm",
+    "hair": "bob",
+    "colours": {
+      "coat": "#6b2a26",
+      "trousers": "#33405a",
+      "skin": "#d8b096",
+      "hair": "#1d1716"
+    },
+    "model": "mina",
+    "position": [
+      -25,
+      0,
+      1.7
+    ],
+    "facing": 0,
+    "dialogue": "mina-talk",
+    "interrogation": {
+      "trust": 50,
+      "pressure": 30,
+      "unmoved": "(Mokham pakkaki thippukuntundi.) Naa meeda aravakandi.",
+      "wrongEvidence": "Adento naaku theliyadu. Naaku enduku chupisthunnaru?",
+      "nothingMore": "Anni cheppesa. Athanni ila chesindi evaro kanukkondi.",
+      "lawyer": {
+        "text": "Ika meetho matladanu. Ee photo theesukondi. Aa thedeelu manushulu kaadu, varsham padina raatrulu. Anthe. Nannu vadileyandi.",
+        "effects": [
+          {
+            "type": "giveClue",
+            "id": "mina-photo"
+          },
+          {
+            "type": "setFlag",
+            "id": "nine-nights"
+          },
+          {
+            "type": "setFlag",
+            "id": "mina-closed"
+          }
+        ]
+      },
+      "statements": [
+        {
+          "id": "radio",
+          "text": "Police radio lo vini ventane ikkadiki vacha.",
+          "believe": "Avunu. Anthe.",
+          "press": {
+            "text": "",
+            "effects": []
+          },
+          "silence": {
+            "text": "... Ardharaatri kalavali. Raaledu. Raatrantha vethika. (Oka photo isthundi.) Vethukuthu idi theesa.",
+            "effects": [
+              {
+                "type": "giveClue",
+                "id": "mina-photo"
+              }
+            ]
+          }
+        },
+        {
+          "id": "dates",
+          "when": [
+            {
+              "type": "clue",
+              "id": "notebook"
+            }
+          ],
+          "text": "Thanu em raasthunnado naaku cheppaledu.",
+          "believe": "Avunu. Naaku emi theliyadu.",
+          "press": {
+            "text": "",
+            "effects": []
+          },
+          "expose": {
+            "with": [
+              "notebook"
+            ],
+            "text": "(Aa enimidi thedeelu chaala sepu choosthundi.) Ivi manushulu kaadu. Ivi varsham padina raatrulu. Thanu varsham lekkapettevadu.",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "nine-nights"
+              }
+            ]
+          }
+        },
+        {
+          "id": "who-knew",
+          "when": [
+            {
+              "type": "flag",
+              "id": "nine-nights"
+            },
+            {
+              "type": "flag",
+              "id": "looked-again",
+              "not": true
+            }
+          ],
+          "text": "Ee story gurinchi evariki theliyadu. (Aame pakkaki choosthundi.)",
+          "believe": "Evariki theliyadu.",
+          "press": {
+            "text": "",
+            "effects": []
+          }
+        },
+        {
+          "id": "told",
+          "when": [
+            {
+              "type": "flag",
+              "id": "looked-again"
+            }
+          ],
+          "text": "Cheppanu kada. Ee story gurinchi nenu evariki cheppaledu.",
+          "believe": "... Avunu.",
+          "press": {
+            "text": "",
+            "effects": []
+          },
+          "silence": {
+            "text": "... Nenu water office ki phone chesa. Story nijama kaada ani. Chaala manchi ga matladindi aame. Reporter peru adigindi. Nenu cheppesa.",
+            "effects": [
+              {
+                "type": "giveClue",
+                "id": "mina-statement"
+              },
+              {
+                "type": "setFlag",
+                "id": "mina-told"
+              }
+            ],
+            "next": "guilt"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "otto",
+    "name": "Otto Pell",
+    "role": "Night watchman",
+    "nature": "calm",
+    "hair": "short",
+    "colours": {
+      "coat": "#3b3d40",
+      "trousers": "#26272a",
+      "skin": "#cfa48c",
+      "hair": "#6b6965"
+    },
+    "model": "otto",
+    "position": [
+      20,
+      0,
+      5
+    ],
+    "facing": 3.6,
+    "dialogue": "otto-talk",
+    "when": [
+      {
+        "type": "flag",
+        "id": "otto-held",
+        "not": true
+      }
+    ],
+    "interrogation": {
+      "trust": 60,
+      "pressure": 10,
+      "unmoved": "Kaavalante inka gattiga aravandi. Samadhanam ade.",
+      "wrongEvidence": "Daani gurinchi nenu em cheppalo naaku theliyatledu.",
+      "nothingMore": "Inka naa daggara nunchi emi raadu.",
+      "lawyer": {
+        "text": "Ika chaalu! Idigo, athani camera. Naaku vaddu. Inko prashna adagalante mundu naaku lawyer kaavali.",
+        "effects": [
+          {
+            "type": "giveClue",
+            "id": "camera"
+          }
+        ]
+      },
+      "statements": [
+        {
+          "id": "in-hut",
+          "text": "Aidu gantala nunchi naa hut lone unna. Bayataki raaledu.",
+          "believe": "Vaana paduthundi. Inka ekkada untanu?",
+          "press": {
+            "text": "",
+            "effects": []
+          },
+          "expose": {
+            "with": [
+              "left-hut"
+            ],
+            "text": "Adi naa lantern kaadu. (Thana chethilo unna lantern vaipu choosthadu.) ... Nenu athanni champaledu! Nenu vachesariki ilaage unnadu! Camera lo naa photo undi, anduke theesa. Idigo, theesukondi!",
+            "effects": [
+              {
+                "type": "giveClue",
+                "id": "camera"
+              }
+            ]
+          },
+          "replies": {
+            "mina-photo": "Adi oka light. Light chaala mandi daggara untundi.",
+            "patrol-log": "Adi naa log. Nenu hut lo unna ane undi."
+          }
+        },
+        {
+          "id": "drawer",
+          "when": [
+            {
+              "type": "clue",
+              "id": "crayon"
+            }
+          ],
+          "text": "Aa drawer lo emi undo naaku theliyadu.",
+          "believe": "Nenu daanni eppudu theravanu.",
+          "press": {
+            "text": "",
+            "effects": []
+          },
+          "expose": {
+            "with": [
+              "crayon"
+            ],
+            "text": "Idi naadi kaadu! Ninna adi akkada ledu!",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "otto-crayon"
+              }
+            ]
+          }
+        },
+        {
+          "id": "midnight",
+          "text": "Ardharaatri daataaka ekkada unna ante... okkadine unna. Evaru choodaledu.",
+          "believe": "Night duty ante anthe.",
+          "press": {
+            "text": "",
+            "effects": []
+          }
+        }
+      ]
+    }
   },
   {
     "id": "lund",
@@ -43,7 +301,12 @@
       "skin": "#7d5540",
       "hair": "#141a24"
     },
-    "position": [2.6, 0, -28.6],
+    "model": "lund",
+    "position": [
+      2.5,
+      0,
+      -51.6
+    ],
     "facing": 3.3,
     "dialogue": "lund-talk"
   },
@@ -59,7 +322,12 @@
       "skin": "#c79a80",
       "hair": "#141a24"
     },
-    "position": [-5.9, 0, 7.2],
+    "model": "officer",
+    "position": [
+      -5.9,
+      0,
+      7.2
+    ],
     "facing": 3.6
   }
 ]

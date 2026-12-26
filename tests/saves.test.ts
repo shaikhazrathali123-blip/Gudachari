@@ -67,6 +67,12 @@ it('opens saves made when there was only one car', () => {
   expect(old(false)?.driving).toBeNull();
 });
 
+it('starts Low Water again when the save is from its shorter version, and keeps the others', () => {
+  expect(parseSave({ ...save(), version: 3 })).toEqual(save());
+  expect(parseSave({ ...save(), version: 3, mission: 'm01-low-water' })).toBeNull();
+  expect(parseSave({ ...save(), mission: 'm01-low-water' })).not.toBeNull();
+});
+
 it('keeps keys chosen in Phase 1 when new actions are added', () => {
   const { interact: _i, focus: _f, board: _b, ...old } = { ...DEFAULT_BINDINGS, crouch: 'KeyE' };
   const next = bindingsSchema.parse(completeBindings(old));

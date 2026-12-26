@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OFF_THE_CASE, type Wall, decide, newCombat } from '@/game/ai/combatRules';
+import { OFF_THE_CASE, type Wall, decide, missionFailure, newCombat } from '@/game/ai/combatRules';
 import type { LifePerson } from '@/game/ai/life';
 
 const me = { x: 0, y: 0, z: 0, yaw: 0 };
@@ -51,7 +51,7 @@ describe('fire', () => {
   const fire = (p: LifePerson[], wall = open, ammo = 12) => decide(newCombat(), 'fire', 0, me, p, ammo, wall);
   it('hits only the nearest person near the line', () => {
     const r = fire([person('far', 0, -20, guard), person('near', 0.3, -10, guard), person('side', 2, -5, guard)]);
-    expect(r).toMatchObject({ ammo: 11, noise: 60, heat: 0 });
+    expect(r).toMatchObject({ ammo: 11, noise: 60, heat: 3 });
     expect(r.target?.id).toBe('near');
   });
   it('stops at walls and at 40 metres', () => {
@@ -64,7 +64,16 @@ describe('fire', () => {
     expect(decide(s, 'fire', 0.4, me, [], 1, open).done).toBe(false);
     expect(decide(s, 'fire', 0.6, me, [person('a', 0, -5)], 0, open)).toMatchObject({ done: false, target: null, noise: 0, ammo: 0 });
   });
-  it('raises heat to 3 when the person is unarmed', () => {
+  it('raises heat to 3 when anyone is hit', () => {
     expect(fire([person('a', 0, -5)])).toMatchObject({ heat: 3, note: OFF_THE_CASE });
+  });
+  it('fails the mission only when an unarmed person is shot', () => {
+    expect(missionFailure('fire', fire([person('a', 0, -5)]))).toBe(OFF_THE_CASE);
+    expect(missionFailure('fire', fire([person('a', 0, -5, guard)]))).toBeNull();
+    expect(missionFailure('fire', fire([]))).toBeNull();
+    expect(missionFailure('fire', fire([person('a', 0, -5)], open, 0))).toBeNull();
+    for (const action of ['shove', 'arrest'] as const) {
+      expect(missionFailure(action, decide(newCombat(), action, 0, me, [person('a', 0, -1)], 12, open))).toBeNull();
+    }
   });
 });

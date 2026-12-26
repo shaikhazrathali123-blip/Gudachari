@@ -1,10 +1,12 @@
-# The Ninth Tide: game design and build guide
+# Gudachari: game design and build guide
+
+> **Changed:** the game is now released as one complete mystery each week, with a new crime, suspects and killer every time. The ten-part story below is no longer the plan, because its killer is caught in the first mission. The finished script of each mission is in `docs/scripts`. The systems, limits and style rules below still apply.
 
 Dec 25, 2026 · @Hazrath
 
 ## The game in one page
 
-The Ninth Tide is a single-player, third-person crime thriller that runs in a desktop browser. You play Detective Rhea Kade, who drives and walks around a small open city, collects clues, questions suspects and decides who to accuse.
+Gudachari is a single-player, third-person crime thriller that runs in a desktop browser. You play Detective Rhea Kade, who drives and walks around a small open city, collects clues, questions suspects and decides who to accuse.
 
 **The hook:** a reporter is found drowned under Pier 9. Eight earlier drownings were closed as accidents. The game lets you accuse the wrong person, and the story carries on with that mistake.
 
@@ -84,7 +86,9 @@ Verity Bay
 - About 12 interiors can be entered. Other doors are clearly closed.
 - Mission 10 uses the whole city for the final chase.
 
-**Atmosphere:** the time of day and the weather are set by the mission during story scenes and change freely while roaming. Rain at night is the signature look.
+**Atmosphere:** the time of day and the weather are set by the mission during story scenes and change freely while roaming. Not every case is dark or wet.
+
+**Series look:** the title page, loading screen, start menu and app icon are dark and cinematic, like a film: the title page opens on Rhea with a torch on an empty, misty road at night, with her car behind her, no buildings, and few words in clean, open letters that glow in the mist, with a beam of light that passes over the title and the button. The loading screen is one wide shot of Rhea far away, a black shape against the lights of her car in the mist, and the camera comes nearer as the game loads. The start menu cuts to her face in the mist, with only the case of the week and its button. Earlier cases and practice open as a list from a small link. There are no buildings behind any of them. Blue is only for buttons. They belong to no case and stay the same every week. The code is in `src/brand`. When a case is released, change `src/content/current.ts`, which holds its text, its scene and its suspects, and put its poster (600 by 800) in `public/assets/art/posters` and its suspects in `public/assets/art/suspects`. The art is made by `blender/art/make_art.py`, and `blender/art/save_art.py` saves the title page, loading screen and start menu pictures for the web. Screens inside a mission keep the dark panels, so that they can be read over the scene.
 
 ## Missions
 
@@ -105,7 +109,7 @@ Ten missions tell the main story, and each one teaches or combines a skill. Miss
 
 ### Mission 1 in detail: Low Water
 
-Build this one first, to finished quality. It proves the whole game works.
+**Replaced.** The first mission is now The Ninth Line, described in [scripts/m01-the-ninth-line.md](scripts/m01-the-ninth-line.md). What follows is the first plan, kept for reference.
 
 1. **Opening:** 05:55, heavy rain. Rhea drives to Pier 9 while Hale briefs her by radio.
 2. **Talk:** the fisherman says he found the body at 05:40.
@@ -136,11 +140,15 @@ Investigation comes first and action supports it. If time runs short, cut traffi
 
 ### Evidence board
 
-Clues appear as cards on a corkboard. Drag a string between two or three cards to test a deduction.
+Clues appear as numbered exhibits with photographs on a dark board. Drag a string between two or three cards to test a deduction. The number on a solved string matches the conclusion beside the board. People Rhea has met are listed with their portraits.
 
 - A correct link creates a deduction card and can open a location.
 - A wrong link gives a short thought from Rhea, not a penalty.
 - After three wrong tries, a hint appears if the player asks for it.
+
+### Language
+
+Everything people say is written in Telugish (Telugu in English letters): dialogue, questioning, radio and written statements. Clues, conclusions, objectives and menus are in English. The English lines are kept in docs/scripts.
 
 ### Interrogation
 
@@ -186,6 +194,7 @@ Heat runs from 0 to 3 and only matters in restricted areas and after Mission 8.
 | Focus | Hold Q | Left bumper |
 | Sprint, or handbrake | Shift, Space | A, B |
 | Evidence board | Tab | View button |
+| Shove, arrest, fire (on foot in the city) | F, G, R | B, Y, right trigger |
 | Map | M | D-pad up |
 
 ## Tech stack and architecture
@@ -393,7 +402,7 @@ Save this guide as `docs/GAME.md` in the project folder. Paste the master prompt
 ### Master prompt
 
 ```text
-You are the lead developer of The Ninth Tide, a third-person crime investigation game that runs in a desktop browser. Read docs/GAME.md before you do anything. It is the source of truth for story, missions, systems, folders, versions and performance limits.
+You are the lead developer of Gudachari, a third-person crime investigation game that runs in a desktop browser. Read docs/GAME.md before you do anything. It is the source of truth for story, missions, systems, folders, versions and performance limits.
 
 THE GAME
 The player is Detective Rhea Kade in Port Verity, a small rainy port city. She drives and walks between crime scenes, collects clues, questions suspects, links clues on an evidence board and finally accuses someone. The player can accuse the wrong person. Tone: tense, grounded, night-time thriller. Investigation matters more than action.

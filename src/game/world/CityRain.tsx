@@ -43,7 +43,7 @@ const RAIN_FRAGMENT = /* glsl */ `
   uniform float uDim;
   varying float vFade;
   void main() {
-    gl_FragColor = vec4(vec3(0.62, 0.7, 0.8), vFade * 0.3 * uDim);
+    gl_FragColor = vec4(vec3(0.62, 0.7, 0.8), vFade * 0.12 * uDim);
     #include <colorspace_fragment>
   }
 `;
@@ -75,7 +75,7 @@ const SPLASH_FRAGMENT = /* glsl */ `
   void main() {
     float r = length(vAt);
     float ring = 1.0 - smoothstep(0.0, 0.22, abs(r - 0.75));
-    gl_FragColor = vec4(vec3(0.65, 0.72, 0.8), ring * (1.0 - vAge) * 0.4 * uDim);
+    gl_FragColor = vec4(vec3(0.65, 0.72, 0.8), ring * (1.0 - vAge) * 0.24 * uDim);
     #include <colorspace_fragment>
   }
 `;
@@ -91,7 +91,7 @@ export function CityRain({ light }: { light: boolean }) {
     const uniforms = { uTime: { value: 0 }, uEye: { value: new Vector3() }, uDim: { value: 1 } };
     let s = 11;
     const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const drops = light ? 1800 : 5000;
+    const drops = light ? 600 : 1200;
     const position = new Float32Array(drops * 6);
     const seed = new Float32Array(drops * 8);
     for (let i = 0; i < drops; i++) {
@@ -102,7 +102,7 @@ export function CityRain({ light }: { light: boolean }) {
     rain.setAttribute('position', new BufferAttribute(position, 3));
     rain.setAttribute('seed', new BufferAttribute(seed, 4));
 
-    const most = light ? 260 : 900;
+    const most = light ? 120 : 320;
     const quad = new PlaneGeometry(2, 2);
     const splashes = new InstancedBufferGeometry();
     splashes.index = quad.index;

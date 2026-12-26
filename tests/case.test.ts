@@ -58,8 +58,8 @@ describe('playing Dead Air', () => {
   it('can be solved by careful play', () => {
     const p = atLena();
     p.do({ type: 'believe' }, go, show('green-ink'));
-    expect(p.reply).toContain('my ticket');
-    expect(p.reply).toContain('the radio was in my hands');
+    expect(p.reply).toContain('naa ticket');
+    expect(p.reply).toContain('radio naa chethullo');
     expect(p.s.flags).toContain('lena-admits');
     p.do(go, { type: 'believe' }, go);
     expect(p.s.suspects.lena).toMatchObject({ trust: 70, pressure: 60, finished: true });

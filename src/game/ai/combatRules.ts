@@ -99,6 +99,11 @@ const canArrest = (t: LifePerson): boolean =>
 
 const innocent = (t: LifePerson): boolean => t.kind === 'pedestrian' && !t.armed;
 
+/** Why an action fails the mission, or null when it does not. */
+export function missionFailure(action: LifeAction, result: Pick<Result, 'done' | 'target'>): string | null {
+  return action === 'fire' && result.done && result.target && !result.target.armed ? OFF_THE_CASE : null;
+}
+
 /** Decides what an action does. Changes only the cooldowns. */
 export function decide(state: CombatState, action: LifeAction, now: number, p: Shooter, people: Iterable<LifePerson>, ammo: number, wall: Wall): Result {
   const result: Result = { done: false, target: null, heat: 0, ammo, noise: 0, note: null, dx: 0, dz: 0 };
@@ -110,7 +115,7 @@ export function decide(state: CombatState, action: LifeAction, now: number, p: S
     if (ammo <= 0) return { ...result, done: false, note: 'Out of ammunition' };
     const target = firstInLine(p, people, wall);
     const unarmed = target !== null && !target.armed;
-    return { ...result, target, ammo: ammo - 1, noise: FIRE_NOISE, heat: unarmed ? 3 : 0, note: unarmed ? OFF_THE_CASE : target ? 'Hit' : null };
+    return { ...result, target, ammo: ammo - 1, noise: FIRE_NOISE, heat: target ? 3 : 0, note: unarmed ? OFF_THE_CASE : target ? 'Hit' : null };
   }
 
   if (action === 'arrest') {

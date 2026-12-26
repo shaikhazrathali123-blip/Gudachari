@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /** Every action the keyboard can trigger. Later phases add to the list. */
 export const ACTIONS = [
-  'forward', 'back', 'left', 'right', 'sprint', 'handbrake', 'crouch', 'interact', 'focus', 'board', 'map', 'shove', 'arrest', 'fire', 'pause', 'debug',
+  'forward', 'back', 'left', 'right', 'sprint', 'auto', 'handbrake', 'crouch', 'interact', 'focus', 'board', 'map', 'shove', 'arrest', 'fire', 'pause', 'debug',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -12,6 +12,7 @@ export const ACTION_LABELS: Record<Action, string> = {
   left: 'Left',
   right: 'Right',
   sprint: 'Sprint (hold)',
+  auto: 'Auto walk, run, off',
   handbrake: 'Handbrake (hold)',
   crouch: 'Crouch (on/off)',
   interact: 'Interact',
@@ -34,6 +35,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   left: 'KeyA',
   right: 'KeyD',
   sprint: 'ShiftLeft',
+  auto: 'KeyT',
   handbrake: 'Space',
   crouch: 'KeyC',
   interact: 'KeyE',

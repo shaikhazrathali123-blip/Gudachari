@@ -1,0 +1,107 @@
+.landing { overflow-x: clip; background: #06090d; }
+.landing h2 { font-size: clamp(2.1rem, 4.6vw, 4.4rem); line-height: 1.05; text-wrap: balance; }
+.landing .primary { padding: 1.25rem 2.4rem; font-size: 1.3rem; }
+
+/* The bar at the top. Clear over the first shot, and dark once the page is scrolled. */
+.top { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: clamp(1rem, 2.6vw, 2.6rem); padding: max(1.1rem, env(safe-area-inset-top)) max(5vw, env(safe-area-inset-right)) 1.1rem max(5vw, env(safe-area-inset-left)); background: rgb(6 9 13 / 0.9); }
+.landing .top a { padding: 0.7rem 0; border: 0; border-radius: 0; background: none; color: #c3cedb; font-weight: 500; text-transform: none; text-decoration: none; white-space: nowrap; transition: color 0.2s, text-shadow 0.2s; }
+.landing .top a:hover { background: none; color: #fff; text-shadow: 0 0 0.8em rgb(120 175 255 / 0.9); }
+.landing .top .name { margin-right: auto; color: #fff; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.landing .top .play { padding: 0.8rem 1.5rem; border: 1px solid rgb(165 200 255 / 0.5); border-radius: 4px; color: #fff; font-weight: 700; transition: background 0.2s, box-shadow 0.2s; }
+.landing .top .play:hover { background: var(--bright); box-shadow: 0 0 1.8rem rgb(45 115 255 / 0.7); }
+@supports (animation-timeline: scroll()) {
+  .top { background: none; }
+  .top::before { content: ''; position: absolute; z-index: -1; inset: 0; background: rgb(6 9 13 / 0.9); animation: darken linear both; animation-timeline: scroll(); animation-range: 30svh 85svh; }
+}
+@keyframes darken { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { html:has(.landing) { scroll-behavior: smooth; } }
+@media (max-width: 40rem) and (orientation: portrait) {
+  /* The title is on the screen already, and the links need the room. */
+  .landing .top .name { display: none; }
+  .landing .top .play { margin-left: auto; }
+}
+
+/* The title page is one shot from a film: a figure on an empty road, and few words. Both pictures fill the same frame, so they always fit together. */
+.hero { --mx: 0; --my: 0; --wide: max(104vw, 104svh * 16 / 9); --her: 71vw; position: relative; isolation: isolate; height: 100svh; min-height: 21rem; overflow: hidden; background: #0a0e13; }
+/* She stands 69.2% of the way across the picture. This puts her at --her on the screen. */
+.hero .frame { position: absolute; left: var(--her); top: -2svh; width: var(--wide); aspect-ratio: 16 / 9; margin-left: calc(var(--wide) * -0.692); }
+.hero .frame img { display: block; width: 100%; height: 100%; }
+.hero .street { translate: calc(var(--mx) * 8px) 0; }
+.hero .street img { animation: arrive 3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hero .walk { translate: calc(var(--mx) * -16px) 0; }
+.hero .torch { position: absolute; left: 60.2%; top: 47%; width: 42%; aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(closest-side, rgb(225 238 255 / 0.9), rgb(190 215 255 / 0.32) 8%, rgb(150 190 255 / 0.1) 30%, transparent); mix-blend-mode: screen; animation: hand 5s ease-in-out infinite alternate; }
+.hero .rain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.7; pointer-events: none; }
+.hero::after { content: ''; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(transparent, #06090d); pointer-events: none; }
+.hero .words { position: absolute; z-index: 1; left: max(5vw, env(safe-area-inset-left)); top: 47%; translate: 0 -50%; display: grid; justify-items: start; gap: 1.7rem; animation: words 1.6s 0.3s ease-out both; }
+.hero h1 { padding: 0.06em 0; font-size: min(6.5vw, 16svh); letter-spacing: 0.15em; animation: beam 8s 1.2s ease-in-out infinite; }
+.hero .words p { font-size: clamp(1.25rem, 2vw, 1.95rem); color: #a9bacd; }
+.hero .words strong { font-weight: 600; color: #fff; text-shadow: 0 0 0.7em rgb(120 175 255 / 0.75); }
+.landing .hero .primary {
+  position: relative; overflow: hidden; margin-top: 0.7rem; padding: 1.45rem 2.9rem 1.45rem 2.5rem; border: 1px solid rgb(150 190 255 / 0.55); border-radius: 4px; font-size: 1.25rem; letter-spacing: 0.06em;
+  box-shadow: 0 0 2.4rem rgb(45 115 255 / 0.5), 0 0 7rem rgb(45 115 255 / 0.4);
+}
+.landing .hero .primary::before { content: ''; display: inline-block; width: 0.66em; height: 0.72em; margin-right: 0.85em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.landing .hero .primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.65) 50%, transparent 62%); transform: translateX(-100%); animation: glint 8s 1.2s ease-in-out infinite; }
+.landing .hero .primary:hover { box-shadow: 0 0 2.2rem rgb(75 140 255 / 0.9), 0 0 7rem rgb(60 130 255 / 0.6); }
+/* The long flat streak that a film lens draws through a bright light. */
+.hero .torch::after { content: ''; position: absolute; left: -32%; top: 50%; width: 164%; height: 0.3rem; translate: 0 -50%; background: radial-gradient(closest-side, rgb(235 244 255 / 0.95), rgb(110 165 255 / 0.55) 22%, rgb(70 130 255 / 0.18) 60%, transparent); }
+@keyframes glint { 0%, 22% { transform: translateX(-100%); } 38%, 100% { transform: translateX(100%); } }
+@keyframes arrive { from { transform: scale(1.05); } }
+@keyframes words { from { opacity: 0; filter: blur(12px); } }
+@keyframes hand { from { opacity: 0.8; } to { opacity: 1; transform: translate(0.5%, 0.8%); } }
+
+/* Where it happened: the place as it looks in the game. */
+.scene { position: relative; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; }
+.scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scene picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#06090d, transparent 28% 45%, #06090d); }
+.scene div { position: relative; width: 100%; padding: 0 5vw 9svh; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 3rem; }
+.scene p { max-width: 27rem; font-size: 1.3rem; line-height: 1.4; }
+
+/* Everyone who may have done it. */
+.lineup { padding: 7.5rem 5vw 8.5rem; text-align: center; }
+.lineup ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin: 2.8rem 0 3.2rem; padding: 0; list-style: none; }
+.lineup li { position: relative; overflow: hidden; border-radius: 4px; text-align: left; }
+.lineup img { display: block; width: 100%; height: auto; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s; }
+.lineup li::after { content: ''; position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, #06090d); }
+.lineup h3, .lineup li p { position: absolute; z-index: 1; left: 1.4rem; right: 0.8rem; }
+.lineup h3 { bottom: 2.9rem; margin: 0; font-size: clamp(1rem, 1.6vw, 1.5rem); line-height: 1.1; }
+.lineup li p { bottom: 1.2rem; color: var(--quiet); }
+
+/* The cases to come stand side by side, and the one that is looked at opens. */
+.next { padding: 0 5vw 5rem; scroll-margin-top: 7rem; }
+.next ul { display: flex; gap: 0.8rem; height: min(36rem, 72svh); margin: 2.5rem 0 0; padding: 0; list-style: none; }
+.next li { position: relative; flex: 1; overflow: hidden; border-radius: 4px; transition: flex-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.next .poster { display: block; width: 100%; height: 100%; object-fit: cover; }
+.next li::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgb(6 9 13 / 0.96) 80%); }
+.next li div { position: absolute; z-index: 1; left: 1.4rem; bottom: 1.4rem; width: min(17rem, calc(100% - 2.4rem)); }
+.next h3 { margin: 0; font-size: 1.4rem; line-height: 1.15; }
+.next li p { margin-top: 0.6rem; }
+.landing footer { padding: 1.8rem 5vw; color: var(--quiet); }
+
+@media (hover: hover) {
+  .lineup ul:hover img { filter: brightness(0.4) saturate(0.6); }
+  .lineup ul li:hover img { transform: scale(1.05); filter: none; }
+  .next li:hover { flex-grow: 1.7; }
+}
+@media (max-width: 52rem) {
+  .lineup ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lineup h3, .lineup li p { left: 1rem; }
+  .next ul { display: grid; grid-template-columns: minmax(0, 1fr); height: auto; }
+  .next li { height: 25rem; }
+}
+@media (orientation: portrait) {
+  /* She stands in the middle, with the words under her. */
+  .hero { --her: 50vw; }
+  .hero .frame { top: -10svh; }
+  .hero::after { height: 62%; background: linear-gradient(transparent, rgb(6 9 13 / 0.92) 48%, #06090d 75%); }
+  .hero .words { top: auto; right: 5vw; bottom: max(7svh, env(safe-area-inset-bottom)); translate: none; gap: 1.1rem; }
+  .hero h1 { font-size: 11vw; letter-spacing: 0.11em; }
+}
+@media (max-height: 30rem) and (orientation: landscape) {
+  .landing .primary { padding: 0.95rem 1.6rem; font-size: 1.05rem; }
+  .hero .words { gap: 0.9rem; }
+  .landing .hero .primary { margin-top: 0.3rem; padding: 1.05rem 2rem 1.05rem 1.7rem; font-size: 1.05rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero *, .hero *::after, .lineup img, .next li { animation: none !important; transition: none; }
+}

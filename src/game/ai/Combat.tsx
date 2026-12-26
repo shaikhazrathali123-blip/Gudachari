@@ -4,11 +4,12 @@ import { useFrame } from '@react-three/fiber';
 import { useRapier } from '@react-three/rapier';
 import { useEffect, useRef } from 'react';
 import { AdditiveBlending, type Sprite } from 'three';
+import { failMission } from '../core/failure';
 import { readout } from '../core/readout';
 import { session } from '../core/session';
 import { isLive, useGame } from '../core/store';
-import { CHEST, OFF_THE_CASE, type Wall, decide, newCombat } from './combatRules';
-import { gunshot } from './combatShot';
+import { CHEST, type Wall, decide, missionFailure, newCombat } from './combatRules';
+import { cuffs, gunshot, shove } from '../core/sound';
 import { life, makeNoise } from './life';
 
 const FLASH_SECONDS = 0.06;
@@ -27,7 +28,8 @@ function runOver(): void {
     const dz = p.z - car.drawn.z;
     if (Math.abs(p.y - car.drawn.y) > 1.5 || Math.abs(dx * cos - dz * sin) > 1.1 || Math.abs(dx * sin + dz * cos) > 2.6) continue;
     p.hurt();
-    life.report?.(2, p.x, p.z);
+    // A second person, with patrol cars already after you, brings out everyone.
+    life.report?.(useGame.getState().heat >= 2 ? 3 : 2, p.x, p.z);
   }
 }
 
@@ -57,14 +59,15 @@ export function Combat() {
       note.textContent = text;
       note.style.visibility = 'visible';
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => (note.style.visibility = 'hidden'), text === OFF_THE_CASE ? 5000 : 1400);
+      timer = window.setTimeout(() => (note.style.visibility = 'hidden'), 1400);
     };
 
     const act: NonNullable<typeof life.act> = (action) => {
       const game = useGame.getState();
       if (!isLive() || game.driving) return;
       const r = decide(state, action, performance.now() / 1000, readout, life.people.values(), game.ammo, wall);
-      if (r.note) show(r.note);
+      const failure = missionFailure(action, r);
+      if (r.note && !failure) show(r.note);
       if (!r.done) return;
       if (action === 'fire') {
         game.set({ ammo: r.ammo });
@@ -73,9 +76,15 @@ export function Combat() {
         flash.current?.position.set(readout.x - Math.sin(readout.yaw) * 0.7, readout.y + CHEST + 0.1, readout.z - Math.cos(readout.yaw) * 0.7);
         flashLeft.current = FLASH_SECONDS;
         r.target?.hurt();
-      } else if (action === 'arrest') r.target?.arrest();
-      else r.target?.push(r.dx, r.dz);
-      if (r.heat) life.report?.(r.heat, readout.x, readout.z);
+      } else if (action === 'arrest') {
+        cuffs();
+        r.target?.arrest();
+      } else {
+        shove();
+        r.target?.push(r.dx, r.dz);
+      }
+      if (failure) failMission(failure);
+      else if (r.heat) life.report?.(r.heat, readout.x, readout.z);
     };
     life.act = act;
     return () => {

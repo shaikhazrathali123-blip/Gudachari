@@ -1,0 +1,216 @@
+import { describe, expect, it } from 'vitest';
+import { CASES } from '@/content';
+import { type CaseState, caseStateSchema, newCaseState } from '@/game/missions/caseState';
+import { type CaseEvent, cluesInWorld, currentObjective, holds, reduce } from '@/game/missions/engine';
+import { ASSETS } from '@/game/world/assets';
+import { judge } from '@/server/accuse';
+
+const id = 'm01-low-water';
+const c = CASES[id]!;
+
+/** Plays the mission the way a person does: by choosing words on screen. */
+class Player {
+  s: CaseState = newCaseState();
+  do(...events: CaseEvent[]): this {
+    for (const e of events) this.s = reduce(c, this.s, e);
+    return this;
+  }
+  get now() {
+    return currentObjective(c, this.s)?.id;
+  }
+  arrive() {
+    return this.do({ type: 'tick', dt: 0.1, world: { player: { x: 0, y: 0, z: 25 }, people: {} } });
+  }
+  take(...clues: string[]) {
+    for (const clue of clues) {
+      expect(cluesInWorld(c, this.s), clue).toContain(clue);
+      this.do({ type: 'collect', clue });
+    }
+    return this;
+  }
+  turn(...clues: string[]) {
+    for (const clue of clues) this.do({ type: 'detail', clue });
+    return this;
+  }
+  talk(person: string, ...words: string[]) {
+    this.do({ type: 'leave' }, { type: 'talk', person });
+    for (const w of words) this.say(w);
+    return this;
+  }
+  choices() {
+    const t = this.s.talk;
+    if (t?.kind !== 'dialogue') return [];
+    return c.dialogues[c.characters[t.person]!.dialogue!]!.nodes[t.node]!.choices.map((x, i) => ({ ...x, i })).filter((x) => holds(this.s, x.when));
+  }
+  say(words: string) {
+    const choice = this.choices().find((x) => x.text.startsWith(words));
+    expect(choice, `"${words}" can be said`).toBeDefined();
+    return this.do({ type: 'choose', choice: choice!.i });
+  }
+  get reply() {
+    return this.s.talk?.kind === 'question' ? this.s.talk.reply : null;
+  }
+  /** Answers one statement, returns what the person says and moves on. */
+  answer(e: CaseEvent): string {
+    this.do(e);
+    const said = this.reply!;
+    this.do({ type: 'continue' });
+    return said;
+  }
+  link(a: string, b: string) {
+    return this.do({ type: 'link', a, b });
+  }
+  accuse(suspect: string) {
+    expect(this.now).toBe('accuse');
+    const outcome = judge({ mission: id, suspect, clues: this.s.clues })!;
+    return this.do({ type: 'outcome', outcome }).s.outcome!;
+  }
+}
+const show = (evidence: string): CaseEvent => ({ type: 'show', evidence });
+const BELIEVE: CaseEvent = { type: 'believe' };
+const PRESS: CaseEvent = { type: 'press' };
+const TIDE = 'Ninna raatri high water';
+const NIGHT = 'Ninna raatri gurinchi';
+
+/** Only what the game insists on. */
+const quick = () => {
+  const p = new Player().arrive().talk('walt').take('press-card').talk('mina', "I'm sorry", 'Mimmalni konni prashnalu');
+  p.answer(PRESS);
+  p.talk('nora', TIDE).talk('otto', 'Modati nunchi sarigga');
+  for (let i = 0; i < 3; i++) p.answer(BELIEVE);
+  return p;
+};
+
+describe('Low Water', () => {
+  it('solves the whole mystery, step by step', () => {
+    const p = new Player();
+    expect(p.now).toBe('drive');
+    expect(p.arrive().now).toBe('fisherman');
+    expect(p.talk('walt', 'Meeru em chusaro').now).toBe('search');
+    p.take('press-card', 'watch', 'notebook', 'knuckles', 'concrete-dust', 'strap').turn('watch', 'notebook', 'strap');
+    expect(p.now).toBe('mina');
+    p.talk('walt', 'Camera strap undi').link('strap', 'walt-statement').link('knuckles', 'concrete-dust');
+    p.talk('mina', "I'm sorry", 'Athanu meeku ela', 'Mimmalni konni prashnalu');
+    expect(p.answer(PRESS)).toContain('ardharaatri kalavali');
+    expect(p.answer(PRESS)).toContain('tunnel ni podiga');
+    expect(p.now).toBe('nora');
+    p.talk('nora', TIDE);
+    expect(p.now).toBe('otto');
+    p.take('gauge-roll', 'gate-record', 'patrol-log').turn('mina-photo', 'gauge-roll', 'gate-record', 'patrol-log');
+    p.link('mina-photo', 'patrol-log').link('tide-table', 'gauge-roll').link('watch', 'gate-record');
+
+    expect(cluesInWorld(c, p.s)).not.toContain('camera');
+    p.talk('otto', 'Modati nunchi sarigga');
+    expect(p.answer(show('left-hut'))).toContain('ash bucket');
+    expect(p.answer(show('press-card'))).toContain('asalu theliyadu');
+    p.take('camera').turn('camera').link('notebook', 'camera');
+    expect(p.answer(show('camera'))).toContain('code ledu');
+    expect(p.now).toBe('accuse');
+
+    p.talk('nora', NIGHT);
+    expect(p.answer(show('wrong-table'))).toContain('Nalabhai nimishalu');
+    expect(p.answer(show('gate-record'))).toContain('naa code vaadaru');
+    const last = p.answer(show('before-midnight'));
+    expect(last).toContain('modati samadhanam');
+    expect(last).toContain('storm tunnel lo nilabaddadu');
+
+    expect(p.s.deductions.toSorted()).toEqual(Object.keys(c.deductions).toSorted());
+    expect(p.s.clues.toSorted()).toEqual(Object.keys(c.clues).toSorted());
+    expect(c.mission.extras.every((e) => holds(p.s, e.done))).toBe(true);
+    const end = p.accuse('nora');
+    expect(end.verdict).toBe('solved');
+    for (const told of ['23:10', 'false tide table', 'Otto Pell is charged', "Ilan's last story"]) expect(end.text).toContain(told);
+  });
+
+  it('can be finished quickly, but then the case is not proved', () => {
+    expect(quick().s.clues.toSorted()).toEqual(['mina-photo', 'press-card', 'tide-table']);
+    expect(quick().accuse('nora').verdict).toBe('weak');
+  });
+
+  it.each(['walt', 'mina', 'otto'])('ends badly when %s is accused, and does not name the killer', (who) => {
+    const end = quick().accuse(who);
+    expect(end.verdict).toBe('wrong');
+    expect(end.text).not.toMatch(/Nora|Strand|engineer/);
+  });
+
+  it('needs all four pieces of proof', () => {
+    const proof = ['watch', 'gate-record', 'gauge-roll', 'camera'];
+    expect(judge({ mission: id, suspect: 'nora', clues: proof })!.verdict).toBe('solved');
+    for (const missing of proof) {
+      expect(judge({ mission: id, suspect: 'nora', clues: proof.filter((x) => x !== missing) })!.verdict).toBe('weak');
+    }
+  });
+
+  it('can still be proved when every suspect stops talking', () => {
+    const p = new Player().arrive().talk('walt').take('press-card', 'watch', 'concrete-dust', 'gauge-roll', 'gate-record');
+    const silence = (who: string) => {
+      for (let i = 0; i < 9 && !p.s.suspects[who]!.lawyer; i++) p.answer(show('concrete-dust'));
+      expect(p.s.suspects[who]!.lawyer, who).toBe(true);
+    };
+    p.talk('mina', "I'm sorry", 'Mimmalni konni prashnalu');
+    silence('mina');
+    expect(p.s.clues).toContain('mina-photo');
+    // Nora cannot be questioned, and so cannot walk away, before she hands over her table.
+    p.talk('nora');
+    expect(p.choices().some((x) => x.question)).toBe(false);
+    p.talk('nora', TIDE, NIGHT);
+    silence('nora');
+    p.talk('otto', 'Modati nunchi sarigga');
+    silence('otto');
+    p.take('camera');
+    expect(p.accuse('nora').verdict).toBe('solved');
+  });
+
+  it('lets a player who believed everyone go back and ask again', () => {
+    const p = new Player().arrive().talk('walt').take('press-card').talk('mina', "I'm sorry", 'Mimmalni konni prashnalu');
+    p.answer(BELIEVE);
+    p.answer(BELIEVE);
+    expect(p.s.thought.text).toContain('left something out');
+    expect(p.now).toBe('mina');
+    p.talk('mina', 'Mimmalni konni prashnalu');
+    p.answer(PRESS);
+    expect(p.now).toBe('nora');
+  });
+
+  it('can be done in any order', () => {
+    const p = new Player().arrive().take('gauge-roll', 'gate-record', 'patrol-log').talk('nora', TIDE);
+    p.talk('otto', 'Modati nunchi sarigga');
+    for (let i = 0; i < 3; i++) p.answer(BELIEVE);
+    p.talk('mina', 'Inka theliyadu');
+    p.take('press-card').talk('mina', "I'm sorry", 'Mimmalni konni prashnalu');
+    p.answer(PRESS);
+    expect(p.now).toBe('fisherman');
+    expect(p.talk('walt').now).toBe('accuse');
+  });
+
+  it('carries on after a reload in the middle of a question', () => {
+    const p = quick().take('patrol-log').turn('patrol-log', 'mina-photo').link('mina-photo', 'patrol-log').talk('otto', 'Modati nunchi sarigga');
+    p.do(show('left-hut'));
+    p.s = caseStateSchema.parse(JSON.parse(JSON.stringify(p.s)));
+    p.do({ type: 'continue' }).take('camera');
+    expect(p.s.clues).toContain('camera');
+  });
+
+  it('gives the false table without a hint that it is false', () => {
+    const table = c.clues['tide-table']!;
+    expect(table.text).toContain('00:30');
+    expect(table.detail).toBeUndefined();
+    expect(JSON.stringify([table, c.dialogues['nora-talk']])).not.toMatch(/suspicious|\blie[sd]?\b|fake|\bwrong\b|anumanam|abaddham|thappu|23:50|11:50/i);
+    const p = new Player().arrive().talk('nora');
+    const before = p.s.thought;
+    expect(p.say(TIDE).s.thought).toEqual(before);
+  });
+
+  it('has a model for everything, and moves the bucket once', () => {
+    for (const x of [...Object.values(c.clues), ...c.mission.props]) expect(ASSETS[x.model], x.model).toBeDefined();
+    const buckets = (s: CaseState) => c.mission.props.filter((p) => p.model === 'bucket' && holds(s, p.when)).length;
+    expect(buckets(newCaseState())).toBe(1);
+    expect(buckets({ ...newCaseState(), flags: ['bucket-moved'] })).toBe(1);
+  });
+
+  it('plays the radio once', () => {
+    const p = new Player();
+    for (let i = 0; i < c.mission.radio.length + 3; i++) p.do({ type: 'radio' });
+    expect(p.s.radio).toBe(c.mission.radio.length);
+  });
+});

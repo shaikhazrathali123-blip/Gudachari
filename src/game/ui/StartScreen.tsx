@@ -3,23 +3,28 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CASES } from '@/content';
+import { CURRENT } from '@/content/current';
 import { type Save, readSaves } from '../core/saves';
+import { goSideways, openedAsApp } from '../core/screen';
 import { useGame } from '../core/store';
 import { usePadNavigation } from './usePadNavigation';
 
-async function fullScreen() {
-  try {
-    if (document.fullscreenElement) return await document.exitFullscreen();
-    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-    // Not every browser can lock the screen sideways. The game also works upright.
-    await (screen.orientation as ScreenOrientation & { lock?: (to: string) => Promise<void> }).lock?.('landscape');
-  } catch {
-    // The player can still turn the phone by hand.
-  }
-}
+const STORIES = Object.values(CASES).filter((c) => !c.mission.practice);
+const THIS_WEEK = STORIES.find((c) => c.mission.title === CURRENT.title) ?? STORIES[0]!;
+
+/** Players see the story only. Practice is for building the game, or for anyone who adds ?practice to the address. */
+const showPractice = () => process.env.NODE_ENV !== 'production' || new URLSearchParams(window.location.search).has('practice');
 
 export function StartScreen({ onStart }: { onStart: (mission: string, save: Save | null) => void }) {
   const [saves, setSaves] = useState<Record<string, Save> | null>(null);
+  /** The name of the open list, or null for the case of the week. */
+  const [list, setList] = useState<string | null>(null);
+  const [lists] = useState(() =>
+    [
+      { name: 'Earlier cases', cases: STORIES.filter((c) => c !== THIS_WEEK) },
+      { name: 'Practice', cases: showPractice() ? Object.values(CASES).filter((c) => c.mission.practice) : [] },
+    ].filter((l) => l.cases.length > 0),
+  );
   const touch = useGame((s) => s.touch);
   usePadNavigation();
 
@@ -33,43 +38,72 @@ export function StartScreen({ onStart }: { onStart: (mission: string, save: Save
     };
   }, []);
 
-  return (
-    <div className="overlay">
-      <h1>The Ninth Tide</h1>
-      {[false, true].map((practice) => (
-      <section key={String(practice)} className="case-list">
-      {practice && <h3>Practice</h3>}
-      <ul className="cases">
-        {Object.values(CASES).filter((c) => c.mission.practice === practice).map(({ mission }) => {
-          const save = saves?.[mission.id];
-          const total = mission.objectives.length;
-          const roam = mission.objectives.some((o) => o.type === 'roam');
-          return (
-            <li key={mission.id}>
-              <div>
-                <h2>{mission.title}</h2>
-                <p>{roam ? 'Drive or walk anywhere' : save ? `${Math.min(save.case.objective, total)} of ${total} steps done` : 'Not started'}</p>
-              </div>
-              <div className="row">
-                {save && (
-                  <button className="primary" onClick={() => onStart(mission.id, save)}>
-                    Continue
-                  </button>
-                )}
-                <button className={save ? '' : 'primary'} disabled={!saves} onClick={() => onStart(mission.id, null)}>
-                  {save ? 'Start again' : 'Start'}
-                </button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      </section>
-      ))}
-      {touch && <p className="turn-hint">Turn your phone sideways for a wider view.</p>}
+  const buttons = (id: string) => {
+    const save = saves?.[id];
+    return (
       <div className="row">
-        {touch && document.fullscreenEnabled && <button onClick={() => void fullScreen()}>Full screen</button>}
-        <Link href="/">Back to title</Link>
+        {save && (
+          <button className="primary" onClick={() => onStart(id, save)}>
+            Continue
+          </button>
+        )}
+        <button className={save ? 'plain' : 'primary'} disabled={!saves} onClick={() => onStart(id, null)}>
+          {save ? 'Start again' : 'Start'}
+        </button>
+      </div>
+    );
+  };
+  const open = lists.find((l) => l.name === list);
+
+  return (
+    <div className="overlay solid series start">
+      <img className="shot" src="/assets/art/near.webp" alt="" fetchPriority="high" />
+      <div className="lobby">
+        <header>
+          <Link className="name" href="/">
+            Gudachari
+          </Link>
+        </header>
+
+        {open ? (
+          <section className="list">
+            <h1>{open.name}</h1>
+            <ul>
+              {open.cases.map(({ mission }) => (
+                <li key={mission.id}>
+                  <h2>{mission.title}</h2>
+                  {buttons(mission.id)}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <section className="case">
+            <h1>{THIS_WEEK.mission.title}</h1>
+            <p>{CURRENT.teaser}</p>
+            {buttons(THIS_WEEK.mission.id)}
+          </section>
+        )}
+
+        <footer>
+          {open && (
+            <button className="plain" onClick={() => setList(null)}>
+              Back
+            </button>
+          )}
+          {!open &&
+            lists.map((l) => (
+              <button key={l.name} className="plain" onClick={() => setList(l.name)}>
+                {l.name}
+              </button>
+            ))}
+          {touch && document.fullscreenEnabled && (
+            <button className="plain" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : goSideways())}>
+              Full screen
+            </button>
+          )}
+          {touch && !document.fullscreenEnabled && !openedAsApp() && <p className="note">For full screen on an iPhone: tap Share, then Add to Home Screen, and open the game from its icon.</p>}
+        </footer>
       </div>
     </div>
   );

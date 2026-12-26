@@ -1,11 +1,12 @@
 'use client';
 
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
-import { TRIES_BEFORE_HINT } from '../investigation/board';
-import { useGame } from '../core/store';
+import { TRIES_BEFORE_HINT, inWords } from '../investigation/board';
 import { useCase } from '../missions/caseStore';
-import { outcomeSchema } from '../missions/caseState';
-import { currentObjective } from '../missions/engine';
+import { FLAGS, currentObjective, holds } from '../missions/engine';
+import { accuse } from '../missions/verdict';
+import { Alibis, Profile, Recall } from './Theory';
+import { type Subject, useCasePhotos } from './CasePhotos';
 import { usePadNavigation } from './usePadNavigation';
 
 interface Point {
@@ -14,11 +15,22 @@ interface Point {
 }
 
 /** Where a card starts before the player moves it. Positions are the card's pin, from 0 to 1. */
-function defaultPlace(index: number): Point {
-  const column = index % 3;
-  const row = Math.floor(index / 3);
-  return { x: 0.18 + column * 0.32, y: 0.06 + row * 0.47 + (column === 1 ? 0.05 : 0) };
+function defaultPlace(index: number, total: number, tall: boolean): Point {
+  const crowded = total > ROOMY;
+  const columns = crowded && !tall ? 5 : 3;
+  const column = index % columns;
+  const row = Math.floor(index / columns);
+  if (!crowded) return { x: 0.18 + column * 0.32, y: 0.06 + row * 0.47 + (column === 1 ? 0.05 : 0) };
+  const stagger = column % 2 ? 0.03 : 0;
+  // The rows move closer together when there are too many to fit.
+  const step = Math.min(tall ? 0.19 : 0.32, 0.94 / Math.ceil(total / columns));
+  return tall ? { x: 0.18 + column * 0.32, y: 0.035 + row * step } : { x: 0.11 + column * 0.195, y: 0.04 + row * step + stagger };
 }
+
+/** More cards than this, and they are drawn smaller. */
+const ROOMY = 6;
+/** More than this, and only their names are shown. */
+const PACKED = 15;
 
 const percent = (v: number) => `${v * 100}%`;
 
@@ -34,6 +46,7 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
   /** Set between pressing a pin and the click that ends that same press. */
   const picked = useRef(false);
   const [openedAt] = useState(state.thought.n);
+  const [tall] = useState(() => window.innerHeight > window.innerWidth);
   usePadNavigation(() => (from ? setFrom(null) : onClose()));
 
   const toBoard = (e: { clientX: number; clientY: number }): Point => {
@@ -64,10 +77,20 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
     return () => abort.abort();
   }, [dragging, from, dispatch]);
 
+  const accusing = content ? currentObjective(content, state)?.type === 'accuse' && !state.faceoff : false;
+  // Only people Rhea has met, so the board never gives away who is still to come.
+  const people = content ? (accusing ? content.mission.suspects : state.talked).map((id) => content.characters[id]!) : [];
+  const { photo, booth } = useCasePhotos([
+    ...state.clues.flatMap((id): Subject[] => (content?.clues[id] ? [{ key: id, clue: content.clues[id] }] : [])),
+    ...people.map((person): Subject => ({ key: `person-${person.id}`, person })),
+  ]);
+
   if (!content) return null;
 
+  // Decided by the whole case, so cards do not jump to new places when one more is found.
+  const crowded = content.mission.clues.length > ROOMY;
   const place = (id: string): Point =>
-    moving?.id === id ? moving : (state.cards[id] ?? defaultPlace(state.clues.indexOf(id)));
+    moving?.id === id ? moving : (state.cards[id] ?? defaultPlace(state.clues.indexOf(id), content.mission.clues.length, tall));
 
   const usePin = (id: string) => {
     if (from === null) return setFrom(id);
@@ -88,8 +111,8 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
     const pointer = toBoard(e);
     setMoving({
       id: moving.id,
-      x: Math.min(0.85, Math.max(0.15, pointer.x + hold.current.x)),
-      y: Math.min(0.75, Math.max(0.03, pointer.y + hold.current.y)),
+      x: Math.min(0.9, Math.max(0.1, pointer.x + hold.current.x)),
+      y: Math.min(0.85, Math.max(0.03, pointer.y + hold.current.y)),
     });
   };
   const drop = () => {
@@ -99,15 +122,17 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
 
   const pairs = (ids: string[]) => ids.slice(1).map((id, i) => [ids[i]!, id] as const);
   const solved = state.deductions.map((id) => content.deductions[id]!);
-  const objective = currentObjective(content, state);
+  const gaps = content.mission.gaps.filter((g) => holds(state, g.when));
+  // Before naming anybody, Rhea hears again where her first ideas came from.
+  if (accusing && content.mission.profile && !state.flags.includes(FLAGS.recalled)) return <Recall />;
 
   return (
-    <div className="overlay solid board-screen" role="dialog" aria-modal="true" aria-label="Evidence board">
+    <div className={`overlay solid board-screen${crowded ? ' many' : ''}`} role="dialog" aria-modal="true" aria-label="Evidence board">
       <header>
-        <h2>Evidence board</h2>
+        <h2>{content.mission.title}</h2>
         <p>
           {from
-            ? `Now choose the clue that belongs with the ${content.clues[from]!.name.toLowerCase()}.`
+            ? `Now choose the clue that belongs with ${inWords(content.clues[from]!.name)}.`
             : 'Drag from a pin to another card to tie a string. Drag a card to move it.'}
         </p>
         <button autoFocus onClick={onClose}>
@@ -115,10 +140,12 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
         </button>
       </header>
 
-      <div className="board" ref={board}>
+      <div className={`board${crowded ? ' crowded' : ''}${content.mission.clues.length > PACKED ? ' packed' : ''}`} ref={board}>
         <svg aria-hidden>
-          {solved.flatMap((d) =>
-            pairs(d.links).map(([a, b]) => <String key={`${d.id}-${a}-${b}`} a={place(a)} b={place(b)} kind="solved" />),
+          {solved.flatMap((d, i) =>
+            pairs(d.links).map(([a, b]) => (
+              <String key={`${d.id}-${a}-${b}`} a={place(a)} b={place(b)} kind="solved" number={i + 1} />
+            )),
           )}
           {pairs(state.pending).map(([a, b]) => (
             <String key={`pending-${a}-${b}`} a={place(a)} b={place(b)} kind="pending" />
@@ -126,7 +153,7 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
           {from && loose && <String a={place(from)} b={loose} kind="pending" />}
         </svg>
         {state.clues.length === 0 && <p className="empty">Nothing here yet. Clues you find are pinned to this board.</p>}
-        {state.clues.map((id) => {
+        {state.clues.map((id, i) => {
           const clue = content.clues[id]!;
           const p = place(id);
           return (
@@ -156,10 +183,16 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
                   picked.current = false;
                 }}
               />
+              <div className="photo">
+                {photo(id) && <img src={photo(id)} alt="" draggable={false} />}
+                <span className="exhibit">{i + 1}</span>
+                <button onClick={() => onInspect(id)} aria-label={`Look at ${clue.name} again`}>
+                  Look again
+                </button>
+              </div>
               <h3>{clue.name}</h3>
               <p>{clue.text}</p>
               {state.details.includes(id) && clue.detail && <p className="found">{clue.detail.text}</p>}
-              <button onClick={() => onInspect(id)}>Look again</button>
             </article>
           );
         })}
@@ -172,49 +205,90 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
           </p>
         )}
         {state.wrongLinks >= TRIES_BEFORE_HINT && <button onClick={() => dispatch({ type: 'hint' })}>Ask for a hint</button>}
-        {objective?.type === 'accuse' && <Accuse />}
-        <h3>What I know</h3>
-        {solved.length === 0 && <p>No deductions yet.</p>}
-        {solved.map((d) => (
-          <section key={d.id}>
-            <h4>{d.title}</h4>
-            <p>{d.text}</p>
+        {accusing && <Accuse photo={photo} />}
+        {state.faceoff && <p className="thought">{state.faceoff.objective}.</p>}
+        {gaps.length > 0 && (
+          <section className="gaps">
+            <h3>What is missing</h3>
+            <ul>
+              {gaps.map((g) => (
+                <li key={g.text}>{g.text}</li>
+              ))}
+            </ul>
           </section>
-        ))}
+        )}
+        <Profile />
+        <Alibis photo={photo} />
+        <h3>What I know</h3>
+        {solved.length === 0 && <p>Nothing proved yet. Tie together two clues that explain each other.</p>}
+        {solved.length > 0 && (
+          <ol className="known">
+            {solved.map((d) => (
+              <li key={d.id}>
+                <h4>{d.title}</h4>
+                <p>{d.text}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+        {!accusing && people.length > 0 && (
+          <>
+            <h3>People</h3>
+            <ul className="people">
+              {people.map((person) => (
+                <li key={person.id}>
+                  <Portrait src={photo(`person-${person.id}`)} />
+                  <span>
+                    {person.name}
+                    <small>{person.role}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </aside>
+      {booth}
     </div>
   );
 }
 
-function String({ a, b, kind }: { a: Point; b: Point; kind: string }) {
-  return <line className={kind} x1={percent(a.x)} y1={percent(a.y)} x2={percent(b.x)} y2={percent(b.y)} />;
+/** The number on a string is the number of the conclusion it proves. */
+function String({ a, b, kind, number }: { a: Point; b: Point; kind: string; number?: number }) {
+  // Not all in the middle, where strings that cross would hide each other's numbers.
+  const along = number && number % 2 === 0 ? 0.4 : 0.5;
+  const x = percent(a.x + (b.x - a.x) * along);
+  const y = percent(a.y + (b.y - a.y) * along);
+  return (
+    <>
+      <line className={kind} x1={percent(a.x)} y1={percent(a.y)} x2={percent(b.x)} y2={percent(b.y)} />
+      {number && (
+        <>
+          <circle cx={x} cy={y} r={10} />
+          <text x={x} y={y} dy="0.35em">
+            {number}
+          </text>
+        </>
+      )}
+    </>
+  );
+}
+
+function Portrait({ src }: { src: string | undefined }) {
+  return <span className="portrait">{src && <img src={src} alt="" />}</span>;
 }
 
 /** The server decides how it ends. The browser never holds the solution. */
-function Accuse() {
-  const { content, state, dispatch, round } = useCase();
+function Accuse({ photo }: { photo: (key: string) => string | undefined }) {
+  const { content } = useCase();
   const [chosen, setChosen] = useState<string | null>(null);
   const [status, setStatus] = useState<'idle' | 'sending' | 'failed'>('idle');
   if (!content) return null;
 
   const send = async () => {
     setStatus('sending');
-    try {
-      const response = await fetch('/api/accuse', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ mission: content.mission.id, suspect: chosen, clues: state.clues }),
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!response.ok) throw new Error(`Accusation failed: ${response.status}`);
-      const outcome = outcomeSchema.parse(await response.json());
-      // Ignore an answer that arrives after the player has left this case.
-      if (useCase.getState().round !== round || useGame.getState().phase !== 'playing') return;
-      dispatch({ type: 'outcome', outcome });
-    } catch (error) {
-      console.error(error);
-      setStatus('failed');
-    }
+    // When it works, this screen closes.
+    if (!(await accuse(chosen!))) setStatus('failed');
   };
 
   return (
@@ -223,7 +297,11 @@ function Accuse() {
       {content.mission.suspects.map((id) => (
         <label key={id}>
           <input type="radio" name="suspect" checked={chosen === id} onChange={() => setChosen(id)} />
-          {content.characters[id]!.name}
+          <Portrait src={photo(`person-${id}`)} />
+          <span>
+            {content.characters[id]!.name}
+            <small>{content.characters[id]!.role}</small>
+          </span>
         </label>
       ))}
       <button className="primary" disabled={!chosen || status === 'sending'} onClick={() => void send()}>

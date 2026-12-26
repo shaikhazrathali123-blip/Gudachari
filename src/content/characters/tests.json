@@ -12,27 +12,27 @@
       "trust": 50,
       "pressure": 30,
       "unmoved": "",
-      "wrongEvidence": "What's that got to do with me? You're trying to pin this on me!",
-      "nothingMore": "I've told you everything. I swear it.",
+      "wrongEvidence": "Daanitho naakenti sambandham? Idi naa meeda netteyalani chusthunnaru!",
+      "nothingMore": "Anni cheppesa. Ottu.",
       "lawyer": {
-        "text": "I want a lawyer. And write this down: a woman ran up the stairs that night, and something metal went into the low tunnel. That is all I will say.",
+        "text": "Naaku lawyer kaavali. Idi raasukondi: aa raatri oka aame metla meediki parigettindi, edo metal vasthuvu low tunnel lo padindi. Inka nenu emi cheppanu.",
         "effects": [{ "type": "setFlag", "id": "saw-woman" }]
       },
       "statements": [
         {
           "id": "asleep",
-          "text": "I went to bed early. I didn't hear a thing.",
-          "believe": "Good. Yes. A heavy sleeper, me.",
+          "text": "Thondaraga padukunna. Naaku emi vinipinchaledu.",
+          "believe": "Haa. Avunu. Naadi gaadha nidra.",
           "press": {
-            "text": "All right! There was shouting around nine, then a woman ran for the stairs. She threw something metal into the low tunnel as she went.",
+            "text": "Sare, sare! Tommidi gantala appudu arupulu vinipinchayi, tarvatha oka aame metla vaipu parigettindi. Velthu velthu edo metal vasthuvu low tunnel loki visirindi.",
             "effects": [{ "type": "setFlag", "id": "saw-woman" }]
           }
         },
         {
           "id": "debt",
-          "text": "Marek was a decent man. I owed him a little, but he never chased me for it.",
-          "believe": "He really was. Decent.",
-          "press": { "text": "Sixty pounds! Nobody dies over sixty pounds.", "effects": [] }
+          "text": "Marek manchivadu. Nenu athaniki koncham appu unna, kaani eppudu gattiga adagaledu.",
+          "believe": "Nijamga manchivadu.",
+          "press": { "text": "Aravai pounds! Aravai pounds kosam evaru chavaru.", "effects": [] }
         }
       ]
     }
@@ -49,41 +49,41 @@
     "interrogation": {
       "trust": 60,
       "pressure": 20,
-      "unmoved": "Raising your voice will not change my answer, Detective.",
-      "wrongEvidence": "I don't see what that has to do with me.",
-      "nothingMore": "We have been through all of this, Detective.",
-      "lawyer": { "text": "I think we are finished. Speak to my lawyer.", "effects": [] },
+      "unmoved": "Meeru gonthu penchina naa samadhanam maaradu, Detective.",
+      "wrongEvidence": "Daanitho naaku em sambandham undo artham kaavatledu.",
+      "nothingMore": "Ivanni ippatike matladukunnam, Detective.",
+      "lawyer": { "text": "Ika ayipoyindi anukunta. Naa lawyer tho matladandi.", "effects": [] },
       "crack": {
         "at": 60,
-        "text": "I went to explain about the money. He would not listen. He reached for the telephone, and the radio was in my hands.",
+        "text": "Dabbu gurinchi cheppadaniki vella. Athanu vinaledu. Telephone andukobothunnadu, appatike radio naa chethullo undi.",
         "effects": [{ "type": "setFlag", "id": "lena-admits" }]
       },
       "statements": [
         {
           "id": "partners",
-          "text": "Marek ran the workshop and I kept the accounts. Nine years.",
-          "believe": "We were a good team.",
+          "text": "Marek workshop choosukunevadu, nenu accounts choosukunedanni. Tommidi yellu.",
+          "believe": "Memu manchi team.",
           "press": { "text": "", "effects": [] }
         },
         {
           "id": "home",
-          "text": "I left at six and stayed at home. I was nowhere near the harbour that night.",
-          "believe": "Thank you. It has been a dreadful day.",
+          "text": "Aaru gantalaki velli intlone unna. Aa raatri harbour daggaraki kuda raaledu.",
+          "believe": "Thank you. Ee roju chaala ghoramga gadichindi.",
           "press": { "text": "", "effects": [] },
           "expose": {
             "with": ["green-ink"],
-            "text": "My ink. Yes. I suppose that is my ticket.",
+            "text": "Naa ink e. Avunu. Adi naa ticket e anukunta.",
             "effects": [{ "type": "setFlag", "id": "lena-lied" }]
           },
           "replies": {
-            "ticket": "Hundreds of people take that tram. Why would that ticket be mine?",
-            "ledger": "Of course that is my writing. Keeping the accounts is my job."
+            "ticket": "Aa tram lo vandala mandi velatharu. Adi naa ticket enduku avuthundi?",
+            "ledger": "Avunu, adi naa raathe. Accounts raayadam naa pani."
           }
         },
         {
           "id": "blame",
-          "text": "Piet owed him money, you know. Perhaps you should ask him.",
-          "believe": "I am only trying to help.",
+          "text": "Piet athaniki appu unnadu, telusa. Bahusha athanni adagandi.",
+          "believe": "Nenu help cheyalane chusthunna.",
           "press": { "text": "", "effects": [] }
         }
       ]

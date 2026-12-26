@@ -1,0 +1,326 @@
+[
+  {
+    "id": "page",
+    "name": "Page of tide times",
+    "kind": "document",
+    "model": "page",
+    "position": [
+      0.2,
+      1.18,
+      -61.3
+    ],
+    "action": "Look at",
+    "stays": true,
+    "drawn": false,
+    "text": "Tide times for Pier 9, last night. High water 00:30. It was laid across his eyes.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "It has been lifted and put back. One corner is folded the wrong way."
+    }
+  },
+  {
+    "id": "nine-lines",
+    "name": "Nine lines",
+    "kind": "physical",
+    "model": "nine-lines",
+    "position": [
+      2.2,
+      1.15,
+      -59.4
+    ],
+    "action": "Look at",
+    "stays": true,
+    "drawn": false,
+    "text": "Nine lines in yellow crayon, one above the other. The gaps are perfectly even.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "zoom": 1.5,
+      "text": "One line is longer than the rest. The fifth."
+    }
+  },
+  {
+    "id": "watch",
+    "name": "Wristwatch",
+    "kind": "physical",
+    "model": "watch",
+    "position": [
+      -0.12,
+      0.72,
+      -61.3
+    ],
+    "action": "Look closely at",
+    "stays": true,
+    "drawn": false,
+    "text": "Stopped at 00:32. There is water under the glass.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "zoom": 1.5,
+      "text": "The winder is pulled out. In the silt on the dial is the pale shadow of two hands, at 23:18."
+    }
+  },
+  {
+    "id": "press-card",
+    "name": "Press card",
+    "kind": "document",
+    "model": "press-card",
+    "position": [
+      -1.1,
+      0.03,
+      -60.1
+    ],
+    "text": "Ilan Mercer, reporter, Verity Courier."
+  },
+  {
+    "id": "notebook",
+    "name": "Notebook",
+    "kind": "document",
+    "model": "notebook",
+    "position": [
+      -1.9,
+      0.03,
+      -58.9
+    ],
+    "text": "Soaked. Only one page is left: eight dates and nothing else. The rest are torn out.",
+    "detail": {
+      "facing": [
+        0,
+        1,
+        0.2
+      ],
+      "text": "Tilted to the light, there is writing pressed into the paper from the missing page: \"Heavy rain. Tunnel dry.\""
+    }
+  },
+  {
+    "id": "hands",
+    "name": "His hands",
+    "kind": "physical",
+    "model": "hand",
+    "position": [
+      0.52,
+      0.72,
+      -61.3
+    ],
+    "action": "Examine",
+    "stays": true,
+    "drawn": false,
+    "text": "The knuckles are scraped raw, and there is concrete dust under the nails."
+  },
+  {
+    "id": "recorder",
+    "name": "Voice recorder",
+    "kind": "physical",
+    "model": "recorder",
+    "position": [
+      0.2,
+      0.95,
+      -60.85
+    ],
+    "action": "Take",
+    "drawn": false,
+    "when": [
+      {
+        "type": "flag",
+        "id": "face-off",
+        "not": true
+      }
+    ],
+    "text": "A reporter's voice recorder, inside the lining of his coat. The battery is dead. Constable Lund is charging it in the police car."
+  },
+  {
+    "id": "winch",
+    "name": "Winch",
+    "kind": "physical",
+    "model": "winch",
+    "position": [
+      3.7,
+      0.95,
+      -61.1
+    ],
+    "action": "Examine",
+    "stays": true,
+    "drawn": false,
+    "text": "The hand winch that lifts the tide gauge float. The rope is wet for most of its length.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "The cover was opened with a key. Nothing is forced."
+    }
+  },
+  {
+    "id": "walt-statement",
+    "name": "Walt's statement",
+    "kind": "statement",
+    "model": "walt-statement",
+    "text": "Walt Dekker: \"Naalugu dhaati padi nimishalaki winch chappudu vinna. Neeti meeda sound dooram velthundi.\""
+  },
+  {
+    "id": "mina-photo",
+    "name": "Mina's photograph",
+    "kind": "photo",
+    "model": "mina-photo",
+    "text": "An instant print of Pier 9 in the dark. There is a small yellow light at the end of the pier.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "On the back, in pencil: 05:31."
+    }
+  },
+  {
+    "id": "patrol-log",
+    "name": "Patrol log",
+    "kind": "document",
+    "model": "patrol-log",
+    "position": [
+      18.36,
+      1.35,
+      3.7
+    ],
+    "action": "Take",
+    "text": "The watchman's log. 05:00, walked the pier, all quiet. 05:30, in the hut, all quiet.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "Overleaf, the 07:00 entry is already filled in. All quiet."
+    }
+  },
+  {
+    "id": "crayon",
+    "name": "Yellow crayon",
+    "kind": "physical",
+    "model": "crayon",
+    "position": [
+      18.46,
+      1.03,
+      2.9
+    ],
+    "action": "Take",
+    "text": "A marking crayon, the same yellow as the nine lines. It was in the watchman's drawer.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "Stamped on the side: City Water."
+    }
+  },
+  {
+    "id": "camera",
+    "name": "Ilan's camera",
+    "kind": "physical",
+    "model": "camera",
+    "text": "The last picture was taken at 22:26: Otto Pell in a dry tunnel, with a crate.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "Someone stands with their back to the lens. On the coat is a small water badge."
+    }
+  },
+  {
+    "id": "tide-staff",
+    "name": "Tide staff",
+    "kind": "physical",
+    "model": "tide-staff",
+    "position": [
+      14.4,
+      1.1,
+      0.1
+    ],
+    "action": "Look at",
+    "stays": true,
+    "drawn": false,
+    "when": [
+      {
+        "type": "flag",
+        "id": "looked-again"
+      }
+    ],
+    "text": "A white board on the harbour wall, marked in black so that the height of the water can be read from far away. Every fifth mark is longer."
+  },
+  {
+    "id": "gauge-roll",
+    "name": "Tide gauge roll",
+    "kind": "document",
+    "model": "gauge-roll",
+    "position": [
+      2.2,
+      1.5,
+      -59.4
+    ],
+    "action": "Open the box and take",
+    "drawn": false,
+    "when": [
+      {
+        "type": "flag",
+        "id": "looked-again"
+      }
+    ],
+    "text": "It was inside the gauge box, behind the nine lines. A pen draws the height of the water on a paper roll. High water, 23:50.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "There is a jump at 23:20, and a flat line from 04:05 to 04:20."
+    }
+  },
+  {
+    "id": "gate-record",
+    "name": "Storm gate record",
+    "kind": "document",
+    "model": "gate-record",
+    "position": [
+      12.6,
+      1.22,
+      0.78
+    ],
+    "action": "Take",
+    "when": [
+      {
+        "type": "flag",
+        "id": "looked-again"
+      }
+    ],
+    "text": "Storm gate, harbour tunnel. Opened 23:10. Closed 23:40.",
+    "detail": {
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "text": "Opened from another place, with the engineer's code."
+    }
+  },
+  {
+    "id": "mina-statement",
+    "name": "Mina's second statement",
+    "kind": "statement",
+    "model": "mina-statement",
+    "text": "Mina Voss: \"Nenu water office ki phone chesa. Aame reporter peru adigindi. Nenu cheppesa.\""
+  }
+]

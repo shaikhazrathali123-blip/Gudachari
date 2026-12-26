@@ -8,7 +8,7 @@ import {
   useBeforePhysicsStep,
   useRapier,
 } from '@react-three/rapier';
-import { useEffect, useImperativeHandle, forwardRef, useMemo, useRef } from 'react';
+import { forwardRef, Suspense, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { AdditiveBlending, CanvasTexture, type Group, type Sprite, Vector3 } from 'three';
 import { useShallow } from 'zustand/react/shallow';
 import type { CaseContent } from '@/content';
@@ -18,14 +18,16 @@ import { focus } from '../core/focus';
 import { readout } from '../core/readout';
 import { type PersonNow, session } from '../core/session';
 import { focusChime } from '../core/sound';
+import { shot } from '../core/shot';
 import { type Target, isLive, useGame, useSettings } from '../core/store';
 import { FOCUS_RANGE, REACH } from '../investigation/reach';
 import { PlayerModel, type PlayerModelHandle, standingPerson } from '../player/PlayerModel';
+import { RealPerson } from '../player/RealPerson';
 import { PLAYER, TIME_STEP } from '../player/playerSim';
 import { ASSETS } from '../world/assets';
 import { useModels } from '../world/models';
 import { useCase } from './caseStore';
-import { type TickWorld, cluesInWorld, currentObjective } from './engine';
+import { type TickWorld, cluesInWorld, currentObjective, holds, peopleNow } from './engine';
 
 const CHEST = 1.1;
 const HEIGHT = PLAYER.standHalfHeight + PLAYER.radius;
@@ -43,10 +45,18 @@ export function CaseWorld() {
 function CaseThings({ content }: { content: CaseContent }) {
   const visible = useCase(useShallow((s) => cluesInWorld(content, s.state)));
   const examined = useCase(useShallow((s) => s.state.clues.filter((id) => content.clues[id]!.stays)));
+  const props = useCase(useShallow((s) => content.mission.props.map((p) => holds(s.state, p.when))));
+  // As text, so that this is only drawn again when somebody comes, goes or moves.
+  const places = useCase((s) => JSON.stringify(peopleNow(content, s.state).map((p) => [p.id, p.position, p.facing])));
+  const people = useMemo(
+    () => (JSON.parse(places) as [string, Character['position'], number][]).map(([id, position, facing]): Character => ({ ...content.characters[id]!, position, facing })),
+    [content, places],
+  );
   const glow = useGlowTexture();
   return (
     <>
       {content.mission.props.map((p, i) => {
+        if (!props[i]) return null;
         const { Model } = ASSETS[p.model]!;
         return (
           <group key={i} position={p.position} rotation-y={p.rotation}>
@@ -59,17 +69,20 @@ function CaseThings({ content }: { content: CaseContent }) {
         const { Model, rest } = ASSETS[clue.model]!;
         return (
           <group key={id} position={clue.position}>
-            <group rotation={rest}>
-              <Model />
-            </group>
+            {/* Some clues are already part of something bigger in the scene. */}
+            {clue.drawn && (
+              <group rotation={rest}>
+                <Model />
+              </group>
+            )}
             {visible.includes(id) && <Glow texture={glow} size={0.9} />}
           </group>
         );
       })}
-      {Object.values(content.characters).map((c) => (
-        <Person key={c.id} character={c} glow={glow} />
+      {people.map((c) => (
+        <Person key={`${c.id} ${c.position}`} character={c} glow={glow} />
       ))}
-      <Director content={content} visible={visible} />
+      <Director content={content} people={people} visible={visible} />
     </>
   );
 }
@@ -183,8 +196,10 @@ function Person({ character, glow }: { character: Character; glow: CanvasTexture
   });
 
   useFrame((_, dt) => {
-    if (!isLive()) return;
+    // The camera may be on them while a screen is open.
+    if (!isLive() && !shot.current) return;
     const m = motion.current;
+    now.eyes = model.current?.eyes;
     // People who are waiting turn towards Rhea when she comes close.
     const dx = now.x - readout.x;
     const dz = now.z - readout.z;
@@ -192,14 +207,25 @@ function Person({ character, glow }: { character: Character; glow: CanvasTexture
     const turn = (near ? Math.atan2(dx, dz) : m.facing) - facing.current!.rotation.y;
     const shortest = Math.atan2(Math.sin(turn), Math.cos(turn));
     facing.current!.rotation.y += shortest - damp(shortest, 0, character.path ? 8 : 4, dt);
-    model.current!.animate(m.speed, false, dt);
+    // Beyond this, eyelashes and a person's own shadow are smaller than a pixel or lost in the rain.
+    model.current?.simplify?.(Math.hypot(dx, dz) > FAR_PERSON);
+    model.current?.animate(m.speed, false, dt);
   });
 
   return (
     <RigidBody ref={body} type="kinematicPosition" colliders={false} position={[now.x, 0, now.z]}>
       <CapsuleCollider args={[PLAYER.standHalfHeight, PLAYER.radius]} position={[0, HEIGHT, 0]} />
       <group ref={facing} rotation-y={start}>
-        {character.path ? <PlayerModel ref={model} look={character} /> : <Standing ref={model} character={character} />}
+        {character.model ? (
+          // Waits alone. Without this, a person still loading would hide the whole world, Rhea included.
+          <Suspense fallback={null}>
+            <RealPerson ref={model} who={character.model} />
+          </Suspense>
+        ) : character.path ? (
+          <PlayerModel ref={model} look={character} />
+        ) : (
+          <Standing ref={model} character={character} />
+        )}
       </group>
       <Glow texture={glow} size={2.4} y={1} />
     </RigidBody>
@@ -228,12 +254,13 @@ const Standing = forwardRef<PlayerModelHandle, { character: Character }>(functio
 });
 
 const forward = new Vector3();
+const FAR_PERSON = 22;
 /** How close to the middle of the car Rhea must be to get in, and how slow it must be to get out. */
 const CAR_REACH = 2.9;
 const CAR_STOPPED = 1.5;
 
 /** Runs the mission rules ten times a second, finds what can be interacted with, and plays the Focus chime. */
-function Director({ content, visible }: { content: CaseContent; visible: string[] }) {
+function Director({ content, people, visible }: { content: CaseContent; people: Character[]; visible: string[] }) {
   const { world, rapier } = useRapier();
   const clock = useRef({ tick: 0, chime: 0 });
   const tools = useMemo(
@@ -250,11 +277,11 @@ function Director({ content, visible }: { content: CaseContent; visible: string[
         const [x, y, z] = content.clues[id]!.position!;
         return { kind: 'clue' as const, id, x, y, z };
       }),
-      ...Object.values(content.characters)
+      ...people
         .filter((c) => c.dialogue)
         .map((c) => ({ kind: 'person' as const, id: c.id, x: c.position[0], y: CHEST, z: c.position[2] })),
     ],
-    [content, visible],
+    [content, people, visible],
   );
 
   /** True when no wall stands between Rhea's chest and the thing. */

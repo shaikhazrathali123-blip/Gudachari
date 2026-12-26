@@ -11,14 +11,15 @@ import { Radio } from './Radio';
 import { useTargetLabel } from './useTargetLabel';
 
 const THOUGHT_MS = 6000;
+const AUTO_HINT = { off: 'Auto walk', walk: 'Walking: press to run', run: 'Running: press to stop' } as const;
 
 export function Hud() {
   const keys = useSettings((s) => s.bindings);
-  const { touch, driving, level, meter, saveFailed, seenThought } = useGame();
+  const { touch, driving, auto, level, meter, saveFailed, seenThought } = useGame();
   const action = useTargetLabel();
   const objective = useCase((s) => s.content && currentObjective(s.content, s.state));
   const { content, state } = useCase();
-  const extras = driving ? [] : (content?.mission.extras ?? []).filter((e) => holds(state, e.when));
+  const extras = driving ? [] : (content?.mission.extras ?? []).filter((e) => holds(state, e.when) && !holds(state, e.done));
   const thought = useCase((s) => s.state.thought);
   const showThought = thought.n > seenThought;
 
@@ -33,14 +34,13 @@ export function Hud() {
   return (
     <>
       <div className="objective" aria-live="polite">
-        <p>{objective?.text}</p>
+        <p>{state.faceoff?.objective ?? objective?.text}</p>
         {extras.map((e) => {
           const count = e.done.filter((c) => holds(state, [c])).length;
-          const done = count === e.done.length;
           return (
-            <p key={e.text} className={done ? 'extra done' : 'extra'}>
-              {done ? 'Done' : 'Optional'}: {e.text}
-              {!done && e.done.length > 1 && ` (${count} of ${e.done.length})`}
+            <p key={e.text} className="extra">
+              Optional: {e.text}
+              {e.done.length > 1 && ` (${count} of ${e.done.length})`}
             </p>
           );
         })}
@@ -83,6 +83,9 @@ export function Hud() {
                 {key('right')} Move
               </span>
               <span>{key('sprint')} Sprint</span>
+              <span className={auto === 'off' ? undefined : 'on'}>
+                {key('auto')} {AUTO_HINT[auto]}
+              </span>
               <span>{key('crouch')} Crouch</span>
               <span>{key('focus')} Focus</span>
             </>

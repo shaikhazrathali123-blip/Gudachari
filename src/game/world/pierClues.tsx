@@ -23,21 +23,32 @@ const drawDial: Draw = (ctx, w) => {
     ctx.stroke();
     if (i % 5 === 0) ctx.fillText(String(i / 5 || 12), Math.sin(a) * c * 0.67, -Math.cos(a) * c * 0.67);
   }
-  // Stopped at 23:18. A small window shows the 24-hour time, so it cannot be misread as morning.
+  // Silt lies over the dial, except where the hands were when it settled: 23:18.
+  let s = 7;
+  const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 2600; i++) {
+    const [a, r] = [random() * Math.PI * 2, c * 0.8 * Math.sqrt(random())];
+    ctx.fillStyle = `rgba(120,112,92,${0.08 + random() * 0.2})`;
+    ctx.fillRect(Math.sin(a) * r, -Math.cos(a) * r, 2 + random() * 4, 2 + random() * 4);
+  }
   const hand = (turn: number, length: number, width: number) => {
     ctx.save();
     ctx.rotate(turn * Math.PI * 2);
     ctx.fillRect(-width / 2, -length, width, length * 1.2);
     ctx.restore();
   };
+  ctx.fillStyle = 'rgba(247,245,236,0.95)';
+  hand((11 + 18 / 60) / 12, c * 0.44, 15);
+  hand(18 / 60, c * 0.68, 11);
+  // Moved by hand to 00:32. A small window shows the 24-hour time, so it cannot be misread as noon.
   ctx.fillStyle = '#fff';
   ctx.fillRect(-46, 62, 92, 40);
   ctx.strokeRect(-46, 62, 92, 40);
   ctx.fillStyle = '#1c1f22';
   ctx.font = '600 32px ui-monospace, Consolas, monospace';
-  ctx.fillText('23:18', 0, 84);
-  hand((11 + 18 / 60) / 12, c * 0.44, 13);
-  hand(18 / 60, c * 0.68, 9);
+  ctx.fillText('00:32', 0, 84);
+  hand((32 / 60) / 12, c * 0.44, 13);
+  hand(32 / 60, c * 0.68, 9);
   ctx.beginPath();
   ctx.arc(0, 0, 10, 0, 7);
   ctx.fill();
@@ -58,7 +69,7 @@ export function Watch() {
   const dial = useDrawing(drawDial, 512, 512);
   const steel = <meshStandardMaterial color="#8d949a" roughness={0.28} metalness={0.8} />;
   return (
-    <group rotation-y={Math.PI}>
+    <group>
       <mesh rotation-x={Math.PI / 2} castShadow>
         <cylinderGeometry args={[0.021, 0.021, 0.01, 40]} />
         {steel}
@@ -67,8 +78,9 @@ export function Watch() {
         <circleGeometry args={[0.0186, 40]} />
         <meshStandardMaterial map={dial} roughness={0.35} />
       </mesh>
-      <mesh position={[0.023, 0, 0]} rotation-z={Math.PI / 2}>
-        <cylinderGeometry args={[0.003, 0.003, 0.005, 14]} />
+      {/* The winder, pulled out. */}
+      <mesh position={[0.0255, 0, 0]} rotation-z={Math.PI / 2}>
+        <cylinderGeometry args={[0.003, 0.003, 0.009, 14]} />
         {steel}
       </mesh>
       {[-1, 1].map((s) => (
@@ -159,7 +171,7 @@ const drawCover: Draw = (ctx, w, h) => {
   ctx.fillText('I. Mercer', w / 2, h * 0.265);
 };
 
-/** Short lines, legible as dates only in form. The dates themselves come later in the story. */
+/** The one page she left: eight dates. What was written on the page above it is only a dent in the paper. */
 const drawDates: Draw = (ctx, w, h) => {
   paper(ctx, w, h, '#cfc9b2');
   ctx.strokeStyle = 'rgba(70,90,120,0.25)';
@@ -171,32 +183,39 @@ const drawDates: Draw = (ctx, w, h) => {
   }
   for (const [x, y, r] of [[80, 90, 90], [290, 430, 120], [250, 40, 70]] as const) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, 'rgba(40,58,110,0.4)');
+    g.addColorStop(0, 'rgba(40,58,110,0.3)');
     g.addColorStop(1, 'rgba(40,58,110,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
   }
+  ctx.font = 'italic 27px Georgia, serif';
+  ctx.save();
+  ctx.translate(150, 190);
+  ctx.rotate(-0.12);
+  for (const [dx, dy, colour] of [[1.5, 1.5, 'rgba(255,252,236,0.55)'], [0, 0, 'rgba(90,82,60,0.3)']] as const) {
+    ctx.fillStyle = colour;
+    lines(ctx, ['Heavy rain.', 'Tunnel dry.'], dx, dy, 44);
+  }
+  ctx.restore();
   ctx.fillStyle = '#26356b';
-  ctx.font = 'italic 32px Georgia, serif';
-  lines(ctx, ['4 Oct', '19 Dec', '3 Feb', '17 Apr', '2 Jul', '30 Aug', '13 Nov', '27 Jan'], 60, 92, 44);
+  lines(ctx, ['4 Oct', '19 Dec', '3 Feb', '17 Apr', '2 Jul', '30 Aug', '13 Nov', '27 Jan'], 24, 92, 44);
 };
-
 export function Notebook() {
   const cover = useDrawing(drawCover, 340, 480);
   const dates = useDrawing(drawDates, 340, 480);
   return (
     <group>
       <mesh castShadow>
-        <boxGeometry args={[0.1, 0.142, 0.013]} />
+        <boxGeometry args={[0.1, 0.142, 0.004]} />
         <meshStandardMaterial color="#c9c3ae" roughness={0.9} />
       </mesh>
-      <mesh position-z={0.0072}>
-        <planeGeometry args={[0.103, 0.146]} />
-        <meshStandardMaterial map={cover} roughness={0.45} />
-      </mesh>
-      <mesh position-z={-0.0072} rotation-y={Math.PI}>
+      <mesh position-z={0.0026}>
         <planeGeometry args={[0.1, 0.142]} />
         <meshStandardMaterial map={dates} roughness={0.8} />
+      </mesh>
+      <mesh position-z={-0.0026} rotation-y={Math.PI}>
+        <planeGeometry args={[0.103, 0.146]} />
+        <meshStandardMaterial map={cover} roughness={0.45} />
       </mesh>
       {Array.from({ length: 9 }, (_, i) => (
         <mesh key={i} position={[-0.04 + i * 0.01, 0.0715, 0]} rotation-y={Math.PI / 2}>
@@ -222,82 +241,23 @@ export function Hand() {
   );
 }
 
-const drawCloth: Draw = (ctx, w, h) => {
-  paper(ctx, w, h, '#3b434c');
-  for (let y = 0; y < h; y += 3) {
-    ctx.fillStyle = y % 6 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.16)';
-    ctx.fillRect(0, y, w, 1.5);
-  }
-  ctx.strokeStyle = 'rgba(8,10,12,0.9)';
-  ctx.lineWidth = 7;
-  const seam = () => {
-    ctx.beginPath();
-    ctx.moveTo(w * 0.56, 0);
-    ctx.lineTo(w * 0.52, h);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.36);
-    ctx.quadraticCurveTo(w * 0.3, h * 0.3, w * 0.56, h * 0.1);
-    ctx.stroke();
-  };
-  seam();
-  // Pale grit, thickest along the seams.
-  let s = 3;
-  const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 5200; i++) {
-    const t = random();
-    const along = random() > 0.45;
-    const x = along ? w * (0.56 - 0.04 * t) : w * 0.56 * t;
-    const y = along ? h * t : h * (0.36 - 0.26 * t * t);
-    const off = (random() + random() + random() - 1.5) * 46;
-    ctx.fillStyle = `rgba(${196 + random() * 26},${194 + random() * 22},${184 + random() * 20},${0.25 + random() * 0.55})`;
-    const r = 0.8 + random() * 2.6;
-    ctx.fillRect(x + off, y + off * 0.7, r, r);
-  }
-};
-
-/** A fold of his coat with grit in the seams. */
-export function Coat() {
-  const map = useDrawing(drawCloth, 512, 512);
-  const shape = useMemo(() => {
-    const g = new PlaneGeometry(0.34, 0.3, 40, 36);
-    const p = g.getAttribute('position') as BufferAttribute;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i) * 20;
-      const y = p.getY(i) * 20;
-      const edge = 1 + 0.05 * Math.sin(y * 1.9) + 0.04 * Math.sin(x * 2.3);
-      p.setXYZ(i, p.getX(i) * edge, p.getY(i) * edge, 0.012 * Math.sin(x * 0.9 + y * 0.5) + 0.008 * Math.sin(y * 1.7 - x * 0.6) + 0.012);
-    }
-    g.computeVertexNormals();
-    return g;
-  }, []);
-  return (
-    <mesh geometry={shape} castShadow>
-      <meshStandardMaterial map={map} side={2} roughness={0.85} />
-    </mesh>
-  );
-}
-
 const drawTides: Draw = (ctx, w, h) => {
   paper(ctx, w, h, '#eceae1');
-  ctx.fillStyle = '#1f4d5c';
-  ctx.font = '700 34px Georgia, serif';
-  ctx.fillText('City of Port Verity', 36, 62);
-  ctx.font = '400 26px Georgia, serif';
-  ctx.fillText('Tide Engineering Office', 36, 98);
-  ctx.fillRect(36, 116, w - 72, 3);
   ctx.fillStyle = '#23272d';
-  ctx.font = '600 30px system-ui, sans-serif';
-  ctx.fillText('Pier 9, last night', 36, 166);
-  ctx.font = '400 28px system-ui, sans-serif';
+  ctx.font = '700 40px Georgia, serif';
+  ctx.fillText('TIDES', 36, 70);
+  ctx.fillRect(36, 92, w - 72, 3);
+  ctx.font = '600 32px system-ui, sans-serif';
+  ctx.fillText('Pier 9, last night', 36, 146);
+  ctx.font = '400 29px system-ui, sans-serif';
   const rows = [['Low water', '18:17', '0.6 m'], ['High water', '00:30', '4.8 m'], ['Low water', '06:44', '0.7 m']];
   rows.forEach((row, i) => {
-    const y = 226 + i * 54;
+    const y = 214 + i * 60;
     ctx.fillText(row[0]!, 36, y);
-    ctx.fillText(row[1]!, 270, y);
-    ctx.fillText(row[2]!, 400, y);
+    ctx.fillText(row[1]!, 250, y);
+    ctx.fillText(row[2]!, 390, y);
     ctx.fillStyle = '#b9b6aa';
-    ctx.fillRect(36, y + 18, w - 72, 1.5);
+    ctx.fillRect(36, y + 20, w - 72, 1.5);
     ctx.fillStyle = '#23272d';
   });
   ctx.strokeStyle = '#1f4d5c';
@@ -310,18 +270,66 @@ const drawTides: Draw = (ctx, w, h) => {
     else ctx.moveTo(36, y);
   }
   ctx.stroke();
-  ctx.font = 'italic 34px Georgia, serif';
-  ctx.fillStyle = '#26356b';
-  ctx.fillText('N. Strand', 340, 640);
+  // Wet through.
+  for (const [x, y, r] of [[120, 610, 170], [430, 90, 130], [400, 420, 90]] as const) {
+    const g = ctx.createRadialGradient(x, y, r * 0.5, x, y, r);
+    g.addColorStop(0, 'rgba(96,98,88,0.2)');
+    g.addColorStop(0.9, 'rgba(96,98,88,0.3)');
+    g.addColorStop(1, 'rgba(96,98,88,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
 };
+const drawTidesBack: Draw = (ctx, w, h) => {
+  paper(ctx, w, h, '#dedbcf');
+  // The dents of an old fold, and a newer one across the wrong corner.
+  ctx.strokeStyle = 'rgba(80,76,62,0.35)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(w - 120, h);
+  ctx.lineTo(w, h - 120);
+  ctx.stroke();
+};
+const PAGE = { width: 0.17, height: 0.2295 } as const;
 
-export function TideTable() {
-  const map = useDrawing(drawTides, 520, 700);
+/** The page from his eyes. `bend` is the radius it curves around, for a page lying on a face. */
+export function Page({ bend }: { bend?: number }) {
+  const front = useDrawing(drawTides, 520, 700);
+  const back = useDrawing(drawTidesBack, 520, 700);
+  const sheet = useMemo(() => {
+    const { width: w, height: h } = PAGE;
+    const [across, down, fold] = [24, 32, 6];
+    const [cellX, cellY] = [w / across, h / down];
+    const g = new PlaneGeometry(w, h, across, down);
+    // Cut every square along the fold, so that its edge is straight.
+    const index: number[] = [];
+    for (let i = 0; i < across * down; i++) {
+      const a = i + Math.floor(i / across);
+      const b = a + across + 1;
+      index.push(a, b, b + 1, a, b + 1, a + 1);
+    }
+    g.setIndex(index);
+    const p = g.getAttribute('position') as BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      let [x, y, z] = [p.getX(i), p.getY(i), 0.0015 * Math.sin(p.getX(i) * 60 + p.getY(i) * 40)];
+      // The bottom left corner is turned to the back, seen from the front.
+      const over = fold - (x + w / 2) / cellX - (y + h / 2) / cellY;
+      if (over > 0.01) [x, y, z] = [x + over * cellX, y + over * cellY, -0.002];
+      if (bend) [x, z] = [Math.sin(x / bend) * bend, z - bend * (1 - Math.cos(x / bend))];
+      p.setXYZ(i, x, y, z);
+    }
+    g.computeVertexNormals();
+    return g;
+  }, [bend]);
   return (
-    <mesh>
-      <planeGeometry args={[0.2, 0.27]} />
-      <meshStandardMaterial map={map} side={2} roughness={0.8} />
-    </mesh>
+    <>
+      <mesh geometry={sheet} castShadow>
+        <meshStandardMaterial map={front} roughness={0.55} side={0} />
+      </mesh>
+      <mesh geometry={sheet}>
+        <meshStandardMaterial map={back} roughness={0.6} side={1} />
+      </mesh>
+    </>
   );
 }
 

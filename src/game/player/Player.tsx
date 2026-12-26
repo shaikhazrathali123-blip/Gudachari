@@ -10,14 +10,16 @@ import {
   useRapier,
 } from '@react-three/rapier';
 import { useEffect, useRef } from 'react';
-import { type Group, Vector3 } from 'three';
+import { type Group, type PerspectiveCamera, Vector3 } from 'three';
 import { CameraRig, damp } from '../core/cameraRig';
 import type { InputManager } from '../core/input';
 import { focus } from '../core/focus';
 import { session } from '../core/session';
+import { shot } from '../core/shot';
 import { isLive, useGame, useSettings } from '../core/store';
 import type { Level } from '../world/levels';
-import { PlayerModel, type PlayerModelHandle } from './PlayerModel';
+import type { PlayerModelHandle } from './PlayerModel';
+import { RealPerson } from './RealPerson';
 import { PLAYER, type PlayerInput, PlayerSim } from './playerSim';
 import { readout } from '../core/readout';
 
@@ -89,7 +91,7 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
     const { driving } = useGame.getState();
     focus.held = f.focus && isLive() && !driving;
     if (!isLive() || !rig.current) return;
-    const { sensitivity, invertY } = useSettings.getState();
+    const { sensitivity, invertY, walkSpeed } = useSettings.getState();
     rig.current.turn(f.lookX * sensitivity, f.lookY * sensitivity * (invertY ? -1 : 1));
     sinceLook.current = f.lookX || f.lookY ? 0 : sinceLook.current + dt;
     const sin = Math.sin(rig.current.yaw);
@@ -97,6 +99,7 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
     const m = move.current;
     m.x = f.moveX * cos - f.moveY * sin;
     m.z = -f.moveX * sin - f.moveY * cos;
+    m.walkSpeed = walkSpeed;
     m.sprint = f.sprint && !f.focus;
     if (driving) m.crouch = false;
     else if (f.crouchPressed) m.crouch = !m.crouch;
@@ -143,11 +146,13 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
       r.update(feet, false, dt);
       model.current!.animate(0, false, dt);
     }
-    facing.current!.visible = !car && r.distance > HIDE_DISTANCE;
+    facing.current!.visible = !car && !shot.current && r.distance > HIDE_DISTANCE;
     if (phase === 'ready' && level.title) {
       const { from, to } = level.title;
       camera.position.set(from[0], from[1], from[2]);
       camera.lookAt(to[0], to[1], to[2]);
+    } else if (shot.current) {
+      shot.current(camera as PerspectiveCamera, dt);
     } else {
       camera.position.set(r.position.x, r.position.y, r.position.z);
       camera.rotation.set(-r.pitch, r.yaw, 0, 'YXZ');
@@ -168,7 +173,7 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
       <CapsuleCollider ref={collider} args={[PLAYER.standHalfHeight, PLAYER.radius]} position={[0, HEIGHT, 0]} />
       <group ref={anchor}>
         <group ref={facing}>
-          <PlayerModel ref={model} />
+          <RealPerson ref={model} who="rhea" />
         </group>
       </group>
     </RigidBody>

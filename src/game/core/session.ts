@@ -15,6 +15,8 @@ export interface PersonNow {
   /** Metres walked along their path. */
   walked: number;
   arrived: boolean;
+  /** Height of the eyes. */
+  eyes?: number;
 }
 
 interface PlayerLink {
@@ -52,14 +54,19 @@ export const session = {
   settle: null as ((x: number, z: number) => void) | null,
   crates: new Map<string, RapierRigidBody>(),
   people: {} as Record<string, PersonNow | undefined>,
+  /** Where a failed mission goes back to. */
+  checkpoint: null as WorldSnapshot | null,
 };
 
-function standing(level: Level): PlayerSnapshot {
+/** On foot at the start point of a place. */
+export function standing(level: Level): PlayerSnapshot {
   const [x, y, z] = level.spawn;
   return { x, y, z, yaw: 0, pitch: 0.15, facing: 0, crouch: false };
 }
 
 export function captureWorld(): WorldSnapshot | null {
+  // After a failure, saves already hold the checkpoint, so reloading the page cannot avoid going back.
+  if (useGame.getState().panel === 'failed' && session.checkpoint) return session.checkpoint;
   if (!session.player) return null;
   const crates: WorldSnapshot['crates'] = {};
   for (const [id, body] of session.crates) {

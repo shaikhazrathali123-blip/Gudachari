@@ -27,11 +27,22 @@ export function findProblems(c: CaseContent): string[] {
     }
   }
   for (const d of Object.values(c.dialogues)) {
-    known('node', d.start, d.nodes, `dialogue ${d.id}`);
+    for (const id of [d.start, ...d.openings.map((o) => o.node)]) known('node', id, d.nodes, `dialogue ${d.id}`);
     for (const n of Object.values(d.nodes)) {
       for (const ch of n.choices) if (ch.next) known('node', ch.next, d.nodes, `dialogue ${d.id}`);
     }
   }
+  for (const p of Object.values(c.characters)) {
+    for (const st of p.interrogation?.statements ?? []) {
+      if (st.silence?.next) known('node', st.silence.next, c.dialogues[p.dialogue ?? '']?.nodes ?? {}, `${p.id}, statement ${st.id}`);
+    }
+  }
+  for (const a of mission.alibis?.people ?? []) known('character', a.person, c.characters, 'alibis');
+  for (const slot of mission.profile?.slots ?? []) {
+    if (!slot.options.some((o) => o.id === slot.planted.option)) problems.push(`profile ${slot.id}: unknown option "${slot.planted.option}"`);
+    if (slot.options.every((o) => o.when.length > 0 || o.broken)) problems.push(`profile ${slot.id}: nothing can always be chosen`);
+  }
+  if (mission.credits) known('character', mission.credits.suspect, c.characters, 'credits');
   if (problems.length > 0) return problems;
 
   const s = newCaseState();
@@ -72,6 +83,10 @@ export function findProblems(c: CaseContent): string[] {
       case 'depart':
         if (LEVELS[mission.level].vehicles.length === 0) problems.push(`${where}: there is no car to leave in`);
         break;
+      case 'choice':
+        if (o.options.some((x) => x.credits) && !mission.credits) problems.push(`${where}: there are no credits to play`);
+        for (const option of o.options) applyEffects(s, option.effects);
+        break;
       case 'accuse':
         if (mission.suspects.length === 0) problems.push(`${where}: there is nobody to accuse`);
         break;
@@ -81,15 +96,22 @@ export function findProblems(c: CaseContent): string[] {
   learnEverything(c, s);
   for (const e of mission.extras) {
     if (!holds(s, e.done)) problems.push(`extra "${e.text}" can never be done`);
-    if (!holds(s, e.when)) problems.push(`extra "${e.text}" is never shown`);
+    if (!holds(s, e.when.filter((x) => !x.not))) problems.push(`extra "${e.text}" is never shown`);
   }
+  // Some gaps are only for players whose suspects stopped talking.
+  for (const p of Object.values(c.characters)) applyEffects(s, p.interrogation?.lawyer.effects ?? []);
+  for (const g of mission.gaps) {
+    if (!holds(s, g.when.filter((x) => !x.not))) problems.push(`gap "${g.text}" is never shown`);
+    if (g.when.every((x) => !x.not)) problems.push(`gap "${g.text}" can never be filled`);
+  }
+  for (const r of mission.radio) if (!holds(s, r.when.filter((x) => !x.not))) problems.push(`radio "${r.text}" is never heard`);
   if (!mission.ending && !mission.objectives.some((o) => o.type === 'accuse' || o.type === 'roam')) problems.push('the mission has no ending');
   return problems;
 }
 
-/** Repeats until nothing new turns up. A "not" condition counts as possible, because it was true once. */
+/** Repeats until nothing new turns up. A "not" condition counts as possible, because it was true once, and so does any word in the profile. */
 function learnEverything(c: CaseContent, s: CaseState): void {
-  const possible = (conditions: Parameters<typeof holds>[1]) => holds(s, conditions.filter((x) => !x.not));
+  const possible = (conditions: Parameters<typeof holds>[1]) => holds(s, conditions.filter((x) => !x.not && x.type !== 'profile'));
   const size = () => s.clues.length + s.details.length + s.deductions.length + s.flags.length;
   for (let before = -1; before !== size(); ) {
     before = size();
@@ -100,7 +122,7 @@ function learnEverything(c: CaseContent, s: CaseState): void {
     }
     for (const p of Object.values(c.characters)) {
       const talk = p.dialogue && c.dialogues[p.dialogue];
-      if (!talk) continue;
+      if (!talk || !possible(p.when)) continue;
       let canQuestion = false;
       const seen = new Set<string>();
       const visit = (id: string) => {
@@ -115,8 +137,13 @@ function learnEverything(c: CaseContent, s: CaseState): void {
         }
       };
       visit(talk.start);
+      for (const o of talk.openings) if (possible(o.when)) visit(o.node);
       if (!canQuestion || !p.interrogation) continue;
-      for (const st of p.interrogation.statements) {
+      for (const st of p.interrogation.statements.filter((x) => possible(x.when))) {
+        if (st.silence) {
+          applyEffects(s, st.silence.effects);
+          if (st.silence.next) visit(st.silence.next);
+        }
         if (p.nature === 'nervous') applyEffects(s, st.press.effects);
         if (st.expose?.with.some((x) => s.clues.includes(x) || s.deductions.includes(x))) applyEffects(s, st.expose.effects);
       }

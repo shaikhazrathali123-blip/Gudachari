@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KILL_HEIGHT, PLAYER, type PlayerInput, TIME_STEP } from '@/game/player/playerSim';
+import { FASTEST_WALK, KILL_HEIGHT, PLAYER, type PlayerInput, TIME_STEP } from '@/game/player/playerSim';
 import { STILL, createGame } from './harness';
 
 const north: PlayerInput = { ...STILL, z: -1 };
@@ -7,7 +7,8 @@ const north: PlayerInput = { ...STILL, z: -1 };
 describe('walking', () => {
   it.each([
     ['walk', north, PLAYER.walkSpeed],
-    ['sprint', { ...north, sprint: true }, PLAYER.sprintSpeed],
+    ['the fastest chosen walk', { ...north, walkSpeed: FASTEST_WALK }, FASTEST_WALK],
+    ['sprint', { ...north, sprint: true, walkSpeed: FASTEST_WALK }, PLAYER.sprintSpeed],
     ['crouch', { ...north, crouch: true }, PLAYER.crouchSpeed],
   ])('%s reaches its speed on flat ground', (_, input, speed) => {
     const g = createGame();

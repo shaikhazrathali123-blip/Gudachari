@@ -1,3 +1,4 @@
+import { SPECS, type VehicleKind } from '../vehicles/specs';
 import { EDGES, NODES, heightAt } from '../world/city';
 import { type LifeCar, MAX_TRAFFIC } from './life';
 
@@ -14,9 +15,17 @@ const BRAKE = 9;
 /** Braking the drivers plan for, gentler than the most they can do. */
 const COMFORT = 4;
 const LOOK = 24;
-const HALF_LENGTH = 2.3;
+/** Room the drivers keep round their own bodywork. */
+const NOSE = 0.1;
+const ELBOW = 0.39;
 const CYCLE = 20;
 const RECYCLE = 200;
+
+/** What each pooled car is, for as long as the game runs. Mostly saloons. */
+export const MIX: readonly VehicleKind[] = Array.from(
+  { length: MAX_TRAFFIC },
+  (_, i) => (['saloon', 'van', 'saloon', 'coupe', 'saloon', 'saloon', 'van', 'coupe', 'saloon', 'saloon', 'van', 'coupe'] as const)[i % 12]!,
+);
 
 export type Axis = 'x' | 'z';
 export type Light = 'green' | 'amber' | 'red';
@@ -75,6 +84,12 @@ export interface Viewer {
 export class TrafficCar implements LifeCar {
   readonly kind = 'traffic';
   readonly id: string;
+  readonly model: VehicleKind;
+  /** From its middle to its bumper, and to its side, with a little to spare. */
+  readonly halfLength: number;
+  readonly halfWidth: number;
+  /** From its middle to an axle. */
+  readonly axle: number;
   x = 0;
   y = -200;
   z = 0;
@@ -103,6 +118,11 @@ export class TrafficCar implements LifeCar {
   gz = 0;
   constructor(readonly index: number) {
     this.id = `traffic-${index}`;
+    this.model = MIX[index]!;
+    const { chassis, wheels } = SPECS[this.model];
+    this.halfLength = chassis.half[2] + NOSE;
+    this.halfWidth = chassis.half[0] + ELBOW;
+    this.axle = (wheels[2][2] - wheels[0][2]) / 2;
   }
   get axis(): Axis {
     return Math.abs(this.fx) > Math.abs(this.fz) ? 'x' : 'z';
@@ -249,7 +269,7 @@ export class TrafficSim {
 
     if (!car.entered && toEnd < (car.speed * car.speed) / (2 * COMFORT) + 4) {
       if (this.mayEnter(car)) car.entered = true;
-      else want = Math.min(want, room(toEnd - 0.6));
+      else want = Math.min(want, room(toEnd - 0.6 - Math.max(0, car.halfLength - 2.3)));
     }
 
     for (const o of this.cars) {
@@ -257,7 +277,7 @@ export class TrafficSim {
       let gap = Infinity;
       if (o.from === car.from && o.to === car.to && (o.s > car.s || (o.s === car.s && o.index > car.index))) gap = o.s - car.s;
       else if (o.from === car.to && o.to === car.next) gap = car.total - car.s + o.s;
-      if (gap < 60) want = Math.min(want, Math.sqrt(o.speed ** 2 * 0.7 + room(gap - HALF_LENGTH * 2 - 2.2) ** 2));
+      if (gap < 60) want = Math.min(want, Math.sqrt(o.speed ** 2 * 0.7 + room(gap - car.halfLength - o.halfLength - 2.2) ** 2));
     }
 
     const hx = -Math.sin(car.yaw);
@@ -269,8 +289,8 @@ export class TrafficSim {
       const dz = o.z - car.z;
       const ahead = dx * hx + dz * hz;
       if (ahead < 0 || ahead > LOOK + o.radius) continue;
-      if (Math.abs(dx * hz - dz * hx) > 1.25 + Math.min(o.radius, 1.1)) continue;
-      want = Math.min(want, room(ahead - HALF_LENGTH - o.radius - 1.6));
+      if (Math.abs(dx * hz - dz * hx) > car.halfWidth + Math.min(o.radius, 1.1)) continue;
+      want = Math.min(want, room(ahead - car.halfLength - o.radius - 1.6));
     }
     car.want = want < 0.15 ? 0 : want;
   }
@@ -326,10 +346,10 @@ export class TrafficSim {
       hz /= l;
     }
     car.yaw = Math.atan2(-hx, -hz);
-    const front = heightAt(car.x + hx * 1.35, car.z + hz * 1.35);
-    const back = heightAt(car.x - hx * 1.35, car.z - hz * 1.35);
+    const front = heightAt(car.x + hx * car.axle, car.z + hz * car.axle);
+    const back = heightAt(car.x - hx * car.axle, car.z - hz * car.axle);
     car.y = (front + back) / 2;
-    car.pitch = Math.atan2(front - back, 2.7);
+    car.pitch = Math.atan2(front - back, car.axle * 2);
   }
 }
 

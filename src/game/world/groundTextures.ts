@@ -95,31 +95,83 @@ export const yardTexture = () =>
     }
   });
 
-/** Pier boards, 4 by 4 metres. */
+/** Pier boards, 4 by 4 metres: grain that bends around knots, split ends, rusty bolts and worn middles. */
 export const deckTexture = () =>
-  texture(1024, (ctx, s, random) => {
+  texture(2048, (ctx, s, random) => {
     const boards = 18;
     const h = s / boards;
     for (let i = 0; i < boards; i++) {
-      const tone = 62 + random() * 26;
-      ctx.fillStyle = `rgb(${tone * 1.12},${tone},${tone * 0.84})`;
-      ctx.fillRect(0, i * h, s, h);
-      for (let k = 0; k < 60; k++) {
-        ctx.fillStyle = random() > 0.55 ? 'rgba(20,14,10,0.2)' : 'rgba(200,190,170,0.07)';
-        ctx.fillRect(random() * s, i * h + random() * h, 60 + random() * 380, 1 + random() * 1.6);
-      }
-      ctx.fillStyle = 'rgba(6,6,7,0.92)';
-      ctx.fillRect(0, i * h, s, 5);
-      const joint = random() * s;
-      ctx.fillRect(joint, i * h, 4, h);
-      ctx.fillStyle = 'rgba(60,34,22,0.9)';
-      for (const x of [s * 0.13, s * 0.63, joint + 12, joint - 14]) {
+      const top = i * h;
+      const tone = 58 + random() * 34;
+      const warm = 0.8 + random() * 0.12;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, top, s, h);
+      ctx.clip();
+      ctx.fillStyle = `rgb(${tone * 1.1},${tone},${tone * warm})`;
+      ctx.fillRect(0, top, s, h);
+      const knots = Array.from({ length: 1 + Math.floor(random() * 3) }, () => ({ x: (0.08 + random() * 0.84) * s, y: top + h * (0.25 + random() * 0.5), r: 7 + random() * 11 }));
+      for (let k = 0; k < 46; k++) {
+        const y = top + (k / 46) * h + random() * 3;
+        const wave = random() * 7;
+        ctx.strokeStyle = random() > 0.4 ? `rgba(18,13,9,${0.1 + random() * 0.32})` : `rgba(205,196,176,${0.04 + random() * 0.1})`;
+        ctx.lineWidth = 0.7 + random() * 1.7;
         ctx.beginPath();
-        ctx.arc((x + s) % s, (i + 0.5) * h, 4, 0, 7);
+        for (let x = 0; x <= s; x += 32) {
+          let bend = Math.sin((x / s) * Math.PI * 4 + wave) * 2.2;
+          for (const n of knots) bend += Math.sign(y - n.y || 1) * n.r * 1.5 * Math.exp(-(((x - n.x) / (n.r * 4)) ** 2) - ((y - n.y) / (n.r * 2.2)) ** 2);
+          if (x) ctx.lineTo(x, y + bend);
+          else ctx.moveTo(x, y + bend);
+        }
+        ctx.stroke();
+      }
+      for (const n of knots) {
+        for (let r = n.r; r > 1; r -= 2.6) {
+          ctx.strokeStyle = `rgba(20,12,7,${0.75 - (r / n.r) * 0.35})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(n.x, n.y, r * 1.35, r * 0.8, 0, 0, 7);
+          ctx.stroke();
+        }
+      }
+      // Edges are darker and green, and the middle is worn pale by feet.
+      const across = ctx.createLinearGradient(0, top, 0, top + h);
+      across.addColorStop(0, 'rgba(12,16,11,0.6)');
+      across.addColorStop(0.16, 'rgba(12,16,11,0.05)');
+      across.addColorStop(0.5, 'rgba(210,204,190,0.07)');
+      across.addColorStop(0.84, 'rgba(12,16,11,0.05)');
+      across.addColorStop(1, 'rgba(12,16,11,0.6)');
+      ctx.fillStyle = across;
+      ctx.fillRect(0, top, s, h);
+      ctx.restore();
+      ctx.fillStyle = 'rgba(4,4,5,0.96)';
+      ctx.fillRect(0, top, s, 9);
+      const joint = random() * s;
+      ctx.fillRect(joint, top, 7, h);
+      for (let k = 0; k < 7; k++) {
+        const left = random() > 0.5;
+        ctx.fillRect(left ? joint - 20 - random() * 90 : joint, top + (0.15 + random() * 0.7) * h, 30 + random() * 80, 1.6);
+      }
+      for (const x of [s * 0.13, s * 0.63, joint + 26, joint - 24]) {
+        const [cx, cy] = [(x + s) % s, top + h / 2];
+        const rust = ctx.createLinearGradient(cx - 46, 0, cx + 46, 0);
+        rust.addColorStop(0, 'rgba(92,46,22,0)');
+        rust.addColorStop(0.5, 'rgba(92,46,22,0.55)');
+        rust.addColorStop(1, 'rgba(92,46,22,0)');
+        ctx.fillStyle = rust;
+        ctx.fillRect(cx - 46, cy - 9, 92, 18);
+        ctx.fillStyle = '#1b1310';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 9, 0, 7);
+        ctx.fill();
+        ctx.fillStyle = '#5d3d2a';
+        ctx.beginPath();
+        ctx.arc(cx - 1, cy - 1, 6.5, 0, 7);
         ctx.fill();
       }
     }
-    stains(ctx, s, random, 12, 'rgba(18,26,18,0.4)');
+    stains(ctx, s, random, 14, 'rgba(16,24,16,0.42)');
+    stains(ctx, s, random, 6, 'rgba(190,190,180,0.09)');
   });
 
 /** Mesh fencing that repeats every 0.5 metres. Clear between the wires. */

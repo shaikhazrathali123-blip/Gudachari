@@ -5,26 +5,26 @@
     "nodes": {
       "hello": {
         "speaker": "Piet Vane",
-        "text": "Terrible business. I found him, you know. The door was locked. We had to break it.",
+        "text": "Chaala ghoram. Athanni choosindi nene. Door lock chesi undi. Pagalagottalsi vachindi.",
         "choices": [
-          { "text": "Who else has a key?", "next": "keys" },
-          { "text": "Tell me about last night.", "question": true },
-          { "text": "Lena rode the tram here that night.", "when": [{ "type": "deduction", "id": "green-ink" }], "next": "lena" },
-          { "text": "That's all for now." }
+          { "text": "Inka evari daggara key undi?", "next": "keys" },
+          { "text": "Ninna raatri gurinchi cheppandi.", "question": true },
+          { "text": "Aa raatri Lena tram lo ikkadiki vachindi.", "when": [{ "type": "deduction", "id": "green-ink" }], "next": "lena" },
+          { "text": "Ippatiki inthe." }
         ]
       },
       "keys": {
         "speaker": "Piet Vane",
-        "text": "Marek had one. There was a spare in the office, with the accounts.",
+        "text": "Marek daggara okati undi. Inkoti spare, office lo accounts tho paatu undedi.",
         "choices": [
-          { "text": "Tell me about last night.", "question": true },
-          { "text": "That's all for now." }
+          { "text": "Ninna raatri gurinchi cheppandi.", "question": true },
+          { "text": "Ippatiki inthe." }
         ]
       },
       "lena": {
         "speaker": "Piet Vane",
-        "text": "Lena? Then it was her on the stairs. Good grief.",
-        "choices": [{ "text": "Keep that to yourself." }]
+        "text": "Lena na? Aithe metla meeda unnadi aame anna maata. Ayyo devuda.",
+        "choices": [{ "text": "Idi evariki cheppakandi." }]
       }
     }
   },
@@ -34,10 +34,10 @@
     "nodes": {
       "hello": {
         "speaker": "Lena Orsk",
-        "text": "Detective. I still can't believe it. How can I help?",
+        "text": "Detective. Inka nammalekapothunna. Nenu ela help cheyagalanu?",
         "choices": [
-          { "text": "I have some questions.", "question": true },
-          { "text": "Later." }
+          { "text": "Konni prashnalu unnayi.", "question": true },
+          { "text": "Tarvatha." }
         ]
       }
     }

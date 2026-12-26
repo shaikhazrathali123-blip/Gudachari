@@ -4,10 +4,13 @@ import { useFrame } from '@react-three/fiber';
 import { CuboidCollider, type RapierRigidBody, RigidBody, useRapier } from '@react-three/rapier';
 import { useEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, MeshStandardMaterial, Quaternion, Vector3 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { readout } from '../core/readout';
 import { returnToStart, session } from '../core/session';
 import { isLive, useGame } from '../core/store';
-import { vehicleShapes } from '../vehicles/shapes';
+import { carGlass, carPaint, carParts } from '../vehicles/materials';
+import { GLASS_ORDER, lightWheel, vehicleShapes } from '../vehicles/shapes';
+import { SPECS } from '../vehicles/specs';
 import { nearestRoad } from '../world/routes';
 import { useModels } from '../world/models';
 import { CARS, LOSE_SECONDS, SEARCH_RADIUS, type Level, type Sight, clearHeat, heatReadout, newHeat, reportTo, stepHeat } from './heatSim';
@@ -30,13 +33,14 @@ const MESSAGES = { arrested: 'You were arrested', down: 'You were badly hurt', e
 function makeLook() {
   const lamp = (colour: string) => new MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0 });
   return {
-    body: new MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.25 }),
+    body: carParts(),
+    paint: carPaint({ police: true, color: '#d3d7d9' }),
+    glass: carGlass(),
+    wheel: carParts({ wheel: true }),
     head: new MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffe6b8', emissiveIntensity: 3 }),
     tail: new MeshStandardMaterial({ color: '#5a0a0a', emissive: '#ff1a0a', emissiveIntensity: 1.2 }),
-    white: new MeshStandardMaterial({ color: '#e4e8ea', roughness: 0.4 }),
     blue: lamp('#1840ff'),
     red: lamp('#ff1420'),
-    door: new BoxGeometry(1.78, 0.34, 1.7),
     lamp: new BoxGeometry(0.5, 0.13, 0.26),
   };
 }
@@ -46,6 +50,20 @@ export function Police() {
   const { world, rapier } = useRapier();
   const shapes = useMemo(() => vehicleShapes(nodes, 'saloon'), [nodes]);
   const look = useMemo(makeLook, []);
+  // The markings are drawn by the paint itself, so the shape's own colours are left out.
+  const [shell, wheels] = useMemo(() => {
+    const bare = shapes.paint.clone();
+    bare.deleteAttribute('color');
+    const wheel = lightWheel();
+    return [bare, mergeGeometries(SPECS.saloon.wheels.map(([x, , z]) => wheel.clone().translate(x, SPECS.saloon.wheelRadius, z)))!];
+  }, [shapes]);
+  useEffect(
+    () => () => {
+      shell.dispose();
+      wheels.dispose();
+    },
+    [shell, wheels],
+  );
   const bodies = useRef<(RapierRigidBody | null)[]>([]);
   const state = useRef<ReturnType<typeof create> | null>(null);
   const flash = useRef(look);
@@ -78,7 +96,11 @@ export function Police() {
     life.report = (level, x, z) => {
       const driving = useGame.getState().driving;
       reportTo(s.heat, level, x, readout.y, z, driving ? (session.car?.id ?? null) : null);
-      if (useGame.getState().heat !== s.heat.level) useGame.getState().set({ heat: s.heat.level });
+      if (useGame.getState().heat !== s.heat.level) {
+        // The time or distance left belongs to the old level until the next decision.
+        heatReadout.left = s.heat.level === 1 ? SEARCH_RADIUS : LOSE_SECONDS[s.heat.level as Level];
+        useGame.getState().set({ heat: s.heat.level });
+      }
     };
     return () => {
       state.current = null;
@@ -264,12 +286,12 @@ export function Police() {
         <RigidBody key={i} ref={(b) => void (bodies.current[i] = b)} type="kinematicPosition" colliders={false} position={[i * 8, HIDDEN_Y, 0]}>
           <CuboidCollider args={[0.86, 0.4, 2.2]} position={[0, 0.74, 0]} friction={0.2} />
           <group dispose={null}>
-            <mesh geometry={shapes.paint} material={look.body} castShadow />
-            <mesh geometry={shapes.glass} material={look.body} />
+            <mesh geometry={shell} material={look.paint} castShadow />
+            <mesh geometry={shapes.glass} material={look.glass} renderOrder={GLASS_ORDER} />
             <mesh geometry={shapes.rest} material={look.body} />
+            <mesh geometry={wheels} material={look.wheel} />
             <mesh geometry={shapes.head} material={look.head} />
             <mesh geometry={shapes.tail} material={look.tail} />
-            <mesh geometry={look.door} material={look.white} position={[0, 0.66, 0]} />
             <mesh geometry={look.lamp} material={look.blue} position={[-0.27, 1.5, 0.1]} />
             <mesh geometry={look.lamp} material={look.red} position={[0.27, 1.5, 0.1]} />
           </group>

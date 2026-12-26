@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ACTION_LABELS, type Action, REBINDABLE, keyLabel } from '../core/bindings';
 import { returnToStart } from '../core/session';
 import { useGame, useSettings } from '../core/store';
+import { FASTEST_WALK, PLAYER } from '../player/playerSim';
 import { DRIVE_HELP, TOUCH_HELP } from './IntroPanel';
 import { usePadNavigation } from './usePadNavigation';
 
@@ -69,6 +70,20 @@ export function PauseMenu({ onResume }: { onResume: () => void }) {
           <input type="checkbox" checked={settings.brightFocus} onChange={(e) => settings.setBrightFocus(e.target.checked)} />
         </label>
 
+        <h3>Walking</h3>
+        <label className="field">
+          <span>Walking speed</span>
+          <input
+            type="range"
+            min={PLAYER.walkSpeed}
+            max={FASTEST_WALK}
+            step={0.1}
+            value={settings.walkSpeed}
+            onChange={(e) => settings.setWalkSpeed(Number(e.target.value))}
+          />
+          <output>{settings.walkSpeed.toFixed(1)}</output>
+        </label>
+
         <h3>Sound</h3>
         <label className="field">
           <span>Volume</span>
@@ -81,6 +96,11 @@ export function PauseMenu({ onResume }: { onResume: () => void }) {
             onChange={(e) => settings.setVolume(Number(e.target.value))}
           />
           <output>{Math.round(settings.volume * 100)}</output>
+        </label>
+        <label className="field">
+          <span>Rain</span>
+          <input type="range" min={0} max={1} step={0.05} value={settings.rain} onChange={(e) => settings.setRain(Number(e.target.value))} />
+          <output>{Math.round(settings.rain * 100)}</output>
         </label>
 
         <h3>Graphics</h3>
@@ -100,6 +120,25 @@ export function PauseMenu({ onResume }: { onResume: () => void }) {
         {touch ? (
           <>
             <h3>Touch controls</h3>
+            <label className="field">
+              <span>Button size</span>
+              <input
+                type="range"
+                min={0.8}
+                max={1.2}
+                step={0.05}
+                value={settings.buttonSize}
+                onChange={(e) => settings.setButtonSize(Number(e.target.value))}
+              />
+              <output>{Math.round(settings.buttonSize * 100)}</output>
+            </label>
+            {/* iPhones do not let web pages vibrate. */}
+            {'vibrate' in navigator && (
+              <label className="field">
+                <span>Vibrate when a button is pressed</span>
+                <input type="checkbox" checked={settings.vibration} onChange={(e) => settings.setVibration(e.target.checked)} />
+              </label>
+            )}
             <p className="note">{TOUCH_HELP}</p>
             <p className="note">{DRIVE_HELP}</p>
           </>
@@ -118,7 +157,9 @@ export function PauseMenu({ onResume }: { onResume: () => void }) {
             </div>
             <p className="note">
               Gamepad: left stick moves, right stick looks, A sprints, X interacts, left bumper is Focus, View opens the
-              board, D-pad up opens the city map, press the right stick to crouch, Start pauses.
+              board, D-pad up opens the city map, press the left stick for auto walk and
+              the right stick to crouch, Start pauses.
+              On foot in the city: B shoves, Y arrests, right trigger fires.
               Driving: right trigger accelerates, left trigger brakes, B is the handbrake. In menus, A selects.
             </p>
           </>

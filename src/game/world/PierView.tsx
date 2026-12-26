@@ -11,64 +11,33 @@ import {
   BufferGeometry as Geometry,
   CanvasTexture,
   CylinderGeometry,
-  Color,
   type InstancedMesh,
-  Matrix4,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   PlaneGeometry,
-  Quaternion,
   SRGBColorSpace,
-  Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { GroundMarks } from './GroundMarks';
+import { Hut } from './Hut';
+import { PierDetails } from './PierDetails';
+import { weathered } from './weathered';
 import { useSettings } from '../core/store';
 import { focus } from '../core/focus';
-import { CAR } from '../vehicles/carSim';
+import { PoliceCars } from '../vehicles/PoliceCars';
 import { DawnSky } from './DawnSky';
+import { Dockside } from './Dockside';
 import { type GlowPoint, Glows } from './Glows';
 import { NO_REFLECTION, Reflections } from './Reflections';
+import { Sea } from './Sea';
 import { Storm } from './Storm';
+import { TideStaffs } from './ninthLine';
 import { deckTexture, fenceTexture, roadTexture, tapeTexture, yardTexture } from './groundTextures';
-import { type Piece, at, bake, useModels } from './models';
-import { NOISE, getNoise } from './noise';
+import { at } from './models';
 import {
-  BOAT, BOLLARDS, CONTAINER, CONTAINERS, CRANES, HUT, LAMPS, PIER, PIER_BOXES, POLICE_CARS, type Placed, ROAD, ROAD_LINE,
-  TAPE, WALLS, WAREHOUSES, WATER_LEVEL, WORK_LIGHT, YARD, beside,
+  BOAT, CRANES, HUT, LAMPS, PIER, PIER_BOXES, POLICE_CARS, ROAD, ROAD_LINE,
+  TAPE, WALLS, WATER_LEVEL, WORK_LIGHT, YARD, beside,
 } from './pier9';
-import { wet, wetMaterial } from './wet';
-
-const UP = new Vector3(0, 1, 0);
-
-function placed(p: Placed, y = 0, scale: [number, number, number] = [1, 1, 1]): Matrix4 {
-  return new Matrix4().compose(new Vector3(p.x, y, p.z), new Quaternion().setFromAxisAngle(UP, p.yaw), new Vector3(...scale));
-}
-
-/** Many copies of one shape in a single draw call. */
-function Copies(props: {
-  shape: BufferGeometry;
-  places: Matrix4[];
-  colours?: string[];
-  colour?: string;
-  roughness?: number;
-  shadow?: boolean;
-}) {
-  const { shape, places, colours, colour, roughness = 0.6, shadow = false } = props;
-  const ref = useRef<InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const mesh = ref.current!;
-    places.forEach((m, i) => mesh.setMatrixAt(i, m));
-    const c = new Color();
-    colours?.forEach((value, i) => mesh.setColorAt(i, c.set(value)));
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, [places, colours]);
-  return (
-    <instancedMesh ref={ref} args={[shape, undefined, places.length]} castShadow={shadow} dispose={null}>
-      <meshStandardMaterial color={colour ?? '#ffffff'} vertexColors={!colour} roughness={roughness} />
-    </instancedMesh>
-  );
-}
+import { wetMaterial } from './wet';
 
 function flat(width: number, depth: number, x: number, z: number, metres: number): BufferGeometry {
   const g = new PlaneGeometry(width, depth);
@@ -133,49 +102,13 @@ function Ground({ light }: { light: boolean }) {
       {parts.map(({ shape, material }, i) => (
         <mesh key={i} geometry={shape} material={material} receiveShadow layers={NO_REFLECTION} />
       ))}
+      <GroundMarks />
       {/* Dark waste ground beyond the walls. */}
       <mesh position={[-20, -0.35, 150]} rotation-x={-Math.PI / 2} layers={NO_REFLECTION}>
         <planeGeometry args={[420, 300]} />
         <meshStandardMaterial color="#15181a" roughness={0.9} />
       </mesh>
     </>
-  );
-}
-
-function Sea() {
-  const material = useMemo(() => {
-    const m = new MeshStandardMaterial({ color: '#0a141a', roughness: 0.16, metalness: 0 });
-    m.onBeforeCompile = (shader) => {
-      shader.uniforms.uTime = wet.uTime;
-      shader.uniforms.tNoise = getNoise();
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vSea;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvSea = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vSea;\nuniform float uTime;\n${NOISE}
-          float swell(vec2 p) {
-            return fbm(p * 0.22 + vec2(uTime * 0.12, uTime * 0.07)) * 1.4 + fbm(p * 0.9 - vec2(uTime * 0.16, uTime * 0.21)) * 0.34;
-          }`)
-        .replace(
-          '#include <normal_fragment_maps>',
-          /* glsl */ `
-          {
-            float e = 0.12;
-            float h = swell(vSea.xz);
-            // Waves flatten out with distance, where they would only shimmer.
-            float calm = 1.0 / (1.0 + length(cameraPosition - vSea) * 0.03);
-            vec3 slope = vec3(h - swell(vSea.xz + vec2(e, 0.0)), e * 1.6, h - swell(vSea.xz + vec2(0.0, e)));
-            slope.xz *= calm;
-            normal = normalize((viewMatrix * vec4(normalize(slope), 0.0)).xyz);
-          }`,
-        );
-    };
-    return m;
-  }, []);
-  return (
-    <mesh position={[0, WATER_LEVEL, -400]} rotation-x={-Math.PI / 2} material={material} layers={NO_REFLECTION}>
-      <planeGeometry args={[1200, 804]} />
-    </mesh>
   );
 }
 
@@ -224,10 +157,10 @@ function Structure() {
     // Posts for the name board.
     for (const x of [-3.2, 3.2]) metal.push(box(0.14, 4.2, 0.14, x, 2.1, -1.6));
     return [
-      { shape: mergeGeometries(timber)!, colour: '#2b241d', shadow: false },
-      { shape: mergeGeometries(rails)!, colour: '#5a4a38', shadow: true },
-      { shape: mergeGeometries(concrete)!, colour: '#4a4d4f', shadow: false },
-      { shape: mergeGeometries(metal)!, colour: '#3a3f44', shadow: true },
+      { shape: mergeGeometries(timber)!, material: weathered('wood', { color: '#40362b' }), shadow: false },
+      { shape: mergeGeometries(rails)!, material: weathered('wood', { color: '#7a6750' }), shadow: true },
+      { shape: mergeGeometries(concrete)!, material: weathered('concrete', { color: '#6d7072' }), shadow: false },
+      { shape: mergeGeometries(metal)!, material: weathered('metal', { color: '#4d5359', metalness: 0.25 }), shadow: true },
     ];
   }, []);
   const fence = useMemo(() => {
@@ -242,9 +175,7 @@ function Structure() {
   return (
     <>
       {parts.map((p, i) => (
-        <mesh key={i} geometry={p.shape} castShadow={p.shadow}>
-          <meshStandardMaterial color={p.colour} roughness={0.55} />
-        </mesh>
+        <mesh key={i} geometry={p.shape} material={p.material} castShadow={p.shadow} receiveShadow={p.shadow} />
       ))}
       <mesh geometry={fence.shape}>
         <meshStandardMaterial map={fence.map} alphaTest={0.3} side={2} roughness={0.5} metalness={0.4} />
@@ -258,7 +189,7 @@ const TAPE_POSTS = [[west, south], [gap[0], south], [gap[1], south], [east, sout
 
 function PoliceTape() {
   const [shape, map] = useMemo(() => {
-    const runs = [[0, 1], [2, 3], [3, 4], [4, 5], [5, 0]] as const;
+    const runs = [[0, 1], [2, 3], [3, 4], [5, 0]] as const;
     const strips = runs.map(([a, b]) => {
       const [ax, az] = TAPE_POSTS[a]!;
       const [bx, bz] = TAPE_POSTS[b]!;
@@ -349,7 +280,7 @@ function LightPools({ count }: { count: number }) {
     ref.current!.computeBoundingSphere();
   }, [count]);
   useFrame(() => {
-    material.opacity = 1 - 0.75 * focus.amount;
+    material.opacity = 0.5 * (1 - 0.75 * focus.amount);
   });
   return <instancedMesh key={count} ref={ref} args={[shape, material, count]} layers={NO_REFLECTION} renderOrder={1} />;
 }
@@ -372,49 +303,10 @@ const LIGHTS: GlowPoint[] = [
   ...CRANES.map((c) => ({ at: [c.x, 34.3, c.z + 3] as const, size: 5, colour: '#ff2a14' })),
   { at: [BOAT.x + 2.2, WATER_LEVEL + 6.25, BOAT.z], size: 0.9, colour: '#ffe6b0' },
   { at: [HUT.x - 0.6, 2.3, HUT.z + 1.4], size: 1.1, colour: '#ffd9a0' },
-  // The far shore.
-  ...Array.from({ length: 46 }, (_, i) => {
-    const spread = ((i * 61) % 46) / 45 - 0.5;
-    return {
-      at: [spread * 560, 1 + ((i * 17) % 11) * 1.3, -235 - ((i * 29) % 40)] as const,
-      size: 3.2 + ((i * 7) % 4),
-      colour: i % 5 === 0 ? '#bfd4ff' : '#ffb870',
-    };
-  }),
 ];
-
-const POLICE = { paint: '#d5dadd' };
 
 export function PierView() {
   const light = useSettings((s) => s.lightGraphics);
-  const nodes = useModels();
-  const things = useMemo(() => {
-    const wheels: Piece[] = CAR.wheels.map(([x, , z]) => ({ model: 'wheel', matrix: at(x, CAR.wheelRadius, z) }));
-    return {
-      police: bake(nodes, 'police', [{ model: 'car', palette: POLICE }, ...wheels]),
-      lamp: bake(nodes, 'lamp', [{ model: 'lamp' }]),
-      bollard: bake(nodes, 'bollard', [{ model: 'bollard' }]),
-      container: bake(nodes, 'container', [{ model: 'container', palette: { steel: '#c9c9c9' } }]),
-      warehouse: bake(nodes, 'warehouse', [{ model: 'warehouse' }]),
-      crane: bake(nodes, 'crane', [{ model: 'crane' }]),
-      once: bake(nodes, 'hut-and-boat', [
-        { model: 'hut', matrix: placed(HUT) },
-        { model: 'boat', matrix: placed(BOAT, WATER_LEVEL) },
-      ]),
-    };
-  }, [nodes]);
-  const police = useMemo(() => POLICE_CARS.map((c) => placed(c)), []);
-  const lamps = useMemo(() => LAMPS.map((l) => placed(l)), []);
-  const bollards = useMemo(() => BOLLARDS.map((b) => placed(b)), []);
-  const containers = useMemo(() => CONTAINERS.map((c) => placed(c, c.level * CONTAINER.height)), []);
-  const paint = useMemo(() => CONTAINERS.map((c) => c.colour), []);
-  const warehouses = useMemo(() => WAREHOUSES.map((w) => placed(w)), []);
-  const cranes = useMemo(() => CRANES.map((c) => placed(c)), []);
-  const bars = useMemo(() => {
-    const lightBar = mergeGeometries([box(1.15, 0.1, 0.26, 0, 1.5, 0)])!;
-    const stripe = mergeGeometries([-0.915, 0.915].map((x) => box(0.012, 0.14, 2.5, x, 0.72, 0)))!;
-    return { lightBar, stripe };
-  }, []);
 
   return (
     <>
@@ -424,17 +316,11 @@ export function PierView() {
       <Structure />
       <PoliceTape />
       <NameBoard />
-      <mesh geometry={things.once} castShadow dispose={null}>
-        <meshStandardMaterial vertexColors roughness={0.5} />
-      </mesh>
-      <Copies shape={things.police} places={police} roughness={0.3} shadow />
-      <Copies shape={bars.lightBar} places={police} colour="#1438a0" roughness={0.15} />
-      <Copies shape={bars.stripe} places={police} colour="#1d4fc0" roughness={0.3} />
-      <Copies shape={things.lamp} places={lamps} shadow />
-      <Copies shape={things.bollard} places={bollards} shadow />
-      <Copies shape={things.container} places={containers} colours={paint} shadow />
-      <Copies shape={things.warehouse} places={warehouses} roughness={0.7} />
-      <Copies shape={things.crane} places={cranes} />
+      <Hut />
+      <PierDetails />
+      <TideStaffs />
+      <Dockside />
+      <PoliceCars />
       <LightPools count={light ? LAMPS.length : 12} />
       <Glows points={LIGHTS} />
       <Storm light={light} />

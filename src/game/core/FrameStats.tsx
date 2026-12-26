@@ -3,6 +3,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { readout } from './readout';
+import { adjust, sharpest } from './resolution';
 import { useGame } from './store';
 
 const WINDOW_SECONDS = 0.5;
@@ -34,19 +35,18 @@ export function FrameStats() {
   return null;
 }
 
-const SLOW_FPS = 55;
-const SMOOTH_FPS = 58;
-const MIN_SHARPNESS = 0.55;
 const CHECK_SECONDS = 1;
-/** Seconds of smooth play before trying a sharper picture. Doubles each time that turns out to be too much. */
-const PATIENCE = 12;
 
 /** Draws fewer pixels when the computer cannot keep up, and more again when it can. */
-export function AutoResolution({ max }: { max: number }) {
-  const setDpr = (dpr: number) => useGame.getState().set({ dpr });
-  const run = useRef({ frames: 0, time: 0, slow: 0, smooth: 0, patience: PATIENCE, scale: 1, raised: false });
+export function AutoResolution({ min, max }: { min: number; max: number }) {
+  // A new size clears the canvas. Done after this frame has been shown, the next one is drawn before anybody sees it empty.
+  const setDpr = (dpr: number) => setTimeout(() => useGame.getState().set({ dpr }));
+  const run = useRef({ frames: 0, time: 0, sharpness: sharpest() });
   const full = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio, max);
-  useEffect(() => setDpr(full * run.current.scale), [full]);
+  useEffect(() => {
+    const id = setDpr(full * run.current.sharpness.scale);
+    return () => clearTimeout(id);
+  }, [full]);
   useFrame((_, dt) => {
     const r = run.current;
     // A long gap means the tab was hidden or something loaded, not that drawing is slow.
@@ -57,23 +57,10 @@ export function AutoResolution({ max }: { max: number }) {
     r.frames += 1;
     r.time += dt;
     if (r.time < CHECK_SECONDS) return;
-    const fps = r.frames / r.time;
+    const { scale } = r.sharpness;
+    r.sharpness = adjust(r.sharpness, r.frames / r.time, Math.min(1, min / full));
     r.frames = r.time = 0;
-    r.slow = fps < SLOW_FPS ? r.slow + 1 : 0;
-    r.smooth = fps > SMOOTH_FPS ? r.smooth + 1 : 0;
-    let next = r.scale;
-    if (r.slow >= 2) {
-      next = Math.max(MIN_SHARPNESS / full, r.scale * Math.max(0.75, Math.sqrt(fps / 60)));
-      if (r.raised) r.patience *= 2;
-      r.raised = false;
-    } else if (r.smooth >= r.patience) {
-      next = Math.min(1, r.scale * 1.12);
-      r.raised = next > r.scale;
-    }
-    if (Math.abs(next - r.scale) < 0.01) return;
-    r.scale = next;
-    r.slow = r.smooth = 0;
-    setDpr(full * next);
+    if (Math.abs(r.sharpness.scale - scale) > 0.001) setDpr(full * r.sharpness.scale);
   });
   return null;
 }

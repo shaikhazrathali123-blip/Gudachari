@@ -3,19 +3,24 @@
 import { useFrame } from '@react-three/fiber';
 import { CuboidCollider, type RapierRigidBody, RigidBody } from '@react-three/rapier';
 import { useEffect, useMemo, useRef } from 'react';
-import { BoxGeometry, Color, type InstancedMesh, Object3D, SphereGeometry } from 'three';
+import { BoxGeometry, Color, type InstancedMesh, MeshStandardMaterial, Object3D, SphereGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { readout } from '../core/readout';
 import { session } from '../core/session';
 import { isLive, useGame } from '../core/store';
-import { vehicleShapes } from '../vehicles/shapes';
-import { CAR_WHEEL_RADIUS, SPECS } from '../vehicles/specs';
+import { carGlass, carPaint, carParts } from '../vehicles/materials';
+import { GLASS_ORDER, holdShapes, lightWheel, vehicleShapes } from '../vehicles/shapes';
+import { CAR_WHEEL_RADIUS, SPECS, VEHICLES } from '../vehicles/specs';
 import { NODES, heightAt } from '../world/city';
-import { bake, useModels } from '../world/models';
+import { useModels } from '../world/models';
 import { MAX_TRAFFIC, Ticker, life } from './life';
-import { STREETS, TrafficSim, hasLights, lightAt } from './trafficSim';
+import { MIX, STREETS, TrafficSim, hasLights, lightAt } from './trafficSim';
 
-const SPEC = SPECS.saloon;
+/** Each kind of vehicle is drawn in these parts, one draw call each. The paint is first. */
+const PARTS = ['paint', 'glass', 'rest', 'head', 'tail'] as const;
+/** Which kind each pooled car is, and how many there are of each kind. */
+const KIND = MIX.map((kind) => VEHICLES.indexOf(kind));
+const POOLED = VEHICLES.map((kind) => MIX.filter((k) => k === kind).length);
 const PAINTS = ['#7a1f1c', '#1f3d5c', '#b9b4a6', '#23262a', '#3e5a41', '#c08a2e', '#6d7f8c', '#4a2c48'].map((c) => new Color(c));
 const LIGHT_COLOURS = { green: new Color('#25ff7a'), amber: new Color('#ffb020'), red: new Color('#ff2a1a') };
 const LIGHT_HEIGHTS = { green: 2.75, amber: 3.05, red: 3.35 };
@@ -28,6 +33,8 @@ const at = new Object3D();
 at.rotation.order = 'YXZ';
 const wheel = new Object3D();
 wheel.rotation.order = 'YXZ';
+/** Cars of each kind drawn this frame. */
+const drawn = VEHICLES.map(() => 0);
 const viewer = { x: 0, z: 0, yaw: 0 };
 
 export function Traffic() {
@@ -37,37 +44,58 @@ export function Traffic() {
   const bodies = useRef<(RapierRigidBody | null)[]>([]);
   const seen = useRef<number[]>([]);
   const rolled = useRef<number[]>([]);
+  /** Every part of the first kind, then of the next. */
   const parts = useRef<(InstancedMesh | null)[]>([]);
   const wheels = useRef<InstancedMesh>(null);
   const poles = useRef<InstancedMesh>(null);
   const lamps = useRef<InstancedMesh>(null);
 
   const shapes = useMemo(() => {
-    const car = vehicleShapes(nodes, 'saloon');
-    // The shared bodywork has its colour painted on. This copy takes a colour for each car instead.
-    const paint = car.paint.clone();
-    paint.deleteAttribute('color');
+    const kinds = VEHICLES.map((kind) => {
+      const shared = vehicleShapes(nodes, kind);
+      // The shared bodywork has its colour painted on. This copy takes a colour for each car instead.
+      const paint = shared.paint.clone();
+      paint.deleteAttribute('color');
+      return { ...shared, paint };
+    });
     const post = new BoxGeometry(0.12, 2.6, 0.12).translate(0, 1.3, 0);
     const head = new BoxGeometry(0.36, 1.05, 0.26).translate(0, 3.05, 0);
     const pole = mergeGeometries([post, head])!;
     post.dispose();
     head.dispose();
-    return { car, paint, pole, lamp: new SphereGeometry(0.12, 10, 8), wheel: bake(nodes, 'wheel', [{ model: 'wheel' }]) };
+    return { kinds, pole, lamp: new SphereGeometry(0.12, 10, 8), wheel: lightWheel() };
   }, [nodes]);
+  const looks = useMemo(
+    () => ({
+      paint: carPaint(),
+      glass: carGlass(),
+      rest: carParts(),
+      head: new MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffe6b8', emissiveIntensity: 3 }),
+      tail: new MeshStandardMaterial({ color: '#5a0a0a', emissive: '#ff1a0a', emissiveIntensity: 1.6 }),
+    }),
+    [],
+  );
 
   useEffect(() => {
     const meshes = [...parts.current, wheels.current, poles.current, lamps.current];
     for (const m of meshes) if (m) m.count = 0;
-    for (let i = 0; i < MAX_TRAFFIC; i++) parts.current[0]!.setColorAt(i, PAINTS[i % PAINTS.length]!);
+    // Makes room for the colours. Each frame fills them in.
+    for (let k = 0; k < VEHICLES.length; k++) {
+      for (let i = 0; i < POOLED[k]!; i++) parts.current[k * PARTS.length]!.setColorAt(i, PAINTS[0]!);
+    }
+    const letGo = VEHICLES.map(holdShapes);
     for (let i = 0; i < MAX_POLES; i++) lamps.current!.setColorAt(i, LIGHT_COLOURS.red);
     return () => {
       for (const car of sim.cars) life.cars.delete(car.id);
       for (const m of meshes) m?.dispose();
-      shapes.paint.dispose();
+      for (const free of letGo) free();
+      for (const { paint } of shapes.kinds) paint.dispose();
+      for (const l of Object.values(looks)) l.dispose();
+      shapes.wheel.dispose();
       shapes.pole.dispose();
       shapes.lamp.dispose();
     };
-  }, [sim, shapes]);
+  }, [sim, shapes, looks]);
 
   const showLights = () => {
     let n = 0;
@@ -115,14 +143,15 @@ export function Traffic() {
     const { obstacles } = sim;
     obstacles.count = 0;
     if (!useGame.getState().driving) obstacles.add(readout.x, readout.y, readout.z, 0.5);
-    for (const v of session.vehicles.values()) obstacles.add(v.drawn.x, v.drawn.y, v.drawn.z, 2);
+    for (const v of session.vehicles.values()) obstacles.add(v.drawn.x, v.drawn.y, v.drawn.z, SPECS[v.kind].chassis.half[2] - 0.2);
     for (const c of life.cars.values()) if (c.kind === 'police') obstacles.add(c.x, c.y, c.z, 2);
     for (const p of life.people.values()) {
       if (Math.abs(p.x - viewer.x) < 200 && Math.abs(p.z - viewer.z) < 200) obstacles.add(p.x, p.y, p.z, 0.4);
     }
     sim.step(dt, viewer);
 
-    let n = 0;
+    let turning = 0;
+    drawn.fill(0);
     for (const car of sim.cars) {
       const body = bodies.current[car.index];
       if (!car.active) {
@@ -143,26 +172,34 @@ export function Traffic() {
         body.setNextKinematicTranslation(at.position);
         body.setNextKinematicRotation(at.quaternion);
       }
-      for (const m of parts.current) m!.setMatrixAt(n, at.matrix);
-      parts.current[0]!.setColorAt(n, PAINTS[car.index % PAINTS.length]!);
-      const roll = ((rolled.current[car.index] ?? 0) - (car.speed * dt) / CAR_WHEEL_RADIUS) % (Math.PI * 2);
+      const kind = KIND[car.index]!;
+      const n = drawn[kind]!++;
+      const first = kind * PARTS.length;
+      for (let i = 0; i < PARTS.length; i++) parts.current[first + i]!.setMatrixAt(n, at.matrix);
+      parts.current[first]!.setColorAt(n, PAINTS[car.index % PAINTS.length]!);
+      const spec = SPECS[car.model];
+      const roll = ((rolled.current[car.index] ?? 0) - (car.speed * dt) / spec.wheelRadius) % (Math.PI * 2);
       rolled.current[car.index] = roll;
       for (let i = 0; i < 4; i++) {
-        const w = SPEC.wheels[i]!;
-        wheel.position.set(w[0], CAR_WHEEL_RADIUS, w[2]);
+        const w = spec.wheels[i]!;
+        wheel.position.set(w[0], spec.wheelRadius, w[2]);
+        wheel.scale.setScalar(spec.wheelRadius / CAR_WHEEL_RADIUS);
         wheel.rotation.set(roll, 0, 0);
         wheel.updateMatrix();
         wheel.matrix.premultiply(at.matrix);
-        wheels.current!.setMatrixAt(n * 4 + i, wheel.matrix);
+        wheels.current!.setMatrixAt(turning++, wheel.matrix);
       }
-      n++;
     }
-    for (const m of parts.current) {
-      m!.count = n;
-      m!.instanceMatrix.needsUpdate = true;
+    for (let k = 0; k < drawn.length; k++) {
+      const first = k * PARTS.length;
+      for (let i = 0; i < PARTS.length; i++) {
+        const m = parts.current[first + i]!;
+        m.count = drawn[k]!;
+        m.instanceMatrix.needsUpdate = true;
+      }
+      parts.current[first]!.instanceColor!.needsUpdate = true;
     }
-    parts.current[0]!.instanceColor!.needsUpdate = true;
-    wheels.current!.count = n * 4;
+    wheels.current!.count = turning;
     wheels.current!.instanceMatrix.needsUpdate = true;
     if (lightTick.ready(dt)) showLights();
     life.aiMs += performance.now() - began;
@@ -183,24 +220,21 @@ export function Traffic() {
           colliders={false}
           position={[car.index * 8, AWAY, 0]}
         >
-          <CuboidCollider args={[...SPEC.chassis.half]} position={[0, SPEC.chassis.y, 0]} friction={0.2} />
+          <CuboidCollider args={[...SPECS[car.model].chassis.half]} position={[0, SPECS[car.model].chassis.y, 0]} friction={0.2} />
         </RigidBody>
       ))}
-      <instancedMesh ref={part(0)} args={[shapes.paint, undefined, MAX_TRAFFIC]} frustumCulled={false} dispose={null}>
-        <meshStandardMaterial roughness={0.25} metalness={0.35} />
-      </instancedMesh>
-      <instancedMesh ref={part(1)} args={[shapes.car.glass, undefined, MAX_TRAFFIC]} frustumCulled={false} dispose={null}>
-        <meshStandardMaterial vertexColors roughness={0.05} metalness={0.2} />
-      </instancedMesh>
-      <instancedMesh ref={part(2)} args={[shapes.car.rest, undefined, MAX_TRAFFIC]} frustumCulled={false} dispose={null}>
-        <meshStandardMaterial vertexColors roughness={0.5} />
-      </instancedMesh>
-      <instancedMesh ref={part(3)} args={[shapes.car.head, undefined, MAX_TRAFFIC]} frustumCulled={false} dispose={null}>
-        <meshStandardMaterial color="#fff3d6" emissive="#ffe6b8" emissiveIntensity={3} />
-      </instancedMesh>
-      <instancedMesh ref={part(4)} args={[shapes.car.tail, undefined, MAX_TRAFFIC]} frustumCulled={false} dispose={null}>
-        <meshStandardMaterial color="#5a0a0a" emissive="#ff1a0a" emissiveIntensity={1.6} />
-      </instancedMesh>
+      {shapes.kinds.map((shape, k) =>
+        PARTS.map((name, i) => (
+          <instancedMesh
+            key={`${VEHICLES[k]}-${name}`}
+            ref={part(k * PARTS.length + i)}
+            args={[shape[name], looks[name], POOLED[k]!]}
+            renderOrder={name === 'glass' ? GLASS_ORDER : 0}
+            frustumCulled={false}
+            dispose={null}
+          />
+        )),
+      )}
       <instancedMesh ref={wheels} args={[shapes.wheel, undefined, MAX_TRAFFIC * 4]} frustumCulled={false} dispose={null}>
         <meshStandardMaterial vertexColors roughness={0.55} />
       </instancedMesh>

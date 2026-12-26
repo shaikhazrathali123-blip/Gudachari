@@ -1,8 +1,16 @@
 'use client';
 
-import type { ComponentType } from 'react';
+import { useGLTF } from '@react-three/drei';
+import { type ComponentType, Suspense, useMemo } from 'react';
+import type { Material, Mesh } from 'three';
 import { type Draw, lines, paper, useDrawing } from './drawing';
-import { Coat, Hand, Marker, Notebook, PressCard, TideTable, Watch } from './pierClues';
+import {
+  AshBucket, GatePanel, GateRecord, GaugeRoll, IlanCamera, MinaPhoto, MinaStatement, PatrolLog, WaltStatement,
+} from './harbourClues';
+import { Crayon, GaugeHouse, HutDrawer, NineLines, Recorder, TideStaffPiece, Winch, WinchStand } from './ninthLine';
+import { KneelingMan } from './KneelingMan';
+import { Hand, Marker, Notebook, Page, PressCard, Watch } from './pierClues';
+import { weathered } from './weathered';
 
 /**
  * The one list of models. Content files name a model, and this list says what to draw,
@@ -177,24 +185,33 @@ function Key() {
   );
 }
 
-/** A covered body. Nothing graphic: only the shape under a sheet. */
+const BODY_FILE = '/assets/models/covered-body.glb';
+useGLTF.preload(BODY_FILE, false, false);
+
+function Sheet() {
+  const { nodes } = useGLTF(BODY_FILE, false, false);
+  const made = useMemo(() => {
+    const cloth = weathered('cloth', { color: '#c3c9cd', roughness: 0.8, side: 2, splash: false });
+    const shapes: Mesh[] = [];
+    for (const name of ['sheet', 'legs']) {
+      nodes[name]!.traverse((o) => {
+        if ((o as Mesh).isMesh) shapes.push(o as Mesh);
+      });
+    }
+    return { cloth, shapes };
+  }, [nodes]);
+  return made.shapes.map((m) => {
+    const cloth = (m.material as Material).name === 'sheet';
+    return <mesh key={m.uuid} geometry={m.geometry} material={cloth ? made.cloth : m.material} castShadow receiveShadow dispose={null} />;
+  });
+}
+
+/** A covered body. Nothing graphic: a wet sheet over someone, and his shoes. Made by blender/make_sheet.py. */
 function CoveredBody() {
-  const sheet = <meshStandardMaterial color="#c9ccd0" roughness={1} />;
   return (
-    <group>
-      <mesh position={[0, 0.12, 0]} rotation-x={Math.PI / 2} scale={[1, 1, 0.55]} castShadow>
-        <capsuleGeometry args={[0.24, 0.85, 8, 16]} />
-        {sheet}
-      </mesh>
-      <mesh position={[0, 0.12, -0.72]} scale={[1, 0.9, 1.1]} castShadow>
-        <sphereGeometry args={[0.15, 18, 12]} />
-        {sheet}
-      </mesh>
-      <mesh position={[0, 0.012, 0]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[0.95, 2]} />
-        {sheet}
-      </mesh>
-    </group>
+    <Suspense fallback={null}>
+      <Sheet />
+    </Suspense>
   );
 }
 
@@ -210,7 +227,25 @@ export const ASSETS: Record<string, Asset> = {
   'press-card': { Model: PressCard, rest: FLAT, size: 0.104 },
   notebook: { Model: Notebook, rest: FLAT, size: 0.146 },
   hand: { Model: Hand, rest: [-Math.PI / 2, 0, Math.PI], size: 0.24 },
-  coat: { Model: Coat, rest: FLAT, size: 0.32 },
-  'tide-table': { Model: TideTable, rest: FLAT, size: 0.27 },
+  page: { Model: Page, rest: FLAT, size: 0.23 },
+  'nine-lines': { Model: NineLines, rest: [0, 0, 0], size: 1.15 },
+  recorder: { Model: Recorder, rest: FLAT, size: 0.13 },
+  winch: { Model: Winch, rest: [0, 0, 0], size: 0.62 },
+  crayon: { Model: Crayon, rest: [-Math.PI / 2, 0, 0.4], size: 0.13 },
+  'tide-staff': { Model: TideStaffPiece, rest: [0, 0, 0], size: 1.05 },
+  'kneeling-man': { Model: KneelingMan, rest: [0, 0, 0], size: 1.4 },
+  'gauge-house': { Model: GaugeHouse, rest: [0, 0, 0], size: 2 },
+  'winch-stand': { Model: WinchStand, rest: [0, 0, 0], size: 1.6 },
+  'hut-drawer': { Model: HutDrawer, rest: [0, 0, 0], size: 0.4 },
   marker: { Model: Marker, rest: [0, 0, 0], size: 0.2 },
+  'mina-photo': { Model: MinaPhoto, rest: FLAT, size: 0.107 },
+  // These three hang where they are found.
+  'gauge-roll': { Model: GaugeRoll, rest: [0, 0, 0], size: 0.3 },
+  'gate-record': { Model: GateRecord, rest: [0, 0, 0], size: 0.17 },
+  'patrol-log': { Model: PatrolLog, rest: [0, Math.PI / 2, 0], size: 0.23 },
+  camera: { Model: IlanCamera, rest: [-0.5, 0.5, 0.5], size: 0.15 },
+  'walt-statement': { Model: WaltStatement, rest: FLAT, size: 0.21 },
+  'mina-statement': { Model: MinaStatement, rest: FLAT, size: 0.21 },
+  'gate-panel': { Model: GatePanel, rest: [0, 0, 0], size: 1.6 },
+  bucket: { Model: AshBucket, rest: [0, 0, 0], size: 0.36 },
 };

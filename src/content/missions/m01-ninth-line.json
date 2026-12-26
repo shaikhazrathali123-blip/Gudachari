@@ -1,0 +1,938 @@
+{
+  "id": "m01-ninth-line",
+  "title": "The Ninth Line",
+  "level": "pier-9",
+  "intro": "Port Verity, 05:55. It has rained all night. The sea is almost at its lowest.",
+  "opening": [
+    {
+      "sound": "drip",
+      "seconds": 4.5
+    },
+    {
+      "sound": "intercom",
+      "speaker": "Voice",
+      "text": "Bhayapadakandi. Akkade undandi, evaro vasthunnaru.",
+      "seconds": 5
+    },
+    {
+      "speaker": "Ilan",
+      "text": "Hello? Evaru meeru?",
+      "seconds": 3
+    },
+    {
+      "sound": "intercom",
+      "speaker": "Voice",
+      "text": "Edama vaipu light kanipisthunda? Atu nadavandi. Thondara ledu.",
+      "seconds": 6
+    },
+    {
+      "sound": "gate",
+      "seconds": 4.5
+    },
+    {
+      "sound": "flood",
+      "seconds": 5.5
+    },
+    {
+      "sound": "silence",
+      "seconds": 2.5
+    },
+    {
+      "sound": "rain",
+      "seconds": 2
+    }
+  ],
+  "radio": [
+    {
+      "speaker": "Captain Hale",
+      "text": "Kade, Hale. Pier 9 ki vellu. Idi accident kaadu.",
+      "seconds": 4.5
+    },
+    {
+      "speaker": "Rhea Kade",
+      "text": "Ela thelusu?",
+      "seconds": 2.5
+    },
+    {
+      "speaker": "Captain Hale",
+      "text": "Endukante athanu mokaalla meeda kurchuni unnadu.",
+      "seconds": 4.5
+    },
+    {
+      "speaker": "Captain Hale",
+      "text": "Goda meeda thommidi geethalu unnayi, Rhea. Thommidi. Migatha enimidi mandi ekkada?",
+      "seconds": 6.5
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "text": "Nenu emi muttukoledu, madam. Athani vaipu choosthe... prarthana chesthunnattu undi.",
+      "seconds": 6,
+      "when": [
+        {
+          "type": "flag",
+          "id": "seen-him"
+        }
+      ],
+      "inPerson": true
+    },
+    {
+      "speaker": "Rhea Kade",
+      "text": "Idi kopam kaadu. Idi... alankaram.",
+      "seconds": 5,
+      "when": [
+        {
+          "type": "deduction",
+          "id": "posed"
+        }
+      ],
+      "inPerson": true
+    },
+    {
+      "speaker": "Captain Hale",
+      "text": "Sare, Rhea. Otto ni theesukelle van vache varaku time undi. Anthe.",
+      "seconds": 5.5,
+      "when": [
+        {
+          "type": "flag",
+          "id": "looked-again"
+        }
+      ]
+    }
+  ],
+  "zones": {
+    "pier-9": {
+      "x": 0,
+      "z": 18,
+      "radius": 15
+    },
+    "kneeling-man": {
+      "x": 0.2,
+      "z": -60,
+      "radius": 5.5
+    }
+  },
+  "clues": [
+    "page",
+    "nine-lines",
+    "watch",
+    "press-card",
+    "notebook",
+    "hands",
+    "recorder",
+    "winch",
+    "walt-statement",
+    "mina-photo",
+    "patrol-log",
+    "crayon",
+    "camera",
+    "tide-staff",
+    "gauge-roll",
+    "gate-record",
+    "mina-statement"
+  ],
+  "deductions": [
+    "posed",
+    "not-here",
+    "left-hut",
+    "engineer-drew",
+    "time-lie",
+    "winch-0405",
+    "gate-killed"
+  ],
+  "characters": [
+    "walt",
+    "nora",
+    "mina",
+    "otto",
+    "lund",
+    "officer"
+  ],
+  "suspects": [
+    "walt",
+    "mina",
+    "otto",
+    "nora"
+  ],
+  "question": "Who killed Ilan Mercer?",
+  "props": [
+    {
+      "model": "kneeling-man",
+      "position": [
+        0.2,
+        0,
+        -61.1
+      ],
+      "when": [
+        {
+          "type": "flag",
+          "id": "face-off",
+          "not": true
+        }
+      ]
+    },
+    {
+      "model": "gauge-house",
+      "position": [
+        2.2,
+        0,
+        -59.85
+      ]
+    },
+    {
+      "model": "winch-stand",
+      "position": [
+        3.7,
+        0,
+        -61.3
+      ]
+    },
+    {
+      "model": "marker",
+      "position": [
+        -0.85,
+        0,
+        -60.35
+      ],
+      "rotation": 0.3
+    },
+    {
+      "model": "marker",
+      "position": [
+        -1.6,
+        0,
+        -59.15
+      ],
+      "rotation": 0.3
+    },
+    {
+      "model": "gate-panel",
+      "position": [
+        12.6,
+        0,
+        0.66
+      ]
+    },
+    {
+      "model": "hut-drawer",
+      "position": [
+        18.42,
+        0.92,
+        2.9
+      ]
+    },
+    {
+      "model": "bucket",
+      "position": [
+        19.1,
+        0,
+        4.75
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "drive",
+      "type": "reach",
+      "target": "pier-9",
+      "text": "Drive to Pier 9"
+    },
+    {
+      "id": "look",
+      "type": "reach",
+      "target": "kneeling-man",
+      "text": "Walk to the end of the pier. Look at him before you touch anything",
+      "effects": [
+        {
+          "type": "setFlag",
+          "id": "seen-him"
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "type": "collect",
+      "required": [
+        "page",
+        "nine-lines",
+        "press-card",
+        "notebook",
+        "winch"
+      ],
+      "optional": [
+        "watch",
+        "hands",
+        "recorder"
+      ],
+      "text": "Search the end of the pier, and find out who he was"
+    },
+    {
+      "id": "night",
+      "type": "deduction",
+      "target": "posed",
+      "text": "Work out how he got here. Open the evidence board and join two clues"
+    },
+    {
+      "id": "nora",
+      "type": "talk",
+      "target": "nora",
+      "until": [
+        {
+          "type": "flag",
+          "id": "profile-open"
+        }
+      ],
+      "text": "Speak to the tide engineer at the hut, to the right of the pier"
+    },
+    {
+      "id": "walt",
+      "type": "talk",
+      "target": "walt",
+      "text": "Talk to the fisherman by his boat, on the left of the pier",
+      "effects": [
+        {
+          "type": "setFlag",
+          "id": "heard-walt"
+        }
+      ]
+    },
+    {
+      "id": "mina",
+      "type": "talk",
+      "target": "mina",
+      "until": [
+        {
+          "type": "clue",
+          "id": "mina-photo"
+        },
+        {
+          "type": "flag",
+          "id": "nine-nights"
+        }
+      ],
+      "text": "Talk to the woman on the sea wall, at the far left of the yard. Loud questions will not help"
+    },
+    {
+      "id": "otto",
+      "type": "talk",
+      "target": "otto",
+      "until": [
+        {
+          "type": "clue",
+          "id": "camera"
+        }
+      ],
+      "text": "Question the night watchman beside the hut. Prove where he was"
+    },
+    {
+      "id": "closed",
+      "type": "choice",
+      "text": "Answer Captain Hale",
+      "effects": [
+        {
+          "type": "setFlag",
+          "id": "looked-again"
+        },
+        {
+          "type": "setFlag",
+          "id": "otto-held"
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "Captain Hale",
+          "text": "Athani camera watchman daggara undi. Log antha abaddham. Ardharaatri ekkada unnado cheppaleka pothunnadu."
+        },
+        {
+          "speaker": "Captain Hale",
+          "text": "Ayipoyindi, Rhea. Goppa pani. Intiki vellu, nidrapo."
+        }
+      ],
+      "options": [
+        {
+          "text": "Charge Otto Pell",
+          "credits": true
+        },
+        {
+          "text": "Something is wrong"
+        }
+      ]
+    },
+    {
+      "id": "staff",
+      "type": "deduction",
+      "target": "engineer-drew",
+      "text": "Something is wrong. Look at the harbour again, and at the nine lines"
+    },
+    {
+      "id": "water",
+      "type": "deduction",
+      "target": "time-lie",
+      "text": "Prove what the water really did"
+    },
+    {
+      "id": "gate",
+      "type": "deduction",
+      "target": "gate-killed",
+      "text": "Find out what let the water in"
+    },
+    {
+      "id": "mina-again",
+      "type": "talk",
+      "target": "mina",
+      "until": [
+        {
+          "type": "clue",
+          "id": "mina-statement"
+        }
+      ],
+      "text": "Somebody knew his name. Find out who Mina told"
+    },
+    {
+      "id": "accuse",
+      "type": "accuse",
+      "text": "When you are ready, open the evidence board and name the killer"
+    }
+  ],
+  "extras": [
+    {
+      "text": "Look at the man more closely",
+      "when": [
+        {
+          "type": "flag",
+          "id": "seen-him"
+        },
+        {
+          "type": "flag",
+          "id": "face-off",
+          "not": true
+        }
+      ],
+      "done": [
+        {
+          "type": "clue",
+          "id": "watch"
+        },
+        {
+          "type": "clue",
+          "id": "hands"
+        },
+        {
+          "type": "clue",
+          "id": "recorder"
+        }
+      ]
+    },
+    {
+      "text": "Read the watchman's log, on the side of the hut",
+      "when": [
+        {
+          "type": "flag",
+          "id": "profile-open"
+        }
+      ],
+      "done": [
+        {
+          "type": "clue",
+          "id": "patrol-log"
+        },
+        {
+          "type": "detail",
+          "id": "patrol-log"
+        }
+      ]
+    },
+    {
+      "text": "Compare the photograph with the log on the board",
+      "when": [
+        {
+          "type": "clue",
+          "id": "mina-photo"
+        },
+        {
+          "type": "clue",
+          "id": "patrol-log"
+        }
+      ],
+      "done": [
+        {
+          "type": "deduction",
+          "id": "left-hut"
+        }
+      ]
+    },
+    {
+      "text": "Ask the fisherman what he heard",
+      "when": [
+        {
+          "type": "flag",
+          "id": "heard-walt"
+        },
+        {
+          "type": "clue",
+          "id": "winch"
+        }
+      ],
+      "done": [
+        {
+          "type": "flag",
+          "id": "walt-heard"
+        }
+      ]
+    },
+    {
+      "text": "Explain the flat line on the tide gauge",
+      "when": [
+        {
+          "type": "detail",
+          "id": "gauge-roll"
+        }
+      ],
+      "done": [
+        {
+          "type": "deduction",
+          "id": "winch-0405"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "text": "There is still something in the lining of his coat.",
+      "when": [
+        {
+          "type": "flag",
+          "id": "profile-open"
+        },
+        {
+          "type": "clue",
+          "id": "recorder",
+          "not": true
+        },
+        {
+          "type": "flag",
+          "id": "face-off",
+          "not": true
+        }
+      ]
+    },
+    {
+      "text": "Walt heard something last night. He is afraid to say what.",
+      "when": [
+        {
+          "type": "flag",
+          "id": "heard-walt"
+        },
+        {
+          "type": "clue",
+          "id": "winch"
+        },
+        {
+          "type": "flag",
+          "id": "walt-heard",
+          "not": true
+        }
+      ]
+    },
+    {
+      "text": "Eight dates in a notebook. Mina knew him well enough to read them.",
+      "when": [
+        {
+          "type": "flag",
+          "id": "met-mina"
+        },
+        {
+          "type": "clue",
+          "id": "notebook"
+        },
+        {
+          "type": "flag",
+          "id": "nine-nights",
+          "not": true
+        }
+      ]
+    },
+    {
+      "text": "Somebody carried a light to him at 05:31. The log does not mention it.",
+      "when": [
+        {
+          "type": "detail",
+          "id": "mina-photo"
+        },
+        {
+          "type": "deduction",
+          "id": "left-hut",
+          "not": true
+        }
+      ]
+    },
+    {
+      "text": "Mina is hiding something.",
+      "when": [
+        {
+          "type": "flag",
+          "id": "nine-nights"
+        },
+        {
+          "type": "flag",
+          "id": "mina-closed",
+          "not": true
+        },
+        {
+          "type": "clue",
+          "id": "mina-statement",
+          "not": true
+        }
+      ]
+    },
+    {
+      "text": "Mina will not talk to me any more. She is talking to Constable Lund.",
+      "when": [
+        {
+          "type": "flag",
+          "id": "looked-again"
+        },
+        {
+          "type": "flag",
+          "id": "mina-closed"
+        },
+        {
+          "type": "clue",
+          "id": "mina-statement",
+          "not": true
+        }
+      ]
+    },
+    {
+      "text": "I have seen lines like these somewhere else in this harbour.",
+      "when": [
+        {
+          "type": "flag",
+          "id": "looked-again"
+        },
+        {
+          "type": "deduction",
+          "id": "engineer-drew",
+          "not": true
+        }
+      ]
+    },
+    {
+      "text": "A page says high water was at 00:30. I have not checked it against the harbour's own gauge.",
+      "when": [
+        {
+          "type": "flag",
+          "id": "looked-again"
+        },
+        {
+          "type": "clue",
+          "id": "gauge-roll",
+          "not": true
+        }
+      ]
+    },
+    {
+      "text": "I have not looked closely enough at his watch.",
+      "when": [
+        {
+          "type": "flag",
+          "id": "looked-again"
+        },
+        {
+          "type": "detail",
+          "id": "watch",
+          "not": true
+        }
+      ]
+    },
+    {
+      "text": "Something let the sea into a dry tunnel. The panel on the quay may have a record.",
+      "when": [
+        {
+          "type": "flag",
+          "id": "looked-again"
+        },
+        {
+          "type": "clue",
+          "id": "gate-record",
+          "not": true
+        }
+      ]
+    },
+    {
+      "text": "I have not explained his hands.",
+      "when": [
+        {
+          "type": "flag",
+          "id": "looked-again"
+        },
+        {
+          "type": "deduction",
+          "id": "gate-killed",
+          "not": true
+        }
+      ]
+    }
+  ],
+  "profile": {
+    "question": "What kind of person did this?",
+    "when": [
+      {
+        "type": "flag",
+        "id": "profile-open"
+      }
+    ],
+    "last": "Same voice. Same paper cup. I am still holding it.",
+    "slots": [
+      {
+        "id": "feeling",
+        "label": "Feeling",
+        "options": [
+          {
+            "id": "hatred",
+            "text": "Hatred"
+          },
+          {
+            "id": "control",
+            "text": "Control"
+          },
+          {
+            "id": "grief",
+            "text": "Grief"
+          }
+        ],
+        "planted": {
+          "option": "hatred",
+          "speaker": "Nora Strand",
+          "quote": "Entha dwesham undali, ilaa cheyadaniki..."
+        }
+      },
+      {
+        "id": "place",
+        "label": "Place",
+        "options": [
+          {
+            "id": "outsider",
+            "text": "An outsider"
+          },
+          {
+            "id": "works-here",
+            "text": "Works here"
+          },
+          {
+            "id": "knew-him",
+            "text": "Knew him"
+          }
+        ],
+        "planted": {
+          "option": "outsider",
+          "speaker": "Nora Strand",
+          "quote": "Ikkada pani chese vaallu ilaa cheyaru."
+        }
+      },
+      {
+        "id": "lines",
+        "label": "Nine lines",
+        "options": [
+          {
+            "id": "nine-victims",
+            "text": "Nine victims",
+            "broken": [
+              {
+                "type": "flag",
+                "id": "nine-nights"
+              }
+            ]
+          },
+          {
+            "id": "nine-nights",
+            "text": "Nine nights",
+            "when": [
+              {
+                "type": "flag",
+                "id": "nine-nights"
+              }
+            ]
+          },
+          {
+            "id": "signature",
+            "text": "A signature"
+          }
+        ],
+        "planted": {
+          "option": "nine-victims",
+          "speaker": "Nora Strand",
+          "quote": "Thommidi mandi. Paapam, migatha vaallani evaru vethakaledu."
+        }
+      },
+      {
+        "id": "scene",
+        "label": "The scene is",
+        "options": [
+          {
+            "id": "message",
+            "text": "A message"
+          },
+          {
+            "id": "distraction",
+            "text": "A distraction"
+          },
+          {
+            "id": "prayer",
+            "text": "A prayer"
+          }
+        ],
+        "planted": {
+          "option": "message",
+          "speaker": "Nora Strand",
+          "quote": "Ardharaatri 12:30 ki high water. Vaadu neeti kosam wait chesadu.",
+          "fact": "Half past midnight"
+        }
+      }
+    ]
+  },
+  "alibis": {
+    "when": [
+      {
+        "type": "flag",
+        "id": "profile-open"
+      }
+    ],
+    "flips": [
+      {
+        "type": "deduction",
+        "id": "time-lie"
+      }
+    ],
+    "before": "00:30",
+    "after": "23:10",
+    "people": [
+      {
+        "person": "nora",
+        "before": "On camera in the control room",
+        "after": "Nobody saw her",
+        "safeBefore": true,
+        "safeAfter": false
+      },
+      {
+        "person": "mina",
+        "before": "Alone in the dark",
+        "after": "At her desk",
+        "safeBefore": false,
+        "safeAfter": true
+      },
+      {
+        "person": "walt",
+        "before": "On the harbour radio",
+        "after": "On the harbour radio",
+        "safeBefore": true,
+        "safeAfter": true
+      },
+      {
+        "person": "otto",
+        "before": "Alone",
+        "after": "Alone, but he has no code",
+        "safeBefore": false,
+        "safeAfter": true
+      }
+    ]
+  },
+  "credits": {
+    "suspect": "otto",
+    "seconds": 49,
+    "shot": {
+      "from": [-14, 5.5, -16],
+      "to": [13.3, 1.35, -1.9],
+      "lookFrom": [2, 1.5, 4],
+      "lookTo": [14.4, 1.05, -0.12]
+    },
+    "lines": [
+      {
+        "at": 2,
+        "seconds": 5.5,
+        "speaker": "Captain Hale",
+        "text": "Goppa pani, Rhea. City prasanthanga nidra lesthundi."
+      },
+      {
+        "at": 9.5,
+        "seconds": 5,
+        "speaker": "Otto Pell",
+        "text": "Nenu champaledu! Vinandi! Nenu athanni champaledu!"
+      },
+      {
+        "at": 17,
+        "seconds": 4.5,
+        "speaker": "Captain Hale",
+        "text": "Ika nidrapo, Detective."
+      }
+    ],
+    "roll": [
+      {
+        "title": "The Ninth Line",
+        "names": [
+          "Port Verity, 05:55"
+        ]
+      },
+      {
+        "title": "Detective",
+        "names": [
+          "Rhea Kade"
+        ]
+      },
+      {
+        "title": "Captain",
+        "names": [
+          "Hale"
+        ]
+      },
+      {
+        "title": "First officer",
+        "names": [
+          "Bea Lund"
+        ]
+      },
+      {
+        "title": "The fisherman",
+        "names": [
+          "Walt Dekker"
+        ]
+      },
+      {
+        "title": "The photographer",
+        "names": [
+          "Mina Voss"
+        ]
+      },
+      {
+        "title": "The tide engineer",
+        "names": [
+          "Nora Strand"
+        ]
+      },
+      {
+        "title": "Charged with murder",
+        "names": [
+          "Otto Pell"
+        ]
+      },
+      {
+        "title": "In memory of",
+        "names": [
+          "Ilan Mercer"
+        ]
+      }
+    ],
+    "prompt": {
+      "at": 28,
+      "text": "Look again"
+    },
+    "back": {
+      "text": "Aagandi.",
+      "position": [
+        11.4,
+        0.05,
+        2.6
+      ],
+      "facing": -0.86
+    }
+  }
+}

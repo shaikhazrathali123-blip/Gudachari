@@ -1,0 +1,76 @@
+[
+  {
+    "id": "not-the-pier",
+    "title": "He did not die at the pier",
+    "text": "He fought his way along rough concrete, and Pier 9 has none. He was somewhere else when the water took him, and it carried him here.",
+    "links": [
+      "concrete-dust",
+      "knuckles"
+    ],
+    "hint": "Two marks on the body came from the same kind of place, and it was not this one."
+  },
+  {
+    "id": "cut-here",
+    "title": "The camera was cut free here",
+    "text": "The silt got into the strap before the blade did. He was already dead when someone cut the camera away, and it was gone before Walt reached him.",
+    "links": [
+      "strap",
+      "walt-statement"
+    ],
+    "details": [
+      "strap"
+    ],
+    "hint": "Ask the man who pulled him out what was on the end of that strap."
+  },
+  {
+    "id": "left-hut",
+    "title": "The watchman left his hut",
+    "text": "At 05:31 there was a light beside the body. Otto's log puts him in his hut, but he writes his entries before the hour comes. The log proves nothing.",
+    "links": [
+      "mina-photo",
+      "patrol-log"
+    ],
+    "details": [
+      "mina-photo",
+      "patrol-log"
+    ],
+    "hint": "One of these gives a time. The other was written by a man who fills in the future."
+  },
+  {
+    "id": "wrong-table",
+    "title": "The tide table is wrong",
+    "text": "The harbour measured high water at 23:50. The table says 00:30. Forty minutes is a long time to be wrong about the only thing you do.",
+    "links": [
+      "tide-table",
+      "gauge-roll"
+    ],
+    "hint": "Two pieces of paper describe the same tide."
+  },
+  {
+    "id": "before-midnight",
+    "title": "He died before midnight",
+    "text": "The gate opened at 23:10 and his watch stopped at 23:18. He was in the tunnel when the water came. Anything anyone was doing at half past midnight does not matter.",
+    "links": [
+      "watch",
+      "gate-record"
+    ],
+    "details": [
+      "watch"
+    ],
+    "hint": "The gate opened. What stopped eight minutes later?"
+  },
+  {
+    "id": "why-killed",
+    "title": "Why he was killed",
+    "text": "On eight wet nights the tunnel should have been full, and it was dry. Somebody was paid to keep the gate shut. On the ninth night he took their picture.",
+    "links": [
+      "notebook",
+      "camera"
+    ],
+    "details": [
+      "notebook",
+      "camera"
+    ],
+    "hint": "His notes say what was wrong. His last picture shows who gained."
+  }
+]

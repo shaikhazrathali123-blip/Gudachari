@@ -9,7 +9,7 @@ export const PLAYER = {
   /** Half the straight part of the capsule. Total height is 2 × (halfHeight + radius). */
   standHalfHeight: 0.55,
   crouchHalfHeight: 0.2,
-  walkSpeed: 2.2,
+  walkSpeed: 1.9,
   sprintSpeed: 5.2,
   crouchSpeed: 1.2,
   acceleration: 22,
@@ -20,6 +20,9 @@ export const PLAYER = {
   stepHeight: 0.3,
 } as const;
 
+/** The quickest walk that can be chosen in the settings. Guards hear anything over 3.5 as running. */
+export const FASTEST_WALK = 3;
+
 /** Below this the player has left the level and is put back at the start. The tunnel floors are at -8. */
 export const KILL_HEIGHT = -20;
 
@@ -29,6 +32,8 @@ export interface PlayerInput {
   z: number;
   sprint: boolean;
   crouch: boolean;
+  /** Metres per second, when it is not the usual walk. */
+  walkSpeed?: number;
 }
 
 /**
@@ -93,7 +98,7 @@ export class PlayerSim {
     const dt = TIME_STEP;
     this.updateCrouch(input.crouch);
 
-    const top = this.crouching ? PLAYER.crouchSpeed : input.sprint ? PLAYER.sprintSpeed : PLAYER.walkSpeed;
+    const top = this.crouching ? PLAYER.crouchSpeed : input.sprint ? PLAYER.sprintSpeed : (input.walkSpeed ?? PLAYER.walkSpeed);
     const dx = input.x * top - this.vx;
     const dz = input.z * top - this.vz;
     const gap = Math.hypot(dx, dz);

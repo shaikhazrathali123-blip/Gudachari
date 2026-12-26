@@ -2,30 +2,43 @@
 
 import { Canvas, useThree } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
-import { Fragment, Suspense, useEffect, useRef, useState } from 'react';
-import { PCFShadowMap } from 'three';
+import { type CSSProperties, Fragment, Suspense, useEffect, useRef, useState } from 'react';
+import { DefaultLoadingManager, PCFShadowMap } from 'three';
+import { CASES } from '@/content';
+import { CinematicCamera, compileForCamera } from './core/CinematicCamera';
 import { AutoResolution, FrameCap, FrameStats } from './core/FrameStats';
+import { startEventSounds } from './core/eventSounds';
+import { retryFromCheckpoint, trackCheckpoints } from './core/failure';
 import { InputManager } from './core/input';
+import { goSideways } from './core/screen';
 import { session } from './core/session';
 import { life } from './ai/life';
 import { carDoor, unlockSound } from './core/sound';
 import type { Save } from './core/saves';
 import { isLive, useGame, useSettings } from './core/store';
 import { CaseWorld } from './missions/CaseWorld';
-import { enterWorld, leaveCase, saveNow, startAutosave, startCase, toTitle, useCase } from './missions/caseStore';
+import { enterWorld, leaveCase, saveNow, startAutosave, startCase, toTitle, useCase, waitingPanel } from './missions/caseStore';
 import { Player } from './player/Player';
+import { preloadPerson } from './player/RealPerson';
 import { TIME_STEP } from './player/playerSim';
 import { BoardPanel } from './ui/BoardPanel';
+import { ChoicePanel } from './ui/ChoicePanel';
+import { CreditsPanel } from './ui/CreditsPanel';
 import { DebugPanel } from './ui/DebugPanel';
+import { FaceoffPanel } from './ui/FaceoffPanel';
+import { FailedPanel } from './ui/FailedPanel';
 import { Hud } from './ui/Hud';
 import { InspectPanel } from './ui/InspectPanel';
 import { EndingPanel, IntroPanel } from './ui/IntroPanel';
 import { LoadingScreen, Message } from './ui/LoadingScreen';
+import { loading } from './ui/loadingProgress';
 import { MapPanel } from './ui/MapPanel';
+import { OpeningPanel } from './ui/OpeningPanel';
 import { PauseMenu } from './ui/PauseMenu';
 import { StartScreen } from './ui/StartScreen';
 import { TalkPanel } from './ui/TalkPanel';
 import { TouchControls } from './ui/TouchControls';
+import { TurnPhone } from './ui/TurnPhone';
 import { Car } from './vehicles/Car';
 import { CityView } from './world/CityView';
 import { Lighting } from './world/Lighting';
@@ -33,6 +46,10 @@ import { LEVELS } from './world/levels';
 import { PierView } from './world/PierView';
 import { Soundscape } from './world/Soundscape';
 import { TestAreaView } from './world/TestAreaView';
+
+DefaultLoadingManager.onProgress = (_, done, total) => {
+  loading.value = Math.max(loading.value, done / Math.max(total, 1));
+};
 
 function hasWebGL2(): boolean {
   try {
@@ -55,14 +72,14 @@ function toggleCar() {
   if (!car || !player) return;
   if (!driving) {
     session.car = car;
-    carDoor();
+    carDoor(true);
     set({ driving: true, target: null });
     useCase.getState().dispatch({ type: 'depart' });
     return;
   }
   const place = car.exit();
   if (!place) return;
-  carDoor();
+  carDoor(false);
   set({ driving: false, target: null });
   player.stand(place, car.yaw);
 }
@@ -72,8 +89,10 @@ function Ready() {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
     // Prepares every shader now, so nothing stutters the first time it comes into view.
-    gl.compile(scene, camera);
+    compileForCamera(gl, scene, camera);
     enterWorld();
+    // The title screen is up, so fetch the people of the missions while the player reads it.
+    for (const { characters } of Object.values(CASES)) for (const c of Object.values(characters)) if (c.model) preloadPerson(c.model);
     return () => useGame.getState().set({ phase: 'loading' });
   }, [gl, scene, camera]);
   return null;
@@ -86,6 +105,7 @@ export default function Game() {
   const touch = useGame((s) => s.touch);
   const dpr = useGame((s) => s.dpr);
   const lightGraphics = useSettings((s) => s.lightGraphics);
+  const buttonSize = useSettings((s) => s.buttonSize);
   const inspecting = useGame((s) => s.inspecting);
   const content = useCase((s) => s.content);
   const level = LEVELS[useGame((s) => s.level)];
@@ -117,16 +137,27 @@ export default function Game() {
 
   const start = (mission: string, save: Save | null) => {
     unlockSound();
+    if (useGame.getState().touch) void goSideways();
     if (startCase(mission, save)) void captureMouse();
   };
 
   /** Goes back to the world. A question left half-way can be picked up again later. */
   const closePanel = () => {
     const { panel: open } = useGame.getState();
-    if (open === null || open === 'ending') return;
+    if (open === null || open === 'ending' || open === 'failed') return;
+    if (open === 'opening') return useGame.getState().set({ panel: 'intro' });
+    if (open === 'choice' && waitingPanel()) return;
+    if (open === 'credits' && waitingPanel()) return;
     // Set first, so ending the conversation does not close the screen a second time.
     useGame.getState().set({ panel: null, inspecting: null });
     if (useCase.getState().state.talk) useCase.getState().dispatch({ type: 'leave' });
+    const next = waitingPanel();
+    if (next) return useGame.getState().set({ panel: next, target: null });
+    void captureMouse();
+  };
+
+  const retry = () => {
+    retryFromCheckpoint();
     void captureMouse();
   };
 
@@ -142,6 +173,8 @@ export default function Game() {
     else if (target.kind === 'clue') {
       dispatch({ type: 'collect', clue: target.id });
       useGame.getState().set({ panel: 'inspect', inspecting: target.id, target: null });
+    } else if (useCase.getState().state.faceoff?.person === target.id) {
+      useGame.getState().set({ panel: 'faceoff', target: null });
     } else {
       dispatch({ type: 'talk', person: target.id });
       if (useCase.getState().state.talk) useGame.getState().set({ panel: 'talk', target: null });
@@ -151,8 +184,10 @@ export default function Game() {
   const [input] = useState(
     () =>
       new InputManager({
+        onAuto: (auto) => useGame.getState().set({ auto }),
         bindings: () => useSettings.getState().bindings,
         active: isLive,
+        driving: () => useGame.getState().driving,
         onAction: (action) => {
           const { phase: now, debug } = useGame.getState();
           if (action === 'debug') return useGame.getState().set({ debug: !debug });
@@ -191,6 +226,8 @@ export default function Game() {
     window.addEventListener('pointerdown', onTouch, { capture: true });
     window.addEventListener('keydown', onKey, { capture: true });
     const stopAutosave = startAutosave();
+    const stopCheckpoints = trackCheckpoints();
+    const stopSounds = startEventSounds();
     const stopGame = useGame.subscribe((now, before) => {
       if (now.panel === before.panel && now.phase === before.phase) return;
       // Keys held when a screen opens must not still be held when it closes.
@@ -200,13 +237,21 @@ export default function Game() {
     const stopCase = useCase.subscribe((now, before) => {
       const { panel: open } = useGame.getState();
       if (now.state.outcome && !before.state.outcome) useGame.getState().set({ panel: 'ending' });
+      else if (now.state.credits && !before.state.credits) useGame.getState().set({ panel: 'credits' });
       else if (open === 'talk' && !now.state.talk) closePanel();
+      else if (open === 'choice' && !waitingPanel()) closePanel();
+      else if (open === 'credits' && !waitingPanel()) closePanel();
+      // Naming the killer is not the end. Now Rhea has to walk up to her.
+      else if (open === 'board' && now.state.faceoff && !before.state.faceoff) closePanel();
+      else if (open === null && now.state !== before.state && waitingPanel()) useGame.getState().set({ panel: waitingPanel(), target: null });
     });
     document.addEventListener('pointerlockchange', onLock);
     document.addEventListener('visibilitychange', onHide);
     return () => {
       detach();
       stopAutosave();
+      stopCheckpoints();
+      stopSounds();
       stopGame();
       stopCase();
       leaveCase();
@@ -226,7 +271,7 @@ export default function Game() {
   }
 
   return (
-    <main className={touch ? 'game touch' : 'game'}>
+    <main className={touch ? 'game touch' : 'game'} style={{ '--size': buttonSize } as CSSProperties}>
       <div
         ref={surface}
         className="surface"
@@ -258,13 +303,15 @@ export default function Game() {
             </Suspense>
           </Fragment>
           <FrameStats />
-          {!cap && <AutoResolution max={lightGraphics ? 1.25 : 1.5} />}
+          <CinematicCamera />
+          {/* Full graphics never go below one pixel per screen pixel, because the picture turns blurry. */}
+          {!cap && <AutoResolution min={lightGraphics ? 0.55 : 1} max={lightGraphics ? 1.25 : 1.5} />}
           {cap && <FrameCap fps={cap} />}
         </Canvas>
       </div>
 
       <DebugPanel />
-      {phase === 'loading' && <LoadingScreen />}
+      {phase === 'loading' && <LoadingScreen last />}
       {phase === 'ready' && <StartScreen onStart={start} />}
       {live && touch && (
         <TouchControls
@@ -276,6 +323,10 @@ export default function Game() {
         />
       )}
       {live && <Hud />}
+      {phase === 'playing' && panel === 'opening' && <OpeningPanel onClose={closePanel} />}
+      {phase === 'playing' && panel === 'choice' && <ChoicePanel />}
+      {phase === 'playing' && panel === 'credits' && <CreditsPanel />}
+      {phase === 'playing' && panel === 'faceoff' && <FaceoffPanel onClose={closePanel} />}
       {phase === 'playing' && panel === 'intro' && <IntroPanel onClose={closePanel} />}
       {phase === 'playing' && panel === 'inspect' && inspecting && content && (
         <InspectPanel key={inspecting} clue={content.clues[inspecting]!} onClose={closePanel} />
@@ -288,10 +339,12 @@ export default function Game() {
         />
       )}
       {phase === 'playing' && panel === 'map' && <MapPanel onClose={closePanel} />}
+      {phase === 'playing' && panel === 'failed' && <FailedPanel onRetry={retry} />}
       {phase === 'playing' && panel === 'ending' && content && (
         <EndingPanel onLeave={toTitle} onRestart={() => start(content.mission.id, null)} />
       )}
       {phase === 'paused' && <PauseMenu onResume={play} />}
+      {touch && phase !== 'loading' && <TurnPhone />}
     </main>
   );
 }

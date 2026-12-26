@@ -1,0 +1,392 @@
+{
+  "id": "m01-low-water",
+  "title": "Low Water",
+  "level": "pier-9",
+  "intro": "Port Verity, 05:55. It has rained all night. A fisherman has found a man in the water under Pier 9, and Captain Hale wants it dealt with before breakfast.",
+  "radio": [
+    {
+      "speaker": "Captain Hale",
+      "text": "Kade, nenu Hale. Pier 9 daggara oka fisherman neellalonchi oka manishini bayataki laagadu.",
+      "seconds": 5
+    },
+    {
+      "speaker": "Rhea Kade",
+      "text": "Rendu veedhula dooram lo unna. Peru telisinda?",
+      "seconds": 3.5
+    },
+    {
+      "speaker": "Captain Hale",
+      "text": "Inka ledu. Choosthe munigi chanipoyinattu undi. Ilaanti raatri ilaantivi jaruguthayi.",
+      "seconds": 5
+    },
+    {
+      "speaker": "Captain Hale",
+      "text": "Fisherman tho matladi, scene antha chudu. City vaallu tide engineer Nora Strand ni pampincharu. Times vishayam lo aame help chesthundi.",
+      "seconds": 7
+    },
+    {
+      "speaker": "Captain Hale",
+      "text": "Inka Rhea, simple ga unchu. Neellallo dorikina prathi body mystery kaadu.",
+      "seconds": 5
+    },
+    {
+      "speaker": "Rhea Kade",
+      "text": "Sare, copy.",
+      "seconds": 2.5
+    }
+  ],
+  "zones": {
+    "pier-9": {
+      "x": 0,
+      "z": 18,
+      "radius": 15
+    }
+  },
+  "clues": [
+    "press-card",
+    "watch",
+    "notebook",
+    "knuckles",
+    "concrete-dust",
+    "strap",
+    "walt-statement",
+    "mina-photo",
+    "tide-table",
+    "gauge-roll",
+    "gate-record",
+    "patrol-log",
+    "camera",
+    "otto-statement"
+  ],
+  "deductions": [
+    "not-the-pier",
+    "cut-here",
+    "left-hut",
+    "wrong-table",
+    "before-midnight",
+    "why-killed"
+  ],
+  "characters": [
+    "walt",
+    "nora",
+    "mina",
+    "otto",
+    "lund",
+    "officer"
+  ],
+  "suspects": [
+    "walt",
+    "mina",
+    "otto",
+    "nora"
+  ],
+  "props": [
+    {
+      "model": "body",
+      "position": [
+        0.4,
+        0,
+        -36
+      ],
+      "rotation": 0
+    },
+    {
+      "model": "marker",
+      "position": [
+        1.55,
+        0,
+        -36.55
+      ],
+      "rotation": 0.3
+    },
+    {
+      "model": "marker",
+      "position": [
+        -0.75,
+        0,
+        -35.45
+      ],
+      "rotation": 0.3
+    },
+    {
+      "model": "marker",
+      "position": [
+        1.75,
+        0,
+        -38.55
+      ],
+      "rotation": 0.3
+    },
+    {
+      "model": "marker",
+      "position": [
+        -2.05,
+        0,
+        -38.35
+      ],
+      "rotation": 0.3
+    },
+    {
+      "model": "marker",
+      "position": [
+        3.2,
+        0,
+        -33.5
+      ],
+      "rotation": 0.3
+    },
+    {
+      "model": "marker",
+      "position": [
+        -0.05,
+        0,
+        -37.95
+      ],
+      "rotation": 0.3
+    },
+    {
+      "model": "gauge-box",
+      "position": [
+        3.5,
+        0,
+        -61.5
+      ],
+      "rotation": 0
+    },
+    {
+      "model": "gate-panel",
+      "position": [
+        12.6,
+        0,
+        0.66
+      ],
+      "rotation": 0
+    },
+    {
+      "model": "bucket",
+      "position": [
+        19.1,
+        0,
+        4.75
+      ],
+      "rotation": 0,
+      "when": [
+        {
+          "type": "flag",
+          "id": "bucket-moved",
+          "not": true
+        }
+      ]
+    },
+    {
+      "model": "bucket",
+      "position": [
+        17.4,
+        0,
+        1.55
+      ],
+      "rotation": 0.8,
+      "when": [
+        {
+          "type": "flag",
+          "id": "bucket-moved"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "drive",
+      "type": "reach",
+      "target": "pier-9",
+      "text": "Drive to Pier 9"
+    },
+    {
+      "id": "fisherman",
+      "type": "talk",
+      "target": "walt",
+      "text": "Talk to the fisherman by his boat, on the left of the pier",
+      "effects": [
+        {
+          "type": "setFlag",
+          "id": "heard-walt"
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "type": "collect",
+      "required": [
+        "press-card"
+      ],
+      "optional": [
+        "watch",
+        "notebook",
+        "knuckles",
+        "concrete-dust",
+        "strap"
+      ],
+      "text": "Search inside the police tape and find out who he was"
+    },
+    {
+      "id": "mina",
+      "type": "talk",
+      "target": "mina",
+      "until": [
+        {
+          "type": "clue",
+          "id": "mina-photo"
+        }
+      ],
+      "text": "Talk to the woman on the sea wall, at the far left of the yard. Find out why she is here"
+    },
+    {
+      "id": "nora",
+      "type": "talk",
+      "target": "nora",
+      "until": [
+        {
+          "type": "clue",
+          "id": "tide-table"
+        }
+      ],
+      "text": "Speak to Nora Strand, the tide engineer, at the hut to the right of the pier. Ask her about high water"
+    },
+    {
+      "id": "otto",
+      "type": "talk",
+      "target": "otto",
+      "text": "Question the night watchman beside the hut"
+    },
+    {
+      "id": "accuse",
+      "type": "accuse",
+      "text": "When you are ready, open the evidence board and name the killer"
+    }
+  ],
+  "extras": [
+    {
+      "text": "Search the rest of the scene",
+      "when": [
+        {
+          "type": "flag",
+          "id": "heard-walt"
+        }
+      ],
+      "done": [
+        {
+          "type": "clue",
+          "id": "press-card"
+        },
+        {
+          "type": "clue",
+          "id": "watch"
+        },
+        {
+          "type": "clue",
+          "id": "notebook"
+        },
+        {
+          "type": "clue",
+          "id": "knuckles"
+        },
+        {
+          "type": "clue",
+          "id": "concrete-dust"
+        },
+        {
+          "type": "clue",
+          "id": "strap"
+        }
+      ]
+    },
+    {
+      "text": "Turn the watch over and read the time",
+      "when": [
+        {
+          "type": "clue",
+          "id": "watch"
+        }
+      ],
+      "done": [
+        {
+          "type": "detail",
+          "id": "watch"
+        }
+      ]
+    },
+    {
+      "text": "Look for anything that recorded last night's water",
+      "when": [
+        {
+          "type": "clue",
+          "id": "tide-table"
+        }
+      ],
+      "done": [
+        {
+          "type": "clue",
+          "id": "gauge-roll"
+        },
+        {
+          "type": "clue",
+          "id": "gate-record"
+        }
+      ]
+    },
+    {
+      "text": "Join two clues on the evidence board",
+      "when": [
+        {
+          "type": "clue",
+          "id": "knuckles"
+        },
+        {
+          "type": "clue",
+          "id": "concrete-dust"
+        }
+      ],
+      "done": [
+        {
+          "type": "deduction",
+          "id": "not-the-pier"
+        }
+      ]
+    },
+    {
+      "text": "Ask Nora about the storm gate",
+      "when": [
+        {
+          "type": "clue",
+          "id": "gate-record"
+        },
+        {
+          "type": "clue",
+          "id": "tide-table"
+        }
+      ],
+      "done": [
+        {
+          "type": "flag",
+          "id": "asked-nora"
+        }
+      ]
+    },
+    {
+      "text": "See what is in the ash bucket behind the hut",
+      "when": [
+        {
+          "type": "flag",
+          "id": "bucket-moved"
+        }
+      ],
+      "done": [
+        {
+          "type": "clue",
+          "id": "camera"
+        }
+      ]
+    }
+  ],
+  "question": "Who killed Ilan Mercer?"
+}

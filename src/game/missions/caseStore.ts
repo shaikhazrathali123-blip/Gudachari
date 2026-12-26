@@ -6,7 +6,7 @@ import { SAVE_VERSION, type Save, type WorldSnapshot, writeSave } from '../core/
 import { LEVELS } from '../world/levels';
 import { isLive, useGame } from '../core/store';
 import { type CaseState, newCaseState } from './caseState';
-import { type CaseEvent, reduce } from './engine';
+import { type CaseEvent, currentObjective, reduce } from './engine';
 
 interface CaseStore {
   /** Goes up each time a case is started or loaded, so the world is rebuilt. */
@@ -68,8 +68,16 @@ function goTo(level: LevelId): void {
 }
 
 function openPanel(saved: boolean) {
-  const { state } = useCase.getState();
-  return state.outcome ? 'ending' : state.talk ? 'talk' : saved ? null : 'intro';
+  const { state, content } = useCase.getState();
+  return waitingPanel() ?? (state.talk ? 'talk' : saved ? null : content?.mission.opening.length ? 'opening' : 'intro');
+}
+
+/** A screen the player cannot walk away from, if there is one. */
+export function waitingPanel() {
+  const { content, state } = useCase.getState();
+  if (state.outcome) return 'ending';
+  if (state.credits) return 'credits';
+  return content && currentObjective(content, state)?.type === 'choice' ? 'choice' : null;
 }
 
 /** Puts everything in position and shows it. Called when a place has finished loading. */

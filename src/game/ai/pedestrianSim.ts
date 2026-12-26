@@ -1,5 +1,6 @@
-import { EDGES, NODES, PAVEMENT, ROAD_HALF, heightAt } from '../world/city';
+import { EDGES, LAMPS, NODES, PAVEMENT, ROAD_HALF, heightAt } from '../world/city';
 import { type LifePerson, MAX_PEDESTRIANS, type Mood, Ticker } from './life';
+import { type Look, newLook, restyle } from './pedestrianLook';
 
 /** From the middle of the road to the line people walk along. Lamps stand at 6.4. */
 export const WALK_LINE = 6.9;
@@ -12,6 +13,14 @@ const STEP_OUT = PAVEMENT - WALK_LINE - 0.25;
 /** Cars slower than this frighten nobody, in metres per second. */
 const FAST = 5;
 const DECISIONS = 7;
+/** Room people like to have between their middles, and between them and a lamp post, in metres. */
+const ROOM = 0.8;
+const LAMP_ROOM = 0.45;
+/** How far ahead people look for somebody in their way. */
+const LOOK_AHEAD = 5;
+/** Lines across the pavement that a person chooses between when somebody is in the way. */
+const LINES = 13;
+const cost = new Float64Array(LINES);
 
 export interface Danger {
   x: number;
@@ -76,6 +85,18 @@ export class Pedestrian implements LifePerson {
   /** Metres off the walking line, to the right of the direction walked. */
   side = 0;
   sideWanted = 0;
+  /** Speed sideways, and in all directions together, which is what the legs follow. */
+  slip = 0;
+  gait = 0;
+  /** From 0 to 1: which part of the pavement this person likes. */
+  habit = 0.5;
+  /** Fastest walk that does not bump into somebody ahead. */
+  cap = Infinity;
+  /** Seconds held up by somebody. Below 0, they are not held up by anybody for that long. */
+  held = 0;
+  /** Set when the player is so close that they step aside faster. */
+  hurried = false;
+  readonly look: Look = newLook();
   pace = 1.3;
   /** Seconds left of standing still, of running, and since being hurt or arrested. */
   rest = 0;
@@ -88,7 +109,7 @@ export class Pedestrian implements LifePerson {
 
   readonly push = (dx: number, dz: number): void => {
     if (!this.active) return;
-    this.along = clamp(this.along + dx * this.ux + dz * this.uz, 0, this.length);
+    this.along = clamp(this.along + dx * this.ux + dz * this.uz, Math.min(0, this.along), this.length);
     this.side += -dx * this.uz + dz * this.ux;
     this.limitSide();
     this.place();
@@ -104,7 +125,7 @@ export class Pedestrian implements LifePerson {
 
   private stop(mood: Mood): void {
     this.mood = mood;
-    this.speed = this.fright = this.out = 0;
+    this.speed = this.slip = this.gait = this.fright = this.out = 0;
   }
 
   /** Works out the stretch between the two corners. */
@@ -129,11 +150,13 @@ export class Pedestrian implements LifePerson {
   }
 
   limitSide(): void {
-    if (this.crossing) this.side = clamp(this.side, -1, 1);
-    else {
-      const out = this.outward();
-      this.side = out * clamp(this.side * out, -STEP_IN, STEP_OUT);
-    }
+    const out = this.outward();
+    this.side = out * clamp(this.side * out, -STEP_IN, STEP_OUT);
+  }
+
+  /** The line this person walks along when nobody is in the way. People keep to the right. */
+  lane(): number {
+    return this.outward() > 0 ? 0.2 + this.habit * 0.2 : 0.2 - this.habit * 0.2;
   }
 
   turnBack(): void {
@@ -145,6 +168,7 @@ export class Pedestrian implements LifePerson {
     this.along = this.length - this.along;
     this.side = -this.side;
     this.sideWanted = -this.sideWanted;
+    this.slip = -this.slip;
     this.measure();
   }
 
@@ -162,19 +186,27 @@ export class PedestrianSim {
   readonly people: readonly Pedestrian[];
   private readonly ticker = new Ticker(DECISIONS, 1);
   private heard: number;
+  /** The player on foot, with the speed worked out from the last decision. */
+  private readonly walker = { on: false, x: 0, y: 0, z: 0, vx: 0, vz: 0 };
 
   constructor(private readonly random: () => number = Math.random, heard = 0, count = MAX_PEDESTRIANS) {
     this.heard = heard;
     this.people = Array.from({ length: Math.min(count, MAX_PEDESTRIANS) }, (_, i) => new Pedestrian(`pedestrian-${i}`));
   }
 
-  /** `cars` may be longer than `carCount`, so that one list can be used again every frame. */
+  /**
+   * `cars` may be longer than `carCount`, so that one list can be used again every frame.
+   * `py` is the height of the player's feet when on foot, and null when there is no body to step aside for.
+   */
   update(
     dt: number, px: number, pz: number,
     cars: readonly Danger[], carCount: number,
     noise: { n: number; x: number; y: number; z: number; radius: number },
+    py: number | null = null,
   ): void {
-    if (this.ticker.ready(dt) > 0) {
+    const passed = this.ticker.ready(dt);
+    if (passed > 0) {
+      this.follow(px, py, pz, passed);
       const loud = noise.n !== this.heard;
       this.heard = noise.n;
       for (const p of this.people) {
@@ -182,7 +214,9 @@ export class PedestrianSim {
         if (!p.active) this.spawn(p, px, pz);
         else if (p.mood === 'calm' || p.mood === 'fleeing') {
           if (loud && Math.hypot(p.x - noise.x, p.y - noise.y, p.z - noise.z) < noise.radius) p.scare(noise.x, noise.z, 6 + this.random() * 4);
-          this.watchCars(p, cars, carCount);
+          p.cap = Infinity;
+          p.hurried = false;
+          if (!this.watchCars(p, cars, carCount)) this.giveWay(p, passed);
         }
       }
     }
@@ -209,25 +243,100 @@ export class PedestrianSim {
       to.sz = east ? side : -1;
       p.measure();
       p.along = this.random() * p.length;
-      p.side = p.sideWanted = 0;
+      p.habit = this.random();
       if (this.random() < 0.5) p.turnBack();
+      p.side = p.sideWanted = p.lane();
       p.place();
       const away = Math.hypot(p.x - px, p.z - pz);
       if (away < SPAWN_NEAR || away > SPAWN_FAR) continue;
       p.active = true;
       p.life++;
       p.mood = 'calm';
-      p.pace = 1 + this.random() * 0.75;
-      p.speed = p.rest = p.fright = p.out = p.fall = 0;
+      p.pace = 0.95 + this.random() * 0.85;
+      p.speed = p.slip = p.gait = p.rest = p.fright = p.out = p.fall = p.held = 0;
+      p.cap = Infinity;
+      restyle(p.look, this.random);
       p.stride = this.random() * 6;
       p.yaw = Math.atan2(-p.ux, -p.uz);
       return;
     }
   }
 
-  /** Steps out of the way of a fast car that is about to pass too close. */
-  private watchCars(p: Pedestrian, cars: readonly Danger[], count: number): void {
-    p.sideWanted = 0;
+  private follow(x: number, y: number | null, z: number, passed: number): void {
+    const w = this.walker;
+    const vx = (x - w.x) / passed;
+    const vz = (z - w.z) / passed;
+    // Faster than a sprint means the player was moved, or was not on foot a moment ago.
+    const real = w.on && Math.hypot(vx, vz) < 7;
+    w.vx = real ? vx : 0;
+    w.vz = real ? vz : 0;
+    w.on = y !== null;
+    w.x = x;
+    w.y = y ?? 0;
+    w.z = z;
+  }
+
+  /** Chooses the best line across the pavement, past other people, the player and lamp posts. */
+  private giveWay(p: Pedestrian, passed: number): void {
+    const lane = p.lane();
+    const low = p.outward() > 0 ? -STEP_IN : -STEP_OUT;
+    const gap = (STEP_IN + STEP_OUT) / (LINES - 1);
+    for (let k = 0; k < LINES; k++) {
+      const line = low + k * gap;
+      // A little dearer to the left, so that two people face to face choose different sides.
+      cost[k] = Math.abs(line - lane) * 0.4 + Math.abs(line - p.side) * 0.25 + Math.abs(line - p.sideWanted) * 0.15 - line * 0.12;
+    }
+    let inWay = false;
+    for (const o of this.people) {
+      if (o === p || !o.active || Math.abs(o.y - p.y) > 2) continue;
+      if (this.avoid(p, low, gap, o.x, o.z, o.ux * o.speed, o.uz * o.speed, ROOM)) inWay = true;
+    }
+    const w = this.walker;
+    if (w.on && Math.abs(w.y - p.y) < 2 && this.avoid(p, low, gap, w.x, w.z, w.vx, w.vz, ROOM)) {
+      inWay = true;
+      p.hurried = Math.hypot(w.x - p.x, w.z - p.z) < 1.5;
+    }
+    for (const l of LAMPS) {
+      if (Math.abs(l.x - p.x) < LOOK_AHEAD && Math.abs(l.z - p.z) < LOOK_AHEAD && this.avoid(p, low, gap, l.x, l.z, 0, 0, LAMP_ROOM)) inWay = true;
+    }
+    if (!inWay) p.sideWanted = lane;
+    else {
+      let best = 0;
+      for (let k = 1; k < LINES; k++) if (cost[k]! < cost[best]!) best = k;
+      p.sideWanted = low + best * gap;
+    }
+    if (p.held < 0) p.held = Math.min(0, p.held + passed);
+    else if (p.cap < 0.3 && p.rest === 0) p.held += passed;
+    else p.held = 0;
+    if (p.held > 2.5) {
+      // No way past, so walk the other way.
+      p.turnBack();
+      p.held = -2;
+    }
+  }
+
+  /** Makes the lines that pass too close to something dearer. False when it is not in the way at all. */
+  private avoid(p: Pedestrian, low: number, gap: number, x: number, z: number, vx: number, vz: number, room: number): boolean {
+    const dx = x - p.x;
+    const dz = z - p.z;
+    const ahead = dx * p.ux + dz * p.uz;
+    if (ahead < -0.7 || ahead > LOOK_AHEAD) return false;
+    const across = -dx * p.uz + dz * p.ux;
+    const along = vx * p.ux + vz * p.uz;
+    const closing = p.speed - along;
+    // Somebody ahead who is just as fast is not in the way.
+    if (ahead > 1.2 && closing < 0.15 && p.speed > 0.3) return false;
+    const time = closing > 0.15 ? clamp(ahead / closing, 0, 2) : 0;
+    const line = p.side + across + (-vx * p.uz + vz * p.ux) * time;
+    if (line < low - room || line > low + gap * (LINES - 1) + room) return false;
+    const weight = 4 * (1 - Math.max(0, ahead) / (LOOK_AHEAD * 1.4));
+    for (let k = 0; k < LINES; k++) cost[k]! += Math.max(0, 1 - Math.abs(low + k * gap - line) / room) * weight;
+    if (room === ROOM && ahead > 0 && ahead < 1.1 && Math.abs(across) < 0.5) p.cap = Math.min(p.cap, Math.max(0, along));
+    return true;
+  }
+
+  /** Steps out of the way of a fast car that is about to pass too close. True when there is one. */
+  private watchCars(p: Pedestrian, cars: readonly Danger[], count: number): boolean {
     for (let i = 0; i < count; i++) {
       const c = cars[i]!;
       const speed = Math.abs(c.speed);
@@ -248,8 +357,9 @@ export class PedestrianSim {
       // Scare may have turned them round, which swaps left and right.
       const now = (-fz * s * -p.uz + fx * s * p.ux) * 3;
       p.sideWanted = Math.abs(step) > 0.5 ? now : p.outward() * STEP_OUT;
-      return;
+      return true;
     }
+    return false;
   }
 
   private move(p: Pedestrian, dt: number, cars: readonly Danger[], count: number): void {
@@ -265,19 +375,24 @@ export class PedestrianSim {
     }
     const running = p.mood === 'fleeing';
     p.rest = Math.max(0, p.rest - dt);
-    const wanted = running ? 3.2 + p.pace : p.rest > 0 ? 0 : p.pace;
-    p.speed += (wanted - p.speed) * Math.min(1, dt * 6);
+    const wanted = running ? 3.2 + p.pace : p.rest > 0 ? 0 : p.held < 0 ? p.pace : Math.min(p.pace, p.cap);
+    const ease = 1 - Math.exp(-dt * 6);
+    p.speed += (wanted - p.speed) * ease;
     p.along += p.speed * dt;
-    const step = (running ? 3.5 : 1) * dt;
-    p.side += clamp(p.sideWanted - p.side, -step, step);
+    const quick = running ? 3.5 : p.hurried ? 1.6 : 0.9;
+    p.slip += (clamp((p.sideWanted - p.side) * 4, -quick, quick) - p.slip) * (1 - Math.exp(-dt * 10));
+    p.side += p.slip * dt;
     p.limitSide();
+    p.gait = Math.hypot(p.speed, p.slip);
     if (p.along >= p.length) this.turnCorner(p, cars, count);
     // Now and then somebody stops for a while, but never in the road.
     else if (!running && !p.crossing && p.rest === 0 && this.random() < dt * 0.025) p.rest = 2 + this.random() * 6;
     p.place();
-    p.stride = (p.stride + p.speed * dt * (running ? 2.3 : 3.4)) % (Math.PI * 2);
-    const turn = Math.atan2(-p.ux, -p.uz) - p.yaw;
-    p.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 8);
+    p.stride = (p.stride + (p.gait * dt * (running ? 2.3 : 3.4)) / (p.look.step * p.look.height)) % (Math.PI * 2);
+    // Faces a little towards the side stepped to, but never turns on the spot for it.
+    const lean = Math.atan2(p.slip * 0.6, Math.max(1, p.speed));
+    const turn = Math.atan2(-p.ux, -p.uz) - lean - p.yaw;
+    p.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * 8));
   }
 
   /** At a corner there are up to four ways on: along two pavements, or over two roads. */
@@ -313,14 +428,20 @@ export class PedestrianSim {
     }
     const alongX = best % 2 === 0;
     const { from, to } = p;
+    // Where they stand, measured from the corner, so that turning does not move them.
+    const past = p.along - p.length;
+    const offX = p.ux * past - p.uz * p.side;
+    const offZ = p.uz * past + p.ux * p.side;
     from.node = node;
     from.sx = sx;
     from.sz = sz;
     if (best < 2) to.node = NEXT[node]![alongX ? (sx > 0 ? 1 : 3) : sz > 0 ? 2 : 0]!;
     to.sx = alongX ? -sx : sx;
     to.sz = alongX ? sz : -sz;
-    p.along = 0;
-    p.side = p.sideWanted = 0;
     p.measure();
+    p.along = offX * p.ux + offZ * p.uz;
+    p.side = -offX * p.uz + offZ * p.ux;
+    p.sideWanted = p.lane();
+    p.slip = 0;
   }
 }

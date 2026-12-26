@@ -1,6 +1,7 @@
 'use client';
 
 import { session } from '../core/session';
+import { inWords } from '../investigation/board';
 import { useGame } from '../core/store';
 import { VEHICLE_NAMES } from '../vehicles/specs';
 import { useCase } from '../missions/caseStore';
@@ -21,5 +22,5 @@ export function useTargetLabel(): string | null {
   }
   if (target.kind === 'person') return `Talk to ${content.characters[target.id]?.name}`;
   const clue = content.clues[target.id];
-  return clue ? `${clue.action} the ${clue.name.toLowerCase()}` : null;
+  return clue ? `${clue.action} ${inWords(clue.name)}` : null;
 }

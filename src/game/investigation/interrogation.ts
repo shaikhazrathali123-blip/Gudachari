@@ -1,9 +1,9 @@
 import type { CaseContent } from '@/content';
 import type { Character, Interrogation, Statement } from '@/content/schema';
 import type { CaseState, SuspectState } from '../missions/caseState';
-import { applyEffects, think } from '../missions/engine';
+import { applyEffects, goToNode, holds, think } from '../missions/engine';
 
-const TRUST = { believe: 5, failedPress: -10, wrongEvidence: -25 };
+const TRUST = { believe: 5, wait: 5, failedPress: -10, wrongEvidence: -25 };
 const PRESSURE = { press: 20, expose: 40 };
 
 const clamp = (v: number) => Math.min(100, Math.max(0, v));
@@ -23,9 +23,13 @@ export function suspectOf(c: CaseContent, s: CaseState, person: string): Suspect
   );
 }
 
+/** True when a statement can be made now and still has something to give. */
+const isOpen = (s: CaseState, person: Character, suspect: SuspectState, st: Statement) => holds(s, st.when) && !settled(person, suspect, st);
+
 /** True when there is nothing left to learn from a statement. */
 function settled(person: Character, suspect: SuspectState, st: Statement): boolean {
   const answer = suspect.answers[st.id];
+  if (st.silence) return answer === 'waited';
   if (st.expose) return answer === 'exposed';
   if (st.press.effects.length > 0 && person.nature === 'nervous') return answer === 'pressed';
   return answer !== undefined;
@@ -36,7 +40,7 @@ export function startQuestions(c: CaseContent, s: CaseState, person: string): vo
   const data = character.interrogation;
   if (!data) return;
   const suspect = (s.suspects[person] = suspectOf(c, s, person));
-  const first = data.statements.findIndex((st) => !settled(character, suspect, st));
+  const first = data.statements.findIndex((st) => isOpen(s, character, suspect, st));
   const over = suspect.lawyer ? data.lawyer.text : first < 0 ? data.nothingMore : null;
   s.talk = { kind: 'question', person, statement: Math.max(0, first), reply: over, then: over ? 'end' : 'stay' };
 }
@@ -55,6 +59,17 @@ export function believe(c: CaseContent, s: CaseState): void {
   q.suspect.answers[q.statement.id] = 'believed';
   q.suspect.trust = clamp(q.suspect.trust + TRUST.believe);
   q.talk.reply = q.statement.believe;
+  q.talk.then = 'next';
+}
+
+/** Says nothing, and lets the other person fill the silence. */
+export function wait(c: CaseContent, s: CaseState): void {
+  const q = open(c, s);
+  if (!q?.statement.silence) return;
+  q.suspect.answers[q.statement.id] = 'waited';
+  q.suspect.trust = clamp(q.suspect.trust + TRUST.wait);
+  applyEffects(s, q.statement.silence.effects);
+  q.talk.reply = q.statement.silence.text;
   q.talk.then = 'next';
 }
 
@@ -110,14 +125,16 @@ export function carryOn(c: CaseContent, s: CaseState): void {
   const character = c.characters[person]!;
   const { statements } = character.interrogation!;
   const suspect = s.suspects[person]!;
-  const next = statements.findIndex((st, i) => i > statement && !settled(character, suspect, st));
+  const last = statements[statement]!;
+  if (last.silence?.next && suspect.answers[last.id] === 'waited') return goToNode(c, s, person, last.silence.next);
+  const next = statements.findIndex((st, i) => i > statement && isOpen(s, character, suspect, st));
   if (next >= 0) {
     s.talk = { kind: 'question', person, statement: next, reply: null, then: 'stay' };
     return;
   }
   suspect.finished = true;
   s.talk = null;
-  if (statements.some((st) => !settled(character, suspect, st))) {
+  if (statements.some((st) => isOpen(s, character, suspect, st))) {
     think(s, `${character.name} left something out. I can ask again.`);
   }
 }

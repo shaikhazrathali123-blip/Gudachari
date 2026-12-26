@@ -10,13 +10,15 @@ import { focus } from '../core/focus';
 import type { InputManager } from '../core/input';
 import { type CarLink, session } from '../core/session';
 import { isLive, useGame } from '../core/store';
-import { bake, useModels } from '../world/models';
+import { useModels } from '../world/models';
 import { Glows } from '../world/Glows';
 import { LEVELS } from '../world/levels';
 import { weather } from '../world/weather';
 import { PLAYER } from '../player/playerSim';
 import { CarSim, PARKED, findExit } from './carSim';
-import { LOOKS, dent, holdShapes, vehicleShapes } from './shapes';
+import { merge, take } from './carModel';
+import { PAINT_ROUGHNESS, carGlass, carPaint, carParts, carRain } from './materials';
+import { GLASS, GLASS_ORDER, LOOKS, type VehicleShapes, dent, detailedShapes, holdShapes, lightWheel, vehicleShapes } from './shapes';
 import { CAR_WHEEL_RADIUS, SPECS, type VehicleSpawn } from './specs';
 
 /** Damage above which the right headlight is broken. */
@@ -25,6 +27,9 @@ const LAMP_BREAKS = 0.45;
 const DENT_STEPS = 12;
 const CLEAN = new Color('#ffffff');
 const WRECKED = new Color('#5c534b');
+/** Further from the camera than this, in metres, a vehicle is drawn with few triangles. */
+const FAR = 38;
+const PARTS = ['paint', 'glass', 'rest', 'head', 'tail'] as const satisfies readonly (keyof VehicleShapes)[];
 
 /** Where each vehicle is drawn, for the lamp they share. */
 const drawnAs = new Map<CarLink, Group>();
@@ -81,22 +86,34 @@ export function Car({ input, place }: { input: InputManager; place: VehicleSpawn
   const rightLight = useRef<Group>(null);
   const brokenLamp = useRef<Mesh>(null);
   const wheels = useRef<InstancedMesh>(null);
-  const panels = useRef<Mesh>(null);
-  /** This vehicle's own dented bodywork. Until something is hit, it draws the shared shape. */
-  const dented = useRef<BufferGeometry>(null);
+  /** One mesh for each of PARTS. */
+  const pieces = useRef<(Mesh | null)[]>([]);
+  /** This vehicle's own dented parts. Until something is hit, it draws the shared shapes. */
+  const dented = useRef<BufferGeometry[]>(null);
   const shown = useRef(0);
+  const far = useRef(false);
   const sim = useRef<CarSim>(null);
   const self = useRef<CarLink>(null);
-  const paint = useRef<MeshStandardMaterial>(null);
-  const glass = useRef<MeshStandardMaterial>(null);
   const head = useRef<MeshStandardMaterial>(null);
   const tail = useRef<MeshStandardMaterial>(null);
 
   const { kind } = place;
   const spec = SPECS[kind];
   const look = LOOKS[kind];
-  const shapes = useMemo(() => vehicleShapes(nodes, kind), [nodes, kind]);
-  const wheel = useMemo(() => bake(nodes, 'wheel', [{ model: 'wheel' }]), [nodes]);
+  const shapes = useMemo(() => detailedShapes(nodes, kind), [nodes, kind]);
+  const simple = useMemo(() => vehicleShapes(nodes, kind), [nodes, kind]);
+  const wheel = useMemo(() => merge(take('wheel', () => true)), []);
+  const simpleWheel = useMemo(lightWheel, []);
+  /** Covers the right headlight when it breaks. The other vehicles use a plain box. */
+  const cover = useMemo(() => (kind === 'saloon' ? merge(take('lampCover', () => true)) : null), [kind]);
+  const looks = useMemo(() => ({ paint: carPaint({ vertexColors: true }), glass: carGlass(), rest: carParts(), wheel: carParts({ wheel: true }) }), []);
+  useEffect(
+    () => () => {
+      for (const g of [wheel, simpleWheel, cover]) g?.dispose();
+      for (const m of Object.values(looks)) m.dispose();
+    },
+    [wheel, simpleWheel, cover, looks],
+  );
 
   useEffect(() => {
     const letGo = holdShapes(kind);
@@ -107,9 +124,10 @@ export function Car({ input, place }: { input: InputManager; place: VehicleSpawn
       letGo();
       turning.dispose();
       drawn.traverse((o) => ((o as Mesh).material as Material | undefined)?.dispose());
-      dented.current?.dispose();
+      dented.current?.forEach((g) => g.dispose());
       dented.current = null;
       shown.current = 0;
+      far.current = false;
     };
   }, [kind]);
 
@@ -171,24 +189,33 @@ export function Car({ input, place }: { input: InputManager; place: VehicleSpawn
     car.step(isLive() && isDriven(self.current) ? input.car : PARKED);
   });
 
+  /** Chooses between the dented, the detailed and the simple shapes. */
+  const showShapes = () => {
+    PARTS.forEach((name, i) => {
+      pieces.current[i]!.geometry = shown.current > 0 ? dented.current![i]! : (far.current ? simple : shapes)[name];
+    });
+    wheels.current!.geometry = far.current ? simpleWheel : wheel;
+  };
+
   /** Dents, dirt, clouded glass and a sagging body. Runs only when the damage has changed enough to see. */
   const showDamage = (step: number) => {
     shown.current = step;
     const d = step / DENT_STEPS;
     if (step > 0) {
-      dented.current ??= shapes.paint.clone();
-      dent(shapes.paint, dented.current, d, spec.chassis.half[2]);
+      dented.current ??= PARTS.map((name) => shapes[name].clone());
+      PARTS.forEach((name, i) => dent(shapes[name], dented.current![i]!, d, spec.chassis.half[2]));
     }
-    panels.current!.geometry = step > 0 ? dented.current! : shapes.paint;
-    paint.current!.color.lerpColors(CLEAN, WRECKED, d);
-    paint.current!.roughness = 0.22 + 0.5 * d;
-    glass.current!.roughness = 0.05 + 0.6 * d;
+    showShapes();
+    looks.paint.color.lerpColors(CLEAN, WRECKED, d);
+    looks.paint.roughness = PAINT_ROUGHNESS + 0.5 * d;
+    looks.glass.roughness = GLASS.roughness + 0.6 * d;
+    looks.glass.opacity = GLASS.opacity + 0.35 * d;
     bodywork.current!.rotation.set(0.012 * d, 0, -0.03 * d);
     bodywork.current!.position.y = -0.03 * d;
   };
 
   // After physics (-1) and before the camera (0).
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const car = sim.current;
     const link = self.current;
     if (!car || !link) return;
@@ -198,7 +225,10 @@ export function Car({ input, place }: { input: InputManager; place: VehicleSpawn
     for (let i = 0; i < 4; i++) {
       const [x, y, z] = spec.wheels[i]!;
       wheelAt.position.set(x, y - Math.min(0.42, c.wheelSuspensionLength(i) ?? spec.spring), z);
-      wheelAt.rotation.set(c.wheelRotation(i) ?? 0, i < 2 ? car.steering : 0, 0);
+      // The wheel has one good side. On the left it is turned round, so it also rolls the other way.
+      const left = x < 0;
+      const roll = c.wheelRotation(i) ?? 0;
+      wheelAt.rotation.set(left ? -roll : roll, (i < 2 ? car.steering : 0) + (left ? Math.PI : 0), 0);
       wheelAt.scale.setScalar(size);
       wheelAt.updateMatrix();
       wheels.current!.setMatrixAt(i, wheelAt.matrix);
@@ -207,6 +237,12 @@ export function Car({ input, place }: { input: InputManager; place: VehicleSpawn
 
     const step = Math.ceil(car.damage * DENT_STEPS);
     if (step !== shown.current) showDamage(step);
+    const away = camera.position.distanceTo(link.drawn as Vector3) > FAR;
+    if (away !== far.current) {
+      far.current = away;
+      showShapes();
+    }
+    carRain.value = weather.rain;
     const lit = isLit(link);
     const broken = car.damage > LAMP_BREAKS;
     lights.current!.visible = lit;
@@ -216,6 +252,9 @@ export function Car({ input, place }: { input: InputManager; place: VehicleSpawn
     tail.current!.emissiveIntensity = !lit ? 0.15 : car.braking ? 5 : 1.2;
   }, -0.5);
 
+  const piece = (i: number) => (m: Mesh | null) => {
+    pieces.current[i] = m;
+  };
   const start = place.position as [number, number, number];
   return (
     <>
@@ -223,23 +262,17 @@ export function Car({ input, place }: { input: InputManager; place: VehicleSpawn
         <CuboidCollider args={[...spec.chassis.half]} position={[0, spec.chassis.y, 0]} density={0} friction={0.2} />
         <group ref={model}>
           <group ref={bodywork}>
-            <mesh ref={panels} geometry={shapes.paint} castShadow dispose={null}>
-              <meshStandardMaterial ref={paint} vertexColors roughness={0.22} metalness={0.35} />
-            </mesh>
-            <mesh geometry={shapes.glass} dispose={null}>
-              <meshStandardMaterial ref={glass} vertexColors roughness={0.05} metalness={0.2} />
-            </mesh>
-            <mesh geometry={shapes.rest} dispose={null}>
-              <meshStandardMaterial vertexColors roughness={0.5} />
-            </mesh>
-            <mesh geometry={shapes.head} dispose={null}>
+            <mesh ref={piece(0)} geometry={shapes.paint} material={looks.paint} castShadow dispose={null} />
+            <mesh ref={piece(1)} geometry={shapes.glass} material={looks.glass} renderOrder={GLASS_ORDER} dispose={null} />
+            <mesh ref={piece(2)} geometry={shapes.rest} material={looks.rest} dispose={null} />
+            <mesh ref={piece(3)} geometry={shapes.head} dispose={null}>
               <meshStandardMaterial ref={head} color="#fff3d6" emissive="#ffe6b8" emissiveIntensity={3} />
             </mesh>
-            <mesh geometry={shapes.tail} dispose={null}>
+            <mesh ref={piece(4)} geometry={shapes.tail} dispose={null}>
               <meshStandardMaterial ref={tail} color="#5a0a0a" emissive="#ff1a0a" emissiveIntensity={1.2} />
             </mesh>
-            <mesh ref={brokenLamp} position={look.rightLamp} visible={false}>
-              <boxGeometry args={[0.44, 0.23, 0.2]} />
+            <mesh ref={brokenLamp} position={cover ? [0, 0, 0] : look.rightLamp} visible={false}>
+              {cover ? <primitive object={cover} attach="geometry" /> : <boxGeometry args={[0.44, 0.23, 0.2]} />}
               <meshStandardMaterial color="#0c0d0e" roughness={0.9} />
             </mesh>
             <group ref={lights}>
@@ -249,9 +282,7 @@ export function Car({ input, place }: { input: InputManager; place: VehicleSpawn
               <Glows points={look.rightGlow} />
             </group>
           </group>
-          <instancedMesh ref={wheels} args={[wheel, undefined, 4]} dispose={null}>
-            <meshStandardMaterial vertexColors roughness={0.55} />
-          </instancedMesh>
+          <instancedMesh ref={wheels} args={[wheel, looks.wheel, 4]} dispose={null} />
         </group>
       </RigidBody>
       {LAMP_BEARERS.has(place) && <HeadLamp />}

@@ -1,8 +1,9 @@
-import { BoxGeometry, type BufferGeometry, Color, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, Matrix4, Shape, TorusGeometry } from 'three';
+import { BoxGeometry, type BufferGeometry, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, Matrix4, Path, Shape, TorusGeometry } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GlowPoint } from '../world/Glows';
-import { type Nodes, PALETTE, bake } from '../world/models';
+import { type Nodes, PALETTE } from '../world/models';
+import { type CarPart, SEE_THROUGH, merge, only, solid as solidParts, take } from './carModel';
 import { SPECS, type VehicleKind } from './specs';
 
 /** What each vehicle looks like. The front faces -Z, and y = 0 is the road. */
@@ -42,10 +43,17 @@ function look(headX: number, headY: number, headZ: number, tailX: number, tailY:
 }
 
 export const LOOKS: Record<VehicleKind, Look> = {
-  saloon: look(0.6, 0.62, -2.17, 0.62, 0.74, 2.21),
+  saloon: look(0.64, 0.634, -2.14, 0.68, 0.825, 2.14),
   van: look(0.74, 0.84, -2.61, 0.86, 1.05, 2.6),
   coupe: look(0.64, 0.56, -2.2, 0.55, 0.72, 2.21),
 };
+
+/** Tinted windows. They do not hide what is behind them from things drawn later. */
+export const GLASS = { vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false, roughness: 0.05, metalness: 0.2 } as const;
+/** Before every other see-through thing, so glass never darkens a lamp glow, a spark or rain in front of it. */
+export const GLASS_ORDER = -1;
+/** The bodywork is a thin skin: its inside shows through the windows, and both of its sides block the light. */
+export const SKIN = { side: DoubleSide, shadowSide: DoubleSide } as const;
 
 /** Paints a shape one colour, and leaves only what the materials use. */
 function painted(g: BufferGeometry, colour: string): BufferGeometry {
@@ -113,6 +121,23 @@ function solid(outline: readonly Point[], width: number, colour: string, arches?
   return painted(g, colour);
 }
 
+/** One side of a cab, `thick` metres deep and with its outer face at `x`, with a window cut out of it. */
+function cabSide(outline: readonly Point[], window: readonly Point[], x: number, thick: number, colour: string): BufferGeometry {
+  const s = new Shape();
+  outline.forEach(([z, y], i) => (i ? s.lineTo(z, y) : s.moveTo(z, y)));
+  s.closePath();
+  const hole = new Path();
+  window.forEach(([z, y], i) => (i ? hole.lineTo(z, y) : hole.moveTo(z, y)));
+  hole.closePath();
+  s.holes.push(hole);
+  const g = new ExtrudeGeometry(s, { depth: thick, bevelEnabled: false });
+  // The depth now runs from right to left.
+  return painted(g.rotateY(-Math.PI / 2).translate(x > 0 ? x : x + thick, 0, 0), colour);
+}
+
+/** A steering wheel in front of the left seat. */
+const steering = ([x, y, z]: Vec, radius: number, tilt: number) => painted(new TorusGeometry(radius, 0.014, 4, 14).rotateX(tilt).translate(x, y, z), trim);
+
 /** Leans the sides of a cabin inwards towards its roof. */
 function taper(g: BufferGeometry, from: number, to: number, narrow: number): BufferGeometry {
   const p = g.getAttribute('position');
@@ -128,27 +153,45 @@ function join(parts: BufferGeometry[]): BufferGeometry {
   return merged;
 }
 
+/** Inside a cabin: the floor and lining, and the seats. */
+const LINING = '#101214';
+const SEAT = '#2b2a2c';
+
 const { trim, chrome, glass, white, headlight, taillight } = PALETTE as Record<'trim' | 'chrome' | 'glass' | 'white' | 'headlight' | 'taillight', string>;
 
-/** A tall works van, with a short nose and a blank box behind the doors. */
+/** A tall works van, with a short nose, an open cab and a blank box behind the doors. */
 function van(): VehicleShapes {
   const paint = '#a9a38c';
   const { wheels, wheelRadius } = SPECS.van;
   const screen = Math.atan2(0.72, 0.86);
   return {
     paint: join([
-      solid([[-2.5, 0.42], [-2.62, 0.62], [-2.6, 1.0], [-2.3, 1.2], [-1.58, 2.06], [-1.36, 2.16], [2.5, 2.16], [2.6, 2.06], [2.6, 0.42]], 1.96, paint, {
+      solid([[-2.5, 0.42], [-2.62, 0.62], [-2.6, 1.0], [-2.3, 1.2], [-2.24, 1.27], [-0.6, 1.27], [-0.6, 2.16], [2.5, 2.16], [2.6, 2.06], [2.6, 0.42]], 1.96, paint, {
         floor: 0.42, radius: wheelRadius + 0.08, hub: wheelRadius, at: [wheels[0][2], wheels[2][2]],
       }),
+      // The roof of the cab, and its sides, whose front edges hold the windscreen.
+      solid([[-1.63, 2], [-1.58, 2.06], [-1.36, 2.16], [-0.45, 2.16], [-0.45, 2]], 1.96, paint),
+      ...[-0.98, 0.98].map((x) =>
+        cabSide([[-2.3, 1.2], [-0.5, 1.2], [-0.5, 2.1], [-1.55, 2.1]], [[-1.44, 1.38], [-1.44, 1.86], [-0.66, 1.86], [-0.66, 1.38]], x, 0.15, paint),
+      ),
       ...softPair([1.07, 1.3, -1.72], [0.16, 0.28, 0.12], paint),
       ...arches('van', 0.97, 0.09, paint),
     ]),
     glass: join([
       box([0, 1.64, -1.955], [1.66, 0.96, 0.03], glass, screen),
       ...pair([0.975, 1.62, -1.05], [0.03, 0.5, 0.8], glass),
-      ...pair([0.42, 1.65, 2.6], [0.6, 0.5, 0.03], glass),
+      ...pair([0.42, 1.65, 2.6], [0.6, 0.5, 0.05], glass),
     ]),
     rest: join([
+      // The cab: floor, wall behind the seats, dashboard, wheel and seats. Dark boards stand behind the rear windows.
+      box([0, 1.27, -1.38], [1.64, 0.03, 1.54], LINING),
+      box([0, 1.63, -0.625], [1.64, 0.74, 0.03], LINING),
+      box([0, 1.99, -1.1], [1.64, 0.02, 0.94], LINING),
+      soft([0, 1.32, -1.86], [1.62, 0.14, 0.42], trim),
+      steering([-0.42, 1.44, -1.5], 0.17, -0.9),
+      ...softPair([0.42, 1.5, -0.84], [0.5, 0.48, 0.14], SEAT, 0.12),
+      ...softPair([0.42, 1.8, -0.8], [0.26, 0.13, 0.09], SEAT, 0.12),
+      ...pair([0.42, 1.65, 2.6], [0.6, 0.5, 0.024], LINING),
       soft([0, 0.52, -2.6], [1.94, 0.24, 0.18], trim),
       soft([0, 0.5, 2.6], [1.94, 0.2, 0.18], trim),
       soft([0, 0.84, -2.62], [1.0, 0.22, 0.06], trim),
@@ -202,6 +245,21 @@ function coupe(): VehicleShapes {
     ]),
     glass: taper(solid([[-0.86, 0.8], [0.08, 1.2], [0.85, 1.21], [1.86, 0.88], [1.86, 0.8]], 1.52, glass), 0.84, 1.24, 0.24),
     rest: join([
+      // Under the glass: posts that carry the roof, a dark floor, dashboard, wheel and seats.
+      taper(
+        join([
+          ...pair([0.74, 1, -0.39], [0.06, 1, 0.045], trim, Math.atan2(0.94, 0.4)),
+          ...pair([0.74, 1.02, 0.62], [0.06, 0.34, 0.06], trim),
+          ...pair([0.74, 1.045, 1.355], [0.06, 1.05, 0.06], trim, -Math.atan2(1.01, 0.33)),
+        ]),
+        0.84, 1.24, 0.24,
+      ),
+      solid([[-0.62, 0.6], [-0.62, 0.875], [-0.56, 0.9], [1.5, 0.935], [1.7, 0.92], [1.7, 0.6]], 1.46, LINING),
+      soft([0, 0.92, -0.33], [1.26, 0.1, 0.22], trim),
+      steering([-0.34, 0.98, -0.08], 0.1, -0.35),
+      ...softPair([0.34, 0.98, 0.42], [0.46, 0.2, 0.12], SEAT, 0.25),
+      ...softPair([0.34, 1.1, 0.47], [0.24, 0.08, 0.07], SEAT, 0.25),
+      soft([0, 0.97, 1.02], [1.05, 0.13, 0.12], SEAT, 0.3),
       soft([0, 0.3, -2.2], [1.64, 0.14, 0.14], trim),
       soft([0, 0.4, 2.2], [1.54, 0.22, 0.1], trim),
       ...[-0.36, -0.12, 0.12, 0.36].map((x) => box([x, 0.27, 2.25], [0.02, 0.14, 0.08], trim)),
@@ -231,24 +289,47 @@ function coupe(): VehicleShapes {
   };
 }
 
-function saloon(nodes: Nodes): VehicleShapes {
+/** The saloon from Blender, with all its detail or with few triangles. */
+function saloon(model: CarPart): VehicleShapes {
   return {
-    paint: bake(nodes, 'car-paint', [{ model: 'car', only: ['paint'], palette: { paint: '#1c2c3a' } }]),
-    glass: bake(nodes, 'car-glass', [{ model: 'car', only: ['glass'] }]),
-    rest: bake(nodes, 'car-rest', [{ model: 'car', without: ['paint', 'glass', 'headlight', 'taillight'] }]),
-    head: bake(nodes, 'car-head', [{ model: 'car', only: ['headlight'] }]),
-    tail: bake(nodes, 'car-tail', [{ model: 'car', only: ['taillight'] }]),
+    paint: merge(take(model, only('paint'))),
+    glass: merge(take(model, only(...SEE_THROUGH))),
+    rest: merge(take(model, solidParts)),
+    head: merge(take(model, only('headlight'))),
+    tail: merge(take(model, only('taillight'))),
   };
 }
 
-const built = new Map<VehicleKind, VehicleShapes>();
+/** A plain wheel for cars that are never seen as close as the player's: the same size as the Blender wheel, with far fewer triangles. */
+export function lightWheel(): BufferGeometry {
+  const turned = (radius: number, width: number, sides: number, colour: string) => painted(new CylinderGeometry(radius, radius, width, sides).rotateZ(Math.PI / 2), colour);
+  return join([
+    turned(SPECS.saloon.wheelRadius, 0.215, 20, PALETTE.rubber!),
+    turned(0.21, 0.228, 14, trim),
+    turned(0.05, 0.25, 8, chrome),
+    // Spokes, so the turning shows.
+    ...[0, 1, 2].map((i) => painted(new BoxGeometry(0.24, 0.4, 0.045).rotateX((i * Math.PI) / 3), chrome)),
+  ]);
+}
+
+/** The shapes of each kind. The saloon has a second set, for the one the player drives. */
+const built = new Map<VehicleKind | 'detailed', VehicleShapes>();
 const users = new Map<VehicleKind, number>();
 
-export function vehicleShapes(nodes: Nodes, kind: VehicleKind): VehicleShapes {
-  if (kind === 'saloon') return saloon(nodes);
-  let shapes = built.get(kind);
-  if (!shapes) built.set(kind, (shapes = kind === 'van' ? van() : coupe()));
+function once(key: VehicleKind | 'detailed', make: () => VehicleShapes): VehicleShapes {
+  let shapes = built.get(key);
+  if (!shapes) built.set(key, (shapes = make()));
   return shapes;
+}
+
+/** Shapes for traffic and for cars far away. The saloon does not need the nodes: it has a file of its own. */
+export function vehicleShapes(_nodes: Nodes, kind: VehicleKind): VehicleShapes {
+  return once(kind, () => (kind === 'saloon' ? saloon('carLight') : kind === 'van' ? van() : coupe()));
+}
+
+/** Shapes to look at from close by. Only the saloon has more detail there. */
+export function detailedShapes(nodes: Nodes, kind: VehicleKind): VehicleShapes {
+  return kind === 'saloon' ? once('detailed', () => saloon('car')) : vehicleShapes(nodes, kind);
 }
 
 /** Counts who is using a shape. When the last one goes, it leaves the graphics card. Drawing it again sends it back. */
@@ -257,8 +338,10 @@ export function holdShapes(kind: VehicleKind): () => void {
   return () => {
     const left = users.get(kind)! - 1;
     users.set(kind, left);
-    const shapes = built.get(kind);
-    if (left === 0 && shapes) for (const g of Object.values(shapes) as BufferGeometry[]) g.dispose();
+    if (left > 0) return;
+    for (const shapes of [built.get(kind), kind === 'saloon' ? built.get('detailed') : undefined]) {
+      if (shapes) for (const g of Object.values(shapes) as BufferGeometry[]) g.dispose();
+    }
   };
 }
 

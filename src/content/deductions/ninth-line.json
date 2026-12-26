@@ -1,0 +1,91 @@
+[
+  {
+    "id": "posed",
+    "title": "He was posed after he drowned",
+    "links": [
+      "page",
+      "winch"
+    ],
+    "text": "The winch pulled something heavy out of the sea, and there are no wet steps. He was lifted, set down on his knees, turned to the water and given a page to cover his eyes. He would not have stayed up until hours after he died.",
+    "hint": "He did not walk to the end of this pier. What here can lift a man out of the water?"
+  },
+  {
+    "id": "not-here",
+    "title": "He drowned somewhere with concrete",
+    "links": [
+      "hands",
+      "notebook"
+    ],
+    "details": [
+      "notebook"
+    ],
+    "text": "He beat on concrete until his hands bled, and Pier 9 is timber from end to end. His notes are about a tunnel. On the last night it was not dry.",
+    "hint": "His hands and his notes are about the same place, and it is not this one."
+  },
+  {
+    "id": "left-hut",
+    "title": "The watchman left his hut",
+    "links": [
+      "mina-photo",
+      "patrol-log"
+    ],
+    "details": [
+      "mina-photo",
+      "patrol-log"
+    ],
+    "text": "At 05:31 there was a lantern at the end of the pier. The log says he was in his hut, but he writes his entries before the hour comes.",
+    "hint": "One of these gives a time. The other was written by a man who fills in the future."
+  },
+  {
+    "id": "engineer-drew",
+    "title": "An engineer drew these",
+    "links": [
+      "nine-lines",
+      "tide-staff"
+    ],
+    "details": [
+      "nine-lines"
+    ],
+    "text": "A madman counts to nine. Somebody who reads water makes the fifth mark longer, and doesn't know they have done it.",
+    "hint": "Look closely at the nine lines. Then look at what is fixed to the harbour wall."
+  },
+  {
+    "id": "time-lie",
+    "title": "The time is a lie",
+    "links": [
+      "watch",
+      "gauge-roll"
+    ],
+    "details": [
+      "watch"
+    ],
+    "text": "He died at 23:18. The table, the watch and half past midnight were all left here for me to find.",
+    "hint": "The harbour drew its own high water. The silt on a dial kept its own time."
+  },
+  {
+    "id": "winch-0405",
+    "title": "The winch was used at 04:05",
+    "links": [
+      "winch",
+      "gauge-roll"
+    ],
+    "details": [
+      "gauge-roll"
+    ],
+    "text": "The gauge float hangs on the same rope. For fifteen minutes, the pen drew a flat line. Whoever lifted him stopped the clock that was watching them.",
+    "hint": "What else hangs on that rope?"
+  },
+  {
+    "id": "gate-killed",
+    "title": "The gate killed him",
+    "links": [
+      "hands",
+      "gate-record"
+    ],
+    "details": [
+      "gate-record"
+    ],
+    "text": "The gate opened at 23:10, with the engineer's code. Eight minutes later the water reached a man who was beating on a concrete wall.",
+    "hint": "He was behind concrete. Something let the sea in."
+  }
+]

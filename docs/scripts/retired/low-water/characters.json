@@ -1,0 +1,336 @@
+[
+  {
+    "id": "walt",
+    "name": "Walt Dekker",
+    "role": "Fisherman",
+    "nature": "nervous",
+    "hair": "beanie",
+    "colours": {
+      "coat": "#a88420",
+      "trousers": "#2b3036",
+      "skin": "#b98b72",
+      "hair": "#27323a"
+    },
+    "model": "walt",
+    "position": [
+      -13,
+      0,
+      3
+    ],
+    "facing": 2.5,
+    "dialogue": "walt-talk"
+  },
+  {
+    "id": "nora",
+    "name": "Nora Strand",
+    "role": "City tide engineer",
+    "nature": "calm",
+    "hair": "bob",
+    "colours": {
+      "coat": "#2f5a58",
+      "trousers": "#22262b",
+      "skin": "#d6ab8e",
+      "hair": "#7a5634"
+    },
+    "model": "nora",
+    "position": [
+      14.6,
+      0,
+      5.2
+    ],
+    "facing": 2.4,
+    "dialogue": "nora-talk",
+    "interrogation": {
+      "trust": 60,
+      "pressure": 0,
+      "unmoved": "Meeku raatrantha nidra ledu. Thondara ledu, nemmadiga adagandi.",
+      "wrongEvidence": "Idi meeku ela upayogapaduthundo naaku artham kaavatledu.",
+      "nothingMore": "Inka cheppadaniki emi ledu, Detective.",
+      "lawyer": {
+        "text": "Nenu meeku help cheyadaniki vacha. Ika intiki vellali anukuntunna.",
+        "effects": []
+      },
+      "crack": {
+        "at": 100,
+        "text": "Vaana lo, storm tunnel lo nilabaddadu. Asalu em avuthundani anukunnadu?",
+        "effects": [
+          {
+            "type": "setFlag",
+            "id": "nora-cracked"
+          }
+        ]
+      },
+      "statements": [
+        {
+          "id": "high-water",
+          "text": "High water time lone neellallo paddadu. Ardharaatri 12:30.",
+          "believe": "Neellu time thappavu, Detective.",
+          "press": {
+            "text": "",
+            "effects": []
+          },
+          "expose": {
+            "with": [
+              "wrong-table"
+            ],
+            "text": "Nalabhai nimishalu. Entha ajagratha naadi. Thappu page print chesi untanu.",
+            "effects": []
+          },
+          "replies": {
+            "gauge-roll": "Aa paatha box aa? Daaniki enno ellaga repair kaavali.",
+            "watch": "Cheap watches vaatiki nachinappudu aagipothayi."
+          }
+        },
+        {
+          "id": "gate-shut",
+          "text": "Storm gate raatrantha moosi undi.",
+          "believe": "Adi eppudo gaani kadaladu.",
+          "press": {
+            "text": "",
+            "effects": []
+          },
+          "expose": {
+            "with": [
+              "gate-record"
+            ],
+            "text": "Aithe evaro naa code vaadaru. Daanni marchalsindi. Mee kosam nenu kanukkuntanu.",
+            "effects": []
+          }
+        },
+        {
+          "id": "control-room",
+          "text": "Raatri 11:45 nunchi rendu gantala varaku control room lo unna. Akkada camera undi. Check chesukondi.",
+          "believe": "Prathidi record lo undadam naaku ishtam.",
+          "press": {
+            "text": "",
+            "effects": []
+          },
+          "expose": {
+            "with": [
+              "before-midnight"
+            ],
+            "text": "Meeru chaala lothuga chustharu. Chaala mandi sariponattu anipinche modati samadhanam daggare aagipotharu.",
+            "effects": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "mina",
+    "name": "Mina Voss",
+    "role": "Photographer, Verity Courier",
+    "nature": "nervous",
+    "hair": "bob",
+    "colours": {
+      "coat": "#6b2a26",
+      "trousers": "#33405a",
+      "skin": "#d8b096",
+      "hair": "#1d1716"
+    },
+    "model": "mina",
+    "position": [
+      -25,
+      0,
+      1.7
+    ],
+    "facing": 0,
+    "dialogue": "mina-talk",
+    "interrogation": {
+      "trust": 50,
+      "pressure": 30,
+      "unmoved": "",
+      "wrongEvidence": "Adento naaku theliyadu. Naaku enduku chupisthunnaru?",
+      "nothingMore": "Anni cheppesa. Athanni ila chesindi evaro kanukkondi.",
+      "lawyer": {
+        "text": "Naa valla kaadu. Ee photo theesukondi, athanni evaru choodaka mundhe theesa. Nannu vadileyandi.",
+        "effects": [
+          {
+            "type": "giveClue",
+            "id": "mina-photo"
+          }
+        ]
+      },
+      "statements": [
+        {
+          "id": "radio",
+          "text": "Police radio lo vini ventane ikkadiki vacha.",
+          "believe": "Avunu. Anthe.",
+          "press": {
+            "text": "Kaadu. Sare. Memu ardharaatri kalavali, kaani thanu raaledu. Nenu late aithe Pier 9 nunchi vethuku ani mundhe cheppadu. Raatrantha ee harbour antha thiruguthune unna. Ekkada vethikano gurthundadaniki pier photo theesa. Idigo. Theesukondi.",
+            "effects": [
+              {
+                "type": "giveClue",
+                "id": "mina-photo"
+              }
+            ]
+          }
+        },
+        {
+          "id": "story",
+          "text": "Aa story enti ani thanu cheppaledu.",
+          "believe": "Cheppakapothene safe annadu. Goppalu pothunnadu anukunna.",
+          "press": {
+            "text": "Oka tunnel ni podiga unchadaniki evariko dabbulu isthunnaru ani matrame cheppadu. Vaallani pattinchindi vaane annadu.",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "heard-tunnel"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "otto",
+    "name": "Otto Pell",
+    "role": "Night watchman",
+    "nature": "calm",
+    "hair": "short",
+    "colours": {
+      "coat": "#3b3d40",
+      "trousers": "#26272a",
+      "skin": "#cfa48c",
+      "hair": "#6b6965"
+    },
+    "model": "otto",
+    "position": [
+      20,
+      0,
+      5
+    ],
+    "facing": 3.6,
+    "dialogue": "otto-talk",
+    "interrogation": {
+      "trust": 60,
+      "pressure": 10,
+      "unmoved": "Kaavalante inka gattiga aravandi. Samadhanam ade.",
+      "wrongEvidence": "Daani gurinchi nenu em cheppalo naaku theliyatledu.",
+      "nothingMore": "Inka naa daggara nunchi emi raadu.",
+      "lawyer": {
+        "text": "Ika chaalu. Inko prashna adagalante mundu naaku lawyer kaavali. (Kaalitho ash bucket ni hut venakki nettesthadu.)",
+        "effects": [
+          {
+            "type": "setFlag",
+            "id": "bucket-moved"
+          }
+        ]
+      },
+      "statements": [
+        {
+          "id": "in-hut",
+          "text": "Aidu gantala nunchi, Walt arupulu vine varaku naa hut lone unna.",
+          "believe": "Vaana paduthundi. Inka ekkada untanu?",
+          "press": {
+            "text": "",
+            "effects": []
+          },
+          "expose": {
+            "with": [
+              "left-hut"
+            ],
+            "text": "Adi naa lantern e. Sare. Metlu digi vella, athanni chusa. Appatike chanipoyadu, cheyadaniki emi ledu. Evarikaina phone cheyalsindi. (Kaalitho ash bucket ni hut venakki nettesthadu.)",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "bucket-moved"
+              }
+            ]
+          },
+          "replies": {
+            "mina-photo": "Adi oka light. Light chaala mandi daggara untundi.",
+            "patrol-log": "Adi naa log. Nenu hut lo unna ane undi."
+          }
+        },
+        {
+          "id": "reporter",
+          "text": "Cheekatlo vethukuthu thirige reporter neellallo padipoyadu. Baadhe, kaani vintha emi kaadu.",
+          "believe": "Naaku alaage anipisthundi.",
+          "press": {
+            "text": "",
+            "effects": []
+          },
+          "expose": {
+            "with": [
+              "press-card"
+            ],
+            "text": "Aithe enti? Athanu reporter ani andariki telusu. Constable cheppi untaru. (Aagipothadu. Constable ki aa vishayam asalu theliyadu.)",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "otto-slipped"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tunnel",
+          "text": "Aa paatha tunnel evaru vaadaru. Vaana padithe antha neelle.",
+          "believe": "Nenaithe akkadiki vellanu.",
+          "press": {
+            "text": "",
+            "effects": []
+          },
+          "expose": {
+            "with": [
+              "camera"
+            ],
+            "text": "Nenu boxes mosanu. Nenu chesindi anthe. Lopala torch light chusa, anduke phone chesi tunnel lo oka manishi unnadani cheppa. Lopala petti lock chesi bhayapedatharu anukunna. Aa gate nenu asalu muttukoledu. Naa daggara code ledu.",
+            "effects": [
+              {
+                "type": "giveClue",
+                "id": "otto-statement"
+              }
+            ]
+          },
+          "replies": {
+            "notebook": "Podiga unda? Aithe evaro gate theravadam marchipoyaru. Adi naa pani kaadu."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "lund",
+    "name": "Constable Bea Lund",
+    "role": "First officer at the scene",
+    "nature": "calm",
+    "hair": "cap",
+    "colours": {
+      "coat": "#18202c",
+      "trousers": "#141a22",
+      "skin": "#7d5540",
+      "hair": "#141a24"
+    },
+    "model": "lund",
+    "position": [
+      2.6,
+      0,
+      -28.6
+    ],
+    "facing": 3.3,
+    "dialogue": "lund-talk"
+  },
+  {
+    "id": "officer",
+    "name": "Constable",
+    "role": "On guard",
+    "nature": "calm",
+    "hair": "cap",
+    "colours": {
+      "coat": "#18202c",
+      "trousers": "#141a22",
+      "skin": "#c79a80",
+      "hair": "#141a24"
+    },
+    "model": "officer",
+    "position": [
+      -5.9,
+      0,
+      7.2
+    ],
+    "facing": 3.6
+  }
+]

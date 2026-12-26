@@ -8,6 +8,10 @@ import { type Nodes, at, bake, useModels } from '../world/models';
 
 export interface PlayerModelHandle {
   animate: (speed: number, crouching: boolean, dt: number) => void;
+  /** Leaves out what cannot be seen from far away. */
+  simplify?: (far: boolean) => void;
+  /** Height of the eyes above the ground. */
+  eyes?: number;
 }
 
 export type Look = Pick<Character, 'colours' | 'hair'>;

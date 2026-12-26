@@ -3,7 +3,7 @@ import { caseStateSchema } from '../missions/caseState';
 
 /** Saves live in the browser's IndexedDB. Cloud copies arrive in Phase 7. */
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 5;
 
 const num = z.number();
 export const worldSnapshotSchema = z.object({
@@ -30,7 +30,8 @@ const saveSchema = z.object({
 });
 export type Save = z.infer<typeof saveSchema>;
 
-type Upgrade = (old: Record<string, unknown>) => Record<string, unknown>;
+/** Returns null when a save can no longer be used, and that mission starts again. */
+type Upgrade = (old: Record<string, unknown>) => Record<string, unknown> | null;
 
 /** UPGRADES[n] turns a version n save into version n + 1. Add one each time the save format changes. */
 const UPGRADES: Record<number, Upgrade> = {
@@ -48,14 +49,20 @@ const UPGRADES: Record<number, Upgrade> = {
       world: { ...world, vehicles: car ? { car: { at: car.at, damage: 0 } } : {}, driving: car?.driving ? 'car' : null, marker: null },
     };
   },
+  // Low Water became a complete mystery with different steps, so half-played older ones start again.
+  3: (old) => (old.mission === 'm01-low-water' ? null : old),
+  // Version 5 added the profile, credits and facing the killer. The Ninth Line took the place of Low Water.
+  4: (old) =>
+    old.mission === 'm01-low-water' ? null : { ...old, case: { profile: {}, believed: [], credits: false, faceoff: null, ...(old.case as object) } },
 };
 
 export function upgradeSave(raw: unknown, upgrades = UPGRADES, target: number = SAVE_VERSION): unknown {
   let save = raw as Record<string, unknown> | null;
   while (typeof save?.version === 'number' && save.version < target) {
     const step = upgrades[save.version];
-    if (!step) return null;
-    save = { ...step(save), version: save.version + 1 };
+    const next = step?.(save);
+    if (!next) return null;
+    save = { ...next, version: save.version + 1 };
   }
   return save;
 }

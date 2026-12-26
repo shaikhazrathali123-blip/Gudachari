@@ -5,74 +5,315 @@
     "nodes": {
       "hello": {
         "speaker": "Walt Dekker",
-        "text": "You're the detective? I found him. Twenty to six, just coming in to tie up.",
+        "text": "Nenu athanni choosina kshanam nunchi kallu moosukolekapothunna.",
         "choices": [
           {
-            "text": "Tell me exactly what you saw.",
+            "text": "Meeru em chusaro exact ga cheppandi.",
             "next": "saw"
           },
           {
-            "text": "Did you know him?",
-            "next": "knew"
+            "text": "Emaina muttukunnara?",
+            "next": "touched"
           },
           {
-            "text": "That's all for now."
+            "text": "Ninna raatri ekkada unnaru?",
+            "next": "night"
+          },
+          {
+            "text": "Ee page moola thappu vaipu madichi undi. Evaro lepi malli pettaru.",
+            "next": "page",
+            "when": [
+              {
+                "type": "detail",
+                "id": "page"
+              }
+            ]
+          },
+          {
+            "text": "Ee winch evaro vaadaru. Meeru emaina vinnara?",
+            "next": "winch",
+            "when": [
+              {
+                "type": "clue",
+                "id": "winch"
+              },
+              {
+                "type": "flag",
+                "id": "walt-heard",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Ippatiki inthe."
           }
         ]
       },
       "saw": {
         "speaker": "Walt Dekker",
-        "text": "A coat, I thought. Caught on the timbers under the pier. Then it rolled over. I got a line round him and shouted till your lot came.",
+        "text": "5:40 ki boat kattesa. Pier chivara evaro mokaalla meeda unnaru. Prarthana chesthunnadu anukunna. Pilicha. Palakaledu.",
         "choices": [
           {
-            "text": "Did you move anything?",
-            "next": "moved"
+            "text": "Emaina muttukunnara?",
+            "next": "touched"
           },
           {
-            "text": "Did you know him?",
-            "next": "knew"
+            "text": "Ninna raatri ekkada unnaru?",
+            "next": "night"
           },
           {
-            "text": "That's all for now."
+            "text": "Ee page moola thappu vaipu madichi undi. Evaro lepi malli pettaru.",
+            "next": "page",
+            "when": [
+              {
+                "type": "detail",
+                "id": "page"
+              }
+            ]
+          },
+          {
+            "text": "Ee winch evaro vaadaru. Meeru emaina vinnara?",
+            "next": "winch",
+            "when": [
+              {
+                "type": "clue",
+                "id": "winch"
+              },
+              {
+                "type": "flag",
+                "id": "walt-heard",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Ippatiki inthe."
           }
         ]
       },
-      "moved": {
+      "touched": {
         "speaker": "Walt Dekker",
-        "text": "Only him. Up the steps and onto the boards. He was cold as the sea. He'd been in for hours.",
+        "text": "Ledu, madam. Emi muttukoledu. Okka vasthuvu kuda. (Aayana chethulu vanukuthunnayi.)",
         "choices": [
           {
-            "text": "Did you see anyone else out there?",
-            "next": "anyone"
-          },
-          {
-            "text": "That's all for now."
-          }
-        ]
-      },
-      "anyone": {
-        "speaker": "Walt Dekker",
-        "text": "In that rain? Nobody. This isn't the first one I've heard of, mind. People round here have stopped being surprised.",
-        "choices": [
-          {
-            "text": "Did you know him?",
-            "next": "knew"
-          },
-          {
-            "text": "That's all for now."
-          }
-        ]
-      },
-      "knew": {
-        "speaker": "Walt Dekker",
-        "text": "Never saw him before. Not a dock man, not with those shoes. There's things lying about him still. The constable's put markers down.",
-        "choices": [
-          {
-            "text": "Tell me exactly what you saw.",
+            "text": "Meeru em chusaro exact ga cheppandi.",
             "next": "saw"
           },
           {
-            "text": "That's all for now."
+            "text": "Ninna raatri ekkada unnaru?",
+            "next": "night"
+          },
+          {
+            "text": "Ee page moola thappu vaipu madichi undi. Evaro lepi malli pettaru.",
+            "next": "page",
+            "when": [
+              {
+                "type": "detail",
+                "id": "page"
+              }
+            ]
+          },
+          {
+            "text": "Ee winch evaro vaadaru. Meeru emaina vinnara?",
+            "next": "winch",
+            "when": [
+              {
+                "type": "clue",
+                "id": "winch"
+              },
+              {
+                "type": "flag",
+                "id": "walt-heard",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "night": {
+        "speaker": "Walt Dekker",
+        "text": "Raatri tommidi nunchi samudram lo unna. Harbour radio lo prathi gantaki naa peru untundi. Vaallani adagandi.",
+        "choices": [
+          {
+            "text": "Meeru em chusaro exact ga cheppandi.",
+            "next": "saw"
+          },
+          {
+            "text": "Emaina muttukunnara?",
+            "next": "touched"
+          },
+          {
+            "text": "Ee page moola thappu vaipu madichi undi. Evaro lepi malli pettaru.",
+            "next": "page",
+            "when": [
+              {
+                "type": "detail",
+                "id": "page"
+              }
+            ]
+          },
+          {
+            "text": "Ee winch evaro vaadaru. Meeru emaina vinnara?",
+            "next": "winch",
+            "when": [
+              {
+                "type": "clue",
+                "id": "winch"
+              },
+              {
+                "type": "flag",
+                "id": "walt-heard",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "page": {
+        "speaker": "Walt Dekker",
+        "text": "Athani mokham choodali anipinchindi. Bathiki unnademo ani. Tarvatha... malli pettesa. Kshaminchandi.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "id": "walt-page"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Meeru em chusaro exact ga cheppandi.",
+            "next": "saw"
+          },
+          {
+            "text": "Emaina muttukunnara?",
+            "next": "touched"
+          },
+          {
+            "text": "Ninna raatri ekkada unnaru?",
+            "next": "night"
+          },
+          {
+            "text": "Ee winch evaro vaadaru. Meeru emaina vinnara?",
+            "next": "winch",
+            "when": [
+              {
+                "type": "clue",
+                "id": "winch"
+              },
+              {
+                "type": "flag",
+                "id": "walt-heard",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "winch": {
+        "speaker": "Walt Dekker",
+        "text": "Naalugu dhaati padi nimishalaki aa chappudu vinna. Neeti meeda sound dooram velthundi. Kaani nenu akkada undakoodadhu, madam. Adi moosesina neellu.",
+        "choices": [
+          {
+            "text": "Mee peru bayataki raanivvanu.",
+            "next": "safe",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "walt-heard"
+              },
+              {
+                "type": "setFlag",
+                "id": "walt-protected"
+              },
+              {
+                "type": "giveClue",
+                "id": "walt-statement"
+              }
+            ]
+          },
+          {
+            "text": "Idi naa report lo untundi.",
+            "next": "reported",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "walt-heard"
+              },
+              {
+                "type": "setFlag",
+                "id": "walt-reported"
+              }
+            ]
+          }
+        ]
+      },
+      "safe": {
+        "speaker": "Walt Dekker",
+        "text": "Thank you, madam. Aithe raasi sign chestha. 4:10 ki winch chappudu, daggara daggara padihenu nimishalu.",
+        "choices": [
+          {
+            "text": "Meeru em chusaro exact ga cheppandi.",
+            "next": "saw"
+          },
+          {
+            "text": "Emaina muttukunnara?",
+            "next": "touched"
+          },
+          {
+            "text": "Ninna raatri ekkada unnaru?",
+            "next": "night"
+          },
+          {
+            "text": "Ee page moola thappu vaipu madichi undi. Evaro lepi malli pettaru.",
+            "next": "page",
+            "when": [
+              {
+                "type": "detail",
+                "id": "page"
+              }
+            ]
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "reported": {
+        "speaker": "Walt Dekker",
+        "text": "Aithe nenu emi cheppaledu. Emi vinaledu. Malli adagakandi.",
+        "choices": [
+          {
+            "text": "Meeru em chusaro exact ga cheppandi.",
+            "next": "saw"
+          },
+          {
+            "text": "Emaina muttukunnara?",
+            "next": "touched"
+          },
+          {
+            "text": "Ninna raatri ekkada unnaru?",
+            "next": "night"
+          },
+          {
+            "text": "Ee page moola thappu vaipu madichi undi. Evaro lepi malli pettaru.",
+            "next": "page",
+            "when": [
+              {
+                "type": "detail",
+                "id": "page"
+              }
+            ]
+          },
+          {
+            "text": "Ippatiki inthe."
           }
         ]
       }
@@ -84,23 +325,764 @@
     "nodes": {
       "hello": {
         "speaker": "Constable Bea Lund",
-        "text": "Morning, ma'am. Nothing's been touched since we taped it off. There's a yellow marker by everything we've spotted.",
+        "text": "5:48 ki vacha, madam. Appati nunchi tape daati evaru raaledu.",
         "choices": [
           {
-            "text": "Any idea who he is?",
-            "next": "who"
+            "text": "Athanu evaro emaina telusa?",
+            "next": "who",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card",
+                "not": true
+              }
+            ]
           },
           {
-            "text": "Thank you, Constable."
+            "text": "Migatha enimidi mandi gurinchi emaina telisinda?",
+            "next": "nine"
+          },
+          {
+            "text": "Inka emaina gamaninchara?",
+            "next": "lining",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Recorder charge avuthunda?",
+            "next": "charge",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder"
+              }
+            ]
+          },
+          {
+            "text": "Aa fisherman sangathi enti?",
+            "next": "walt",
+            "when": [
+              {
+                "type": "flag",
+                "id": "heard-walt"
+              }
+            ]
+          },
+          {
+            "text": "Mina meetho emaina cheppinda?",
+            "next": "mina",
+            "when": [
+              {
+                "type": "flag",
+                "id": "mina-closed"
+              },
+              {
+                "type": "flag",
+                "id": "looked-again"
+              },
+              {
+                "type": "clue",
+                "id": "mina-statement",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "23:10 ki evaru ekkada unnaru?",
+            "next": "alibi",
+            "when": [
+              {
+                "type": "deduction",
+                "id": "time-lie"
+              }
+            ]
+          },
+          {
+            "text": "Thanks, Constable."
           }
         ]
       },
       "who": {
         "speaker": "Constable Bea Lund",
-        "text": "I didn't like to go through his things. Dr. Lorne is sending a van for him at seven, so have a good look before then.",
+        "text": "Inka theliyadu, madam. Nenu emi muttukoledu. Athani vasthuvulu pakkane padi unnayi.",
         "choices": [
           {
-            "text": "Thank you, Constable."
+            "text": "Migatha enimidi mandi gurinchi emaina telisinda?",
+            "next": "nine"
+          },
+          {
+            "text": "Inka emaina gamaninchara?",
+            "next": "lining",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Recorder charge avuthunda?",
+            "next": "charge",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder"
+              }
+            ]
+          },
+          {
+            "text": "Aa fisherman sangathi enti?",
+            "next": "walt",
+            "when": [
+              {
+                "type": "flag",
+                "id": "heard-walt"
+              }
+            ]
+          },
+          {
+            "text": "Mina meetho emaina cheppinda?",
+            "next": "mina",
+            "when": [
+              {
+                "type": "flag",
+                "id": "mina-closed"
+              },
+              {
+                "type": "flag",
+                "id": "looked-again"
+              },
+              {
+                "type": "clue",
+                "id": "mina-statement",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "23:10 ki evaru ekkada unnaru?",
+            "next": "alibi",
+            "when": [
+              {
+                "type": "deduction",
+                "id": "time-lie"
+              }
+            ]
+          },
+          {
+            "text": "Thanks, Constable."
+          }
+        ]
+      },
+      "nine": {
+        "speaker": "Constable Bea Lund",
+        "text": "Records anni vethika, madam. Ilaanti case inkokati ledu. Okkati kuda ledu.",
+        "choices": [
+          {
+            "text": "Athanu evaro emaina telusa?",
+            "next": "who",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Inka emaina gamaninchara?",
+            "next": "lining",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Recorder charge avuthunda?",
+            "next": "charge",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder"
+              }
+            ]
+          },
+          {
+            "text": "Aa fisherman sangathi enti?",
+            "next": "walt",
+            "when": [
+              {
+                "type": "flag",
+                "id": "heard-walt"
+              }
+            ]
+          },
+          {
+            "text": "Mina meetho emaina cheppinda?",
+            "next": "mina",
+            "when": [
+              {
+                "type": "flag",
+                "id": "mina-closed"
+              },
+              {
+                "type": "flag",
+                "id": "looked-again"
+              },
+              {
+                "type": "clue",
+                "id": "mina-statement",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "23:10 ki evaru ekkada unnaru?",
+            "next": "alibi",
+            "when": [
+              {
+                "type": "deduction",
+                "id": "time-lie"
+              }
+            ]
+          },
+          {
+            "text": "Thanks, Constable."
+          }
+        ]
+      },
+      "lining": {
+        "speaker": "Constable Bea Lund",
+        "text": "Athani coat lining lo inka edo undi, madam. Gattiga thaguluthundi. Nenu theeyaledu.",
+        "choices": [
+          {
+            "text": "Athanu evaro emaina telusa?",
+            "next": "who",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Migatha enimidi mandi gurinchi emaina telisinda?",
+            "next": "nine"
+          },
+          {
+            "text": "Recorder charge avuthunda?",
+            "next": "charge",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder"
+              }
+            ]
+          },
+          {
+            "text": "Aa fisherman sangathi enti?",
+            "next": "walt",
+            "when": [
+              {
+                "type": "flag",
+                "id": "heard-walt"
+              }
+            ]
+          },
+          {
+            "text": "Mina meetho emaina cheppinda?",
+            "next": "mina",
+            "when": [
+              {
+                "type": "flag",
+                "id": "mina-closed"
+              },
+              {
+                "type": "flag",
+                "id": "looked-again"
+              },
+              {
+                "type": "clue",
+                "id": "mina-statement",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "23:10 ki evaru ekkada unnaru?",
+            "next": "alibi",
+            "when": [
+              {
+                "type": "deduction",
+                "id": "time-lie"
+              }
+            ]
+          },
+          {
+            "text": "Thanks, Constable."
+          }
+        ]
+      },
+      "charge": {
+        "speaker": "Constable Bea Lund",
+        "text": "Police car lo pettanu. Battery chachipoyindi, kaani lopala emi paadavvaledu. Koncham time paduthundi.",
+        "choices": [
+          {
+            "text": "Athanu evaro emaina telusa?",
+            "next": "who",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Migatha enimidi mandi gurinchi emaina telisinda?",
+            "next": "nine"
+          },
+          {
+            "text": "Inka emaina gamaninchara?",
+            "next": "lining",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Aa fisherman sangathi enti?",
+            "next": "walt",
+            "when": [
+              {
+                "type": "flag",
+                "id": "heard-walt"
+              }
+            ]
+          },
+          {
+            "text": "Mina meetho emaina cheppinda?",
+            "next": "mina",
+            "when": [
+              {
+                "type": "flag",
+                "id": "mina-closed"
+              },
+              {
+                "type": "flag",
+                "id": "looked-again"
+              },
+              {
+                "type": "clue",
+                "id": "mina-statement",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "23:10 ki evaru ekkada unnaru?",
+            "next": "alibi",
+            "when": [
+              {
+                "type": "deduction",
+                "id": "time-lie"
+              }
+            ]
+          },
+          {
+            "text": "Thanks, Constable."
+          }
+        ]
+      },
+      "walt": {
+        "speaker": "Constable Bea Lund",
+        "text": "Raatrantha samudram lone unnadani harbour radio confirm chesindi. Kaani ekkada ani adigithe, aayana maata marchesaru.",
+        "choices": [
+          {
+            "text": "Athanu evaro emaina telusa?",
+            "next": "who",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Migatha enimidi mandi gurinchi emaina telisinda?",
+            "next": "nine"
+          },
+          {
+            "text": "Inka emaina gamaninchara?",
+            "next": "lining",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Recorder charge avuthunda?",
+            "next": "charge",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder"
+              }
+            ]
+          },
+          {
+            "text": "Mina meetho emaina cheppinda?",
+            "next": "mina",
+            "when": [
+              {
+                "type": "flag",
+                "id": "mina-closed"
+              },
+              {
+                "type": "flag",
+                "id": "looked-again"
+              },
+              {
+                "type": "clue",
+                "id": "mina-statement",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "23:10 ki evaru ekkada unnaru?",
+            "next": "alibi",
+            "when": [
+              {
+                "type": "deduction",
+                "id": "time-lie"
+              }
+            ]
+          },
+          {
+            "text": "Thanks, Constable."
+          }
+        ]
+      },
+      "mina": {
+        "speaker": "Constable Bea Lund",
+        "text": "Cheppindi. Ninna madhyahnam water office ki phone chesindata. Akkada oka aame reporter peru adigindi. Mina cheppesindi.",
+        "effects": [
+          {
+            "type": "giveClue",
+            "id": "mina-statement"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Athanu evaro emaina telusa?",
+            "next": "who",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Migatha enimidi mandi gurinchi emaina telisinda?",
+            "next": "nine"
+          },
+          {
+            "text": "Inka emaina gamaninchara?",
+            "next": "lining",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Recorder charge avuthunda?",
+            "next": "charge",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder"
+              }
+            ]
+          },
+          {
+            "text": "Aa fisherman sangathi enti?",
+            "next": "walt",
+            "when": [
+              {
+                "type": "flag",
+                "id": "heard-walt"
+              }
+            ]
+          },
+          {
+            "text": "23:10 ki evaru ekkada unnaru?",
+            "next": "alibi",
+            "when": [
+              {
+                "type": "deduction",
+                "id": "time-lie"
+              }
+            ]
+          },
+          {
+            "text": "Thanks, Constable."
+          }
+        ]
+      },
+      "alibi": {
+        "speaker": "Constable Bea Lund",
+        "text": "Mina desk daggara undi, night editor choosaru. Walt radio lo unnaru. Control room camera lo Nora Strand 23:45 nunche kanipistharu. Anthaku mundhu evaru choodaledu.",
+        "choices": [
+          {
+            "text": "Athanu evaro emaina telusa?",
+            "next": "who",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Migatha enimidi mandi gurinchi emaina telisinda?",
+            "next": "nine"
+          },
+          {
+            "text": "Inka emaina gamaninchara?",
+            "next": "lining",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Recorder charge avuthunda?",
+            "next": "charge",
+            "when": [
+              {
+                "type": "clue",
+                "id": "recorder"
+              }
+            ]
+          },
+          {
+            "text": "Aa fisherman sangathi enti?",
+            "next": "walt",
+            "when": [
+              {
+                "type": "flag",
+                "id": "heard-walt"
+              }
+            ]
+          },
+          {
+            "text": "Mina meetho emaina cheppinda?",
+            "next": "mina",
+            "when": [
+              {
+                "type": "flag",
+                "id": "mina-closed"
+              },
+              {
+                "type": "flag",
+                "id": "looked-again"
+              },
+              {
+                "type": "clue",
+                "id": "mina-statement",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Thanks, Constable."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "mina-talk",
+    "start": "hello",
+    "openings": [
+      {
+        "when": [
+          {
+            "type": "flag",
+            "id": "mina-told"
+          },
+          {
+            "type": "flag",
+            "id": "mina-answered",
+            "not": true
+          }
+        ],
+        "node": "guilt"
+      }
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "Mina Voss",
+        "text": "Athanena? Ilan ena? Please. Evaru naaku emi cheppatledu.",
+        "choices": [
+          {
+            "text": "I'm sorry. Athanu Ilan Mercer.",
+            "next": "sorry",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card"
+              },
+              {
+                "type": "flag",
+                "id": "met-mina",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Mimmalni konni prashnalu adagali.",
+            "question": true,
+            "when": [
+              {
+                "type": "flag",
+                "id": "met-mina"
+              }
+            ]
+          },
+          {
+            "text": "Inka theliyadu. Ikkade undandi, nenu kanukkuntanu.",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card",
+                "not": true
+              }
+            ]
+          },
+          {
+            "text": "Malli vasthanu.",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card"
+              }
+            ]
+          }
+        ]
+      },
+      "sorry": {
+        "speaker": "Mina Voss",
+        "text": "Time marchipoyi untadu ani naaku nene cheppukuntu unna. Thanu eppudu time marchipothadu.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "id": "met-mina"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Athanu meeku ela telusu?",
+            "next": "knew"
+          },
+          {
+            "text": "Mimmalni konni prashnalu adagali.",
+            "question": true
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "knew": {
+        "speaker": "Mina Voss",
+        "text": "Nenu Mina Voss. Courier ki nenu photos theestha, thanu rasthadu. Ninna naa manchi camera theesukunnadu.",
+        "choices": [
+          {
+            "text": "Mimmalni konni prashnalu adagali.",
+            "question": true
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "guilt": {
+        "speaker": "Mina Voss",
+        "text": "Adi... naa valla kaadu kada?",
+        "choices": [
+          {
+            "text": "Meeru cheppina peru valle aame ki athanu evaro telisindi.",
+            "next": "truth",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "mina-answered"
+              },
+              {
+                "type": "setFlag",
+                "id": "mina-truth"
+              }
+            ]
+          },
+          {
+            "text": "Ledu. Mee valla kaadu.",
+            "next": "lied",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "mina-answered"
+              },
+              {
+                "type": "setFlag",
+                "id": "mina-lied"
+              }
+            ]
+          }
+        ]
+      },
+      "truth": {
+        "speaker": "Mina Voss",
+        "text": "(Chaala sepu emi matladadu.) ... Nijam cheppinanduku thanks.",
+        "choices": [
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "lied": {
+        "speaker": "Mina Voss",
+        "text": "... Thank you, Detective.",
+        "choices": [
+          {
+            "text": "Ippatiki inthe."
           }
         ]
       }
@@ -109,56 +1091,513 @@
   {
     "id": "nora-talk",
     "start": "hello",
+    "openings": [
+      {
+        "when": [
+          {
+            "type": "flag",
+            "id": "profile-open"
+          }
+        ],
+        "node": "again"
+      },
+      {
+        "when": [
+          {
+            "type": "flag",
+            "id": "asked-trust"
+          }
+        ],
+        "node": "nine"
+      },
+      {
+        "when": [
+          {
+            "type": "flag",
+            "id": "asked-lost"
+          }
+        ],
+        "node": "outsider"
+      },
+      {
+        "when": [
+          {
+            "type": "flag",
+            "id": "asked-sleep"
+          }
+        ],
+        "node": "hatred"
+      }
+    ],
     "nodes": {
       "hello": {
         "speaker": "Nora Strand",
-        "text": "Detective Kade? Nora Strand, I look after the tides for the city. What a dreadful way to start a morning. How can I help?",
+        "text": "(Rendu paper cups pattukuni undi.) Detective Kade? Nenu Nora Strand, city tides nenu choosukuntanu. Meeru raatrantha nidra poledu kada? Theesukondi. Vediga undi.",
         "choices": [
           {
-            "text": "When was high water last night?",
-            "next": "table"
+            "text": "Thanks.",
+            "next": "sleep"
+          }
+        ]
+      },
+      "sleep": {
+        "speaker": "Nora Strand",
+        "text": "Meeku nidra enduku pattadu?",
+        "choices": [
+          {
+            "text": "Mokhalu gurthosthayi.",
+            "next": "hatred",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "asked-sleep"
+              },
+              {
+                "type": "setFlag",
+                "id": "sleep-faces"
+              }
+            ]
           },
           {
-            "text": "Could the current have carried him here?",
-            "next": "current"
+            "text": "Naa thappulu gurthosthayi.",
+            "next": "hatred",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "asked-sleep"
+              },
+              {
+                "type": "setFlag",
+                "id": "sleep-mistakes"
+              }
+            ]
+          },
+          {
+            "text": "Nenu baagane nidrapothanu.",
+            "next": "hatred",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "asked-sleep"
+              },
+              {
+                "type": "setFlag",
+                "id": "sleep-fine"
+              }
+            ]
           }
         ]
       },
-      "current": {
+      "hatred": {
         "speaker": "Nora Strand",
-        "text": "Easily. Once the tide turns, everything loose in the harbour drifts past this pier. You'll want the times for that.",
+        "text": "(Pier chivari vaipu choosthundi.) Entha dwesham undali, ilaa cheyadaniki...",
         "choices": [
           {
-            "text": "When was high water last night?",
-            "next": "table"
+            "text": "Meeru athanni choosara?",
+            "next": "lost"
           }
         ]
       },
-      "table": {
+      "lost": {
         "speaker": "Nora Strand",
-        "text": "I thought you'd ask, so I printed last night's table. High water was at half past midnight. Keep it.",
+        "text": "Dooram nunchi. Adi chaalu naaku. Meeru rojoo choosthare. Okariki sahayam cheyaleka poyara eppudaina?",
+        "choices": [
+          {
+            "text": "Avunu.",
+            "next": "outsider",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "asked-lost"
+              },
+              {
+                "type": "setFlag",
+                "id": "lost-someone"
+              }
+            ]
+          },
+          {
+            "text": "Andariki okaru untaru.",
+            "next": "outsider",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "asked-lost"
+              },
+              {
+                "type": "setFlag",
+                "id": "lost-everyone"
+              }
+            ]
+          },
+          {
+            "text": "Adi meeku anavasaram.",
+            "next": "outsider",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "asked-lost"
+              },
+              {
+                "type": "setFlag",
+                "id": "lost-private"
+              }
+            ]
+          }
+        ]
+      },
+      "outsider": {
+        "speaker": "Nora Strand",
+        "text": "Artham ayyindi. Ikkada pani chese vaallu ilaa cheyaru. Evaro bayata vaadu.",
+        "choices": [
+          {
+            "text": "Antha nammakam enduku?",
+            "next": "trust"
+          }
+        ]
+      },
+      "trust": {
+        "speaker": "Nora Strand",
+        "text": "Pandommidi ellu ikkade pani chesa. Meeru manushulani nammuthara?",
+        "choices": [
+          {
+            "text": "Abaddham cheppe varaku.",
+            "next": "nine",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "asked-trust"
+              },
+              {
+                "type": "setFlag",
+                "id": "trust-until"
+              }
+            ]
+          },
+          {
+            "text": "Eppudu nammanu.",
+            "next": "nine",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "asked-trust"
+              },
+              {
+                "type": "setFlag",
+                "id": "trust-never"
+              }
+            ]
+          },
+          {
+            "text": "Nammaka thappadu.",
+            "next": "nine",
+            "effects": [
+              {
+                "type": "setFlag",
+                "id": "asked-trust"
+              },
+              {
+                "type": "setFlag",
+                "id": "trust-must"
+              }
+            ]
+          }
+        ]
+      },
+      "nine": {
+        "speaker": "Nora Strand",
+        "text": "Thommidi mandi. Paapam, migatha vaallani evaru vethakaledu.",
+        "choices": [
+          {
+            "text": "High water eppudu?",
+            "next": "midnight"
+          }
+        ]
+      },
+      "midnight": {
+        "speaker": "Nora Strand",
+        "text": "Ardharaatri 12:30 ki high water. Vaadu neeti kosam wait chesadu.",
+        "choices": [
+          {
+            "text": "Chanipoyindi Ilan Mercer, reporter. Meeku telusa?",
+            "next": "name",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card"
+              }
+            ]
+          },
+          {
+            "text": "Athani peru kanukkuni vastha.",
+            "when": [
+              {
+                "type": "clue",
+                "id": "press-card",
+                "not": true
+              }
+            ]
+          }
+        ]
+      },
+      "name": {
+        "speaker": "Nora Strand",
+        "text": "Ledu. Ee poddunne modati saari peru vinna.",
         "effects": [
           {
-            "type": "giveClue",
-            "id": "tide-table"
+            "type": "setFlag",
+            "id": "profile-open"
           }
         ],
         "choices": [
           {
-            "text": "Have you worked on many of these?",
-            "next": "many"
-          },
-          {
-            "text": "Thank you. That's a real help."
+            "text": "Thank you. Tea ki kuda.",
+            "next": "bye"
           }
         ]
       },
-      "many": {
+      "bye": {
         "speaker": "Nora Strand",
-        "text": "More than I'd like. People don't respect the water. Call me any time, Detective. I mean it.",
+        "text": "Thondara ledu, Detective.",
         "choices": [
           {
-            "text": "Thank you. That's a real help."
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "again": {
+        "speaker": "Nora Strand",
+        "text": "Inka emaina kaavala, Detective?",
+        "choices": [
+          {
+            "text": "High water eppudu annaru?",
+            "next": "water"
+          },
+          {
+            "text": "Ninna raatri meeru ekkada unnaru?",
+            "next": "where"
+          },
+          {
+            "text": "Ninna raatri storm gate teruchukunda?",
+            "next": "gate",
+            "when": [
+              {
+                "type": "clue",
+                "id": "gate-record"
+              }
+            ]
+          },
+          {
+            "text": "Tide engineer em chestharu?",
+            "next": "work"
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "water": {
+        "speaker": "Nora Strand",
+        "text": "Ardharaatri 12:30. Neellu time thappavu.",
+        "choices": [
+          {
+            "text": "Ninna raatri meeru ekkada unnaru?",
+            "next": "where"
+          },
+          {
+            "text": "Ninna raatri storm gate teruchukunda?",
+            "next": "gate",
+            "when": [
+              {
+                "type": "clue",
+                "id": "gate-record"
+              }
+            ]
+          },
+          {
+            "text": "Tide engineer em chestharu?",
+            "next": "work"
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "where": {
+        "speaker": "Nora Strand",
+        "text": "Raatri 11:45 nunchi rendu gantala varaku control room lo unna. Akkada camera undi. Check chesukondi.",
+        "choices": [
+          {
+            "text": "High water eppudu annaru?",
+            "next": "water"
+          },
+          {
+            "text": "Ninna raatri storm gate teruchukunda?",
+            "next": "gate",
+            "when": [
+              {
+                "type": "clue",
+                "id": "gate-record"
+              }
+            ]
+          },
+          {
+            "text": "Tide engineer em chestharu?",
+            "next": "work"
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "gate": {
+        "speaker": "Nora Strand",
+        "text": "Vaana ekkuvaithe aa gate thanantha thaane teruchukuntundi. Pandommidi ellu ga anthe.",
+        "choices": [
+          {
+            "text": "High water eppudu annaru?",
+            "next": "water"
+          },
+          {
+            "text": "Ninna raatri meeru ekkada unnaru?",
+            "next": "where"
+          },
+          {
+            "text": "Tide engineer em chestharu?",
+            "next": "work"
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "work": {
+        "speaker": "Nora Strand",
+        "text": "Tides, pumps, oka storm gate. Okappudu memu nalugurum undevallam. Ippudu nenu okkadanine.",
+        "choices": [
+          {
+            "text": "High water eppudu annaru?",
+            "next": "water"
+          },
+          {
+            "text": "Ninna raatri meeru ekkada unnaru?",
+            "next": "where"
+          },
+          {
+            "text": "Ninna raatri storm gate teruchukunda?",
+            "next": "gate",
+            "when": [
+              {
+                "type": "clue",
+                "id": "gate-record"
+              }
+            ]
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "otto-talk",
+    "start": "hello",
+    "openings": [
+      {
+        "when": [
+          {
+            "type": "profile",
+            "id": "outsider"
+          }
+        ],
+        "node": "easy"
+      },
+      {
+        "when": [
+          {
+            "type": "profile",
+            "id": "works-here"
+          }
+        ],
+        "node": "careful"
+      }
+    ],
+    "nodes": {
+      "hello": {
+        "speaker": "Otto Pell",
+        "text": "Nenu Otto Pell. Night duty. Athani gurinchi aithe, mee time waste cheyanu. Nenu emi chudaledu.",
+        "choices": [
+          {
+            "text": "Raatrantha watchman ikkada em chesthadu?",
+            "next": "work"
+          },
+          {
+            "text": "Modati nunchi sarigga matladukundam.",
+            "question": true
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "easy": {
+        "speaker": "Otto Pell",
+        "text": "Randi, randi. Evaro bayata vaadi pani ani vinna. Nijame, maa vaallu ilaa cheyaru. Em kaavali meeku?",
+        "choices": [
+          {
+            "text": "Raatrantha watchman ikkada em chesthadu?",
+            "next": "work-easy"
+          },
+          {
+            "text": "Modati nunchi sarigga matladukundam.",
+            "question": true
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "careful": {
+        "speaker": "Otto Pell",
+        "text": "(Rendu adugulu venakki vesthadu.) Otto Pell. Night duty. Mee daggara unna prashnalu adagandi, anthe.",
+        "choices": [
+          {
+            "text": "Raatrantha watchman ikkada em chesthadu?",
+            "next": "work"
+          },
+          {
+            "text": "Modati nunchi sarigga matladukundam.",
+            "question": true
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "work": {
+        "speaker": "Otto Pell",
+        "text": "Nadavadam. Raasukovadam. Log aa hook ki undi, chadavandi.",
+        "choices": [
+          {
+            "text": "Modati nunchi sarigga matladukundam.",
+            "question": true
+          },
+          {
+            "text": "Ippatiki inthe."
+          }
+        ]
+      },
+      "work-easy": {
+        "speaker": "Otto Pell",
+        "text": "Atu nadavadam. Itu nadavadam. Log aa hook ki undi. Nijam cheppala? Aa log ni evaru chadavaru. Mundhe raasesina evaru adagaru.",
+        "choices": [
+          {
+            "text": "Modati nunchi sarigga matladukundam.",
+            "question": true
+          },
+          {
+            "text": "Ippatiki inthe."
           }
         ]
       }

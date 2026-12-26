@@ -23,13 +23,43 @@ const suspectSchema = z.object({
   lawyer: z.boolean(),
   cracked: z.boolean(),
   finished: z.boolean(),
-  answers: z.record(z.string(), z.enum(['believed', 'pressed', 'exposed'])),
+  answers: z.record(z.string(), z.enum(['believed', 'pressed', 'exposed', 'waited'])),
 });
 
 export const outcomeSchema = z.object({
   verdict: z.enum(['solved', 'weak', 'wrong', 'complete']),
   title: z.string(),
   text: z.string(),
+});
+
+const lineSchema = z.object({ speaker: z.string(), text: z.string() });
+
+/** One step of facing the killer. The server sends each step only when the one before is done. */
+export const faceoffStepSchema = z.object({
+  /** Which step this is, for the answer. */
+  step: z.number().int().min(0),
+  /** `proof` is a lie to break with one clue. `reply` is a choice of words. */
+  kind: z.enum(['proof', 'reply']),
+  text: z.string(),
+  replies: z.array(z.string()),
+  /** From 0 to 1: how close the camera stands. */
+  close: z.number().min(0).max(1),
+});
+
+export const faceoffSchema = z.object({
+  person: z.string(),
+  /** Shown as the objective. */
+  objective: z.string(),
+  /** Where the person waits. */
+  position: z.tuple([z.number(), z.number(), z.number()]),
+  facing: z.number(),
+  now: faceoffStepSchema,
+  /** Wrong choices so far. */
+  wrong: z.number().int().min(0),
+  /** Lines still to be read before the player may answer. */
+  said: z.array(lineSchema),
+  /** Decided, and shown once everything has been read. */
+  outcome: outcomeSchema.nullable(),
 });
 
 export const caseStateSchema = z.object({
@@ -48,6 +78,13 @@ export const caseStateSchema = z.object({
   /** Card positions on the board, from 0 to 1. */
   cards: z.record(z.string(), z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })),
   wrongLinks: z.number().int(),
+  /** The word chosen for each part of the profile. */
+  profile: z.record(z.string(), z.string()),
+  /** Every word that was ever chosen. */
+  believed: ids,
+  /** True while the credits of a choice are playing. */
+  credits: z.boolean(),
+  faceoff: faceoffSchema.nullable(),
   /** How many lines of the radio briefing have been heard. */
   radio: z.number().int(),
   /** The latest thing Rhea thought. `n` changes even when the same words repeat. */
@@ -58,6 +95,8 @@ export const caseStateSchema = z.object({
 export type CaseState = z.infer<typeof caseStateSchema>;
 export type SuspectState = z.infer<typeof suspectSchema>;
 export type Outcome = z.infer<typeof outcomeSchema>;
+export type Faceoff = z.infer<typeof faceoffSchema>;
+export type FaceoffStep = z.infer<typeof faceoffStepSchema>;
 
 export function newCaseState(): CaseState {
   return {
@@ -73,6 +112,10 @@ export function newCaseState(): CaseState {
     pending: [],
     cards: {},
     wrongLinks: 0,
+    profile: {},
+    believed: [],
+    credits: false,
+    faceoff: null,
     radio: 0,
     thought: { n: 0, text: '' },
     outcome: null,

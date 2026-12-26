@@ -6,9 +6,9 @@ import { CityMap } from './CityMap';
 import { usePadNavigation } from './usePadNavigation';
 
 export const TOUCH_HELP =
-  'Left thumb walks: push it past the ring to run. Drag on the right side to look around. Tap Focus to make nearby clues glow.';
+  'Left thumb walks: push it past the ring to run, and up onto the lock to keep running. Tap Auto to walk without holding, again to run, and once more to stop. Drag on the right side to look around, and swipe fast to turn further. The eye makes nearby clues glow.';
 
-export const DRIVE_HELP = 'Driving: left thumb steers. Hold Go to accelerate, and Brake to slow down or reverse.';
+export const DRIVE_HELP = 'Driving: slide your left thumb along the bar to steer, further for a sharper turn. On the right, hold Go to accelerate, and Brake to slow down or reverse. You can slide from one to the other.';
 
 export function IntroPanel({ onClose }: { onClose: () => void }) {
   const mission = useCase((s) => s.content?.mission);
@@ -37,17 +37,16 @@ export function EndingPanel({ onLeave, onRestart }: { onLeave: () => void; onRes
   return (
     <div className="overlay solid" role="dialog" aria-modal="true" aria-label={outcome.title}>
       <h1>{outcome.title}</h1>
-      <p className="lead">{outcome.text}</p>
+      <p className="lead ending">{outcome.text}</p>
       {!practice && (
         <p>
           Evidence found: {found} of {clues.length}.
-          {found < clues.length && ' The rest will be waiting in the evidence room.'}
         </p>
       )}
       {next && <CityMap next={next} />}
       <div className="row">
         <button className="primary" autoFocus onClick={onLeave}>
-          Choose another case
+          Back to the menu
         </button>
         <button onClick={onRestart}>Play again</button>
       </div>
