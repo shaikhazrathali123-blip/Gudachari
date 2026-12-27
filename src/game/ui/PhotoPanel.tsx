@@ -11,6 +11,7 @@ import { LINES, LINES_PLACE, linesPicture } from '../world/ninthLine';
 import { SceneHelp } from './Help';
 import { useHandle } from './useHandle';
 import { usePadNavigation } from './usePadNavigation';
+import { useSay } from './useSay';
 
 /** The frame in the viewfinder: how much of the screen's height and width it may take, and its shape. */
 const FRAME = { high: 0.62, wide: 0.88, shape: 0.92 } as const;
@@ -24,6 +25,7 @@ const corner = new Vector3();
 /** Riya's camera. The picture is only worth taking when all nine lines are in the frame. */
 export function PhotoPanel({ clue, onClose }: { clue: Clue; onClose: () => void }) {
   const dispatch = useCase((s) => s.dispatch);
+  const { say, lang } = useSay();
   const taken = useCase((s) => s.state.clues.includes(clue.id));
   const touch = useGame((s) => s.touch);
   const [fits, setFits] = useState(false);
@@ -64,8 +66,8 @@ export function PhotoPanel({ clue, onClose }: { clue: Clue; onClose: () => void 
     return (
       <div className="overlay inspect" role="dialog" aria-modal="true" aria-label={clue.name}>
         <img className="print" src={linesPicture(true)} alt="A photograph of nine yellow lines on a door" />
-        <p className="thought" lang="te-Latn">
-          {clue.thought}
+        <p className="thought" lang={lang}>
+          {clue.thought && say(clue.thought)}
         </p>
         <button key="done" className="primary" autoFocus onClick={onClose}>
           Done

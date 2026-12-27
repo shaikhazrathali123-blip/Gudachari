@@ -77,7 +77,11 @@ export function isLive(): boolean {
   return phase === 'playing' && panel === null;
 }
 
+/** What people speak: Telugu in English letters, or English. */
+export type Language = 'te' | 'en';
+
 interface SettingsData {
+  language: Language;
   sensitivity: number;
   invertY: boolean;
   brightFocus: boolean;
@@ -97,6 +101,7 @@ interface SettingsData {
 }
 
 interface SettingsState extends SettingsData {
+  setLanguage: (value: Language) => void;
   setSensitivity: (value: number) => void;
   setInvertY: (value: boolean) => void;
   setBrightFocus: (value: boolean) => void;
@@ -111,6 +116,7 @@ interface SettingsState extends SettingsData {
 }
 
 const DEFAULT_SETTINGS: SettingsData = {
+  language: 'te',
   sensitivity: 1,
   invertY: false,
   brightFocus: false,
@@ -125,6 +131,7 @@ const DEFAULT_SETTINGS: SettingsData = {
 
 /** Each damaged or missing setting falls back to its default on its own. */
 const savedSettings = z.object({
+  language: z.enum(['te', 'en']).catch(DEFAULT_SETTINGS.language),
   sensitivity: z.number().min(0.2).max(3).catch(DEFAULT_SETTINGS.sensitivity),
   invertY: z.boolean().catch(false),
   brightFocus: z.boolean().catch(false),
@@ -141,6 +148,7 @@ export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
       ...DEFAULT_SETTINGS,
+      setLanguage: (language) => set({ language }),
       setSensitivity: (sensitivity) => set({ sensitivity }),
       setInvertY: (invertY) => set({ invertY }),
       setBrightFocus: (brightFocus) => set({ brightFocus }),
@@ -156,7 +164,8 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'ninth-tide-settings',
       version: 1,
-      partialize: ({ sensitivity, invertY, brightFocus, lightGraphics, volume, rain, walkSpeed, buttonSize, vibration, bindings }) => ({
+      partialize: ({ language, sensitivity, invertY, brightFocus, lightGraphics, volume, rain, walkSpeed, buttonSize, vibration, bindings }) => ({
+        language,
         sensitivity,
         invertY,
         brightFocus,

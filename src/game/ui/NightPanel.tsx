@@ -6,6 +6,7 @@ import { useCase } from '../missions/caseStore';
 import { nightFlag } from '../missions/engine';
 import { SceneHelp } from './Help';
 import { usePadNavigation } from './usePadNavigation';
+import { useSay } from './useSay';
 
 /** Riya says what she thinks this long before a scene is over. */
 const SPEAKS_BEFORE = 1.6;
@@ -13,6 +14,7 @@ const SPEAKS_BEFORE = 1.6;
 /** Rebuilding the night. Every answer is acted out, so a wrong one shows for itself why it cannot be true. */
 export function NightPanel({ onClose }: { onClose: () => void }) {
   const { content, state, dispatch } = useCase();
+  const { say, lang } = useSay();
   /** What is being watched: an answer, or the whole night. */
   const [watching, setWatching] = useState<{ question: string; choice: number } | 'whole' | null>(() => {
     // Coming back after the last answer goes straight to the end.
@@ -70,8 +72,8 @@ export function NightPanel({ onClose }: { onClose: () => void }) {
         <div className="caption" aria-live="polite">
           {spoken ? (
             <>
-              <p className="thought" lang="te-Latn">
-                {line?.text}
+              <p className="thought" lang={lang}>
+                {line && say(line.text)}
               </p>
               <button key="next" className="primary" autoFocus onClick={watching === 'whole' ? finish : next}>
                 {watching === 'whole' ? 'Done' : answer?.right ? 'Go on' : 'Think again'}

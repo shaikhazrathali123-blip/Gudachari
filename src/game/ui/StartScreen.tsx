@@ -7,6 +7,7 @@ import { CURRENT } from '@/content/current';
 import { type Save, readSaves } from '../core/saves';
 import { goSideways, openedAsApp } from '../core/screen';
 import { useGame } from '../core/store';
+import { LanguageButton } from './LanguageSetting';
 import { Trailer } from './Trailer';
 import { usePadNavigation } from './usePadNavigation';
 
@@ -100,6 +101,7 @@ export function StartScreen({ onStart }: { onStart: (mission: string, save: Save
                 {l.name}
               </button>
             ))}
+          <LanguageButton />
           {touch && document.fullscreenEnabled && (
             <button className="plain" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : goSideways())}>
               Full screen

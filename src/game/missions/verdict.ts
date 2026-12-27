@@ -1,6 +1,5 @@
 import { useGame } from '../core/store';
-import type { Line } from '@/content/schema';
-import { faceoffSchema, lineSchema, outcomeSchema } from './caseState';
+import { type Doubt, doubtSchema, faceoffSchema, outcomeSchema } from './caseState';
 import { useCase } from './caseStore';
 
 /** Everything that asks the server how the case ends. The browser never holds the solution. */
@@ -31,14 +30,14 @@ async function ask(path: string, body: object): Promise<unknown> {
 }
 
 /** A question that came back instead of a verdict, or whether the answer arrived at all. */
-export type Sent = { ok: boolean; doubt?: Line };
+export type Sent = { ok: boolean; doubt?: Doubt };
 
 /** Sends a question and uses the answer, unless the player has left this case in the meantime. */
 async function send(path: string, body: object): Promise<Sent> {
   const { round, dispatch } = useCase.getState();
   try {
     const answer = (await ask(path, body)) as { faceoff?: unknown; doubt?: unknown };
-    if (answer.doubt) return { ok: true, doubt: lineSchema.parse(answer.doubt) };
+    if (answer.doubt) return { ok: true, doubt: doubtSchema.parse(answer.doubt) };
     const next = answer.faceoff ? { type: 'faceoff' as const, faceoff: faceoffSchema.parse(answer.faceoff) } : { type: 'outcome' as const, outcome: outcomeSchema.parse(answer) };
     const { phase } = useGame.getState();
     if (useCase.getState().round === round && (phase === 'playing' || phase === 'paused')) dispatch(next);

@@ -9,3 +9,8 @@ android/local.properties
 next-env.d.ts
 *.tsbuildinfo
 .env*
+desktop/node_modules
+desktop/models
+desktop/game
+desktop/dist
+.next-desktop

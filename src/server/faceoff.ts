@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Line } from '@/content/schema';
 import type { Faceoff, FaceoffStep, Outcome } from '@/game/missions/caseState';
 import { isCulprit, judge } from './accuse';
+import { englishFor } from './english';
 
 /**
  * Facing the killer, lie by lie. This says who did it and what proves it, so like the solutions it stays on the server.
@@ -121,6 +122,12 @@ function show(c: Confrontation, index: number): FaceoffStep {
   return { step: index, kind, speaker, text, replies, cards: Object.keys(cards), close: index / (c.steps.length - 1) };
 }
 
+/** The whole state that is sent, with the English for its lines. */
+function state(c: Confrontation, index: number, said: Line[], wrong: number, outcome: Outcome | null): Faceoff {
+  const now = show(c, index);
+  return { ...c.place, now, wrong, said, outcome, english: englishFor([now.text, ...now.replies, ...said.map((l) => l.text)]) };
+}
+
 const linesBefore = (c: Confrontation, index: number, flags: string[]) =>
   (c.steps[index]!.before ?? []).filter((b) => flags.includes(b.flag)).map((b) => b.line);
 
@@ -128,7 +135,7 @@ const linesBefore = (c: Confrontation, index: number, flags: string[]) =>
 export function confront(mission: string, suspect: string, flags: string[]): Faceoff | null {
   const c = confrontationOf(mission);
   if (!c || !isCulprit(mission, suspect)) return null;
-  return { ...c.place, now: show(c, 0), wrong: 0, said: [...c.opening, ...linesBefore(c, 0, flags)], outcome: null };
+  return state(c, 0, [...c.opening, ...linesBefore(c, 0, flags)], 0, null);
 }
 
 /** What happens after one choice: the next state of the conversation. Null when there is no such step. */
@@ -137,13 +144,12 @@ export function answerLie({ mission, step, answer, wrong, clues, flags }: z.infe
   const now = c?.steps[step];
   if (!c || !now) return null;
   const right = now.kind === 'play' || (now.kind === 'reply' ? answer === now.right : answer === now.breaks && clues.includes(now.breaks));
-  const result = (index: number, said: Line[], count: number, outcome: Outcome | null): Faceoff => ({ ...c.place, now: show(c, index), wrong: count, said, outcome });
 
   if (!right) {
     // The question stays open for as long as it takes.
     const own = now.cards && Object.hasOwn(now.cards, String(answer)) ? now.cards[String(answer)] : null;
-    return result(step, [own ? { ...c.unmoved, text: own } : c.unmoved], wrong + 1, null);
+    return state(c, step, [own ? { ...c.unmoved, text: own } : c.unmoved], wrong + 1, null);
   }
-  if (step + 1 < c.steps.length) return result(step + 1, [...now.after, ...linesBefore(c, step + 1, flags)], wrong, null);
-  return result(step, now.after, wrong, judge({ mission, suspect: c.place.person, clues, flags }));
+  if (step + 1 < c.steps.length) return state(c, step + 1, [...now.after, ...linesBefore(c, step + 1, flags)], wrong, null);
+  return state(c, step, now.after, wrong, judge({ mission, suspect: c.place.person, clues, flags }));
 }

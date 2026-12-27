@@ -9,6 +9,7 @@ import { SceneHelp } from './Help';
 import { MARKS, NINE, START, isLong, lay, lineStates } from './match';
 import { useHandle } from './useHandle';
 import { usePadNavigation } from './usePadNavigation';
+import { useSay } from './useSay';
 
 /** The staff in the picture is this many gaps high, and this wide. */
 const HIGH = MARKS + 1;
@@ -22,6 +23,7 @@ const QUIET_MS = 1500;
 /** The photograph of the nine lines, held up in front of the tide staff on the harbour wall. */
 export function MatchPanel({ onClose }: { onClose: () => void }) {
   const { content, dispatch } = useCase();
+  const { say, lang } = useSay();
   const touch = useGame((s) => s.touch);
   const stage = useRef<HTMLDivElement>(null);
   const [laid, setLaid] = useState(() => ({ ...START, fits: false }));
@@ -80,8 +82,8 @@ export function MatchPanel({ onClose }: { onClose: () => void }) {
       <div className="caption">
         {spoken ? (
           <>
-            <p className="thought" lang="te-Latn" aria-live="polite">
-              {content.deductions[spot.proves!]!.thought}
+            <p className="thought" lang={lang} aria-live="polite">
+              {say(content.deductions[spot.proves!]!.thought ?? '')}
             </p>
             <button key="done" className="primary" autoFocus onClick={onClose}>
               Done

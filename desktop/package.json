@@ -1,0 +1,19 @@
+{
+  "name": "gudachari-desktop",
+  "productName": "Gudachari",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "description": "Gudachari with people you can talk to. Everything runs on the player's own computer.",
+  "author": "Gudachari",
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1",
+    "kokoro-js": "1.2.1",
+    "node-llama-cpp": "3.22.5"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

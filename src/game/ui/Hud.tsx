@@ -9,6 +9,7 @@ import { WorldHelp } from './Help';
 import { LifeHud } from './LifeHud';
 import { Minimap } from './Minimap';
 import { Radio } from './Radio';
+import { useSay } from './useSay';
 import { useTargetLabel } from './useTargetLabel';
 
 const THOUGHT_MS = 6000;
@@ -17,6 +18,7 @@ const AUTO_HINT = { off: 'Auto walk', walk: 'Walking: press to run', run: 'Runni
 export function Hud() {
   const keys = useSettings((s) => s.bindings);
   const { touch, driving, auto, level, meter, saveFailed, seenThought } = useGame();
+  const { say } = useSay();
   const action = useTargetLabel();
   const objective = useCase((s) => s.content && currentObjective(s.content, s.state));
   const { content, state } = useCase();
@@ -58,7 +60,7 @@ export function Hud() {
       <div className="captions" aria-live="polite">
         {showThought && (
           <p className="thought" key={thought.n}>
-            {thought.text}
+            {say(thought.text)}
           </p>
         )}
         <Radio />

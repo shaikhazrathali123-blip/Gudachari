@@ -7,6 +7,7 @@ import { answerFaceoff } from '../missions/verdict';
 import { type Subject, useCasePhotos } from './CasePhotos';
 import { Box } from './TalkPanel';
 import { usePadNavigation } from './usePadNavigation';
+import { useSay } from './useSay';
 
 const FAR = 1.7;
 const NEAR = 0.85;
@@ -15,6 +16,7 @@ const NEAR = 0.85;
 export function FaceoffPanel({ onClose }: { onClose: () => void }) {
   const { content, state, dispatch } = useCase();
   const { faceoff } = state;
+  const { say } = useSay();
   // Every answer brings new lines, so the count starts again with each one.
   const turn = faceoff && `${faceoff.now.step} ${faceoff.wrong} ${faceoff.outcome !== null}`;
   const [heard, setHeard] = useState({ turn, lines: 0 });
@@ -56,9 +58,9 @@ export function FaceoffPanel({ onClose }: { onClose: () => void }) {
     const hers = line.speaker === content.characters[faceoff.person]!.name;
     return (
       <div className="faceoff">
-        <Box name={line.speaker} role={hers ? role : ''} text={line.text}>
+        <Box name={line.speaker} role={hers ? role : ''} text={say(line.text, faceoff.english)}>
           <button key={`${now.step}-${wrong}-${read}`} className="primary" autoFocus onClick={next}>
-            Munduku
+            {say('Munduku')}
           </button>
         </Box>
       </div>
@@ -68,11 +70,11 @@ export function FaceoffPanel({ onClose }: { onClose: () => void }) {
   const sending = status === 'sending';
   return (
     <div className="faceoff">
-      <Box name={now.speaker ?? content.characters[faceoff.person]!.name} role={now.speaker ? '' : role} text={now.text}>
+      <Box name={now.speaker ?? content.characters[faceoff.person]!.name} role={now.speaker ? '' : role} text={say(now.text, faceoff.english)}>
         {now.kind === 'reply' ? (
           now.replies.map((text, i) => (
             <button key={text} autoFocus={i === 0} disabled={sending} onClick={() => void answer(i)}>
-              {text}
+              {say(text, faceoff.english)}
             </button>
           ))
         ) : now.kind === 'play' ? (

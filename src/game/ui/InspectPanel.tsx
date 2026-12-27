@@ -10,6 +10,7 @@ import { useGame } from '../core/store';
 import { useCase } from '../missions/caseStore';
 import { ASSETS } from '../world/assets';
 import { usePadNavigation } from './usePadNavigation';
+import { useSay } from './useSay';
 
 const RADIANS_PER_PIXEL = 0.009;
 const ZOOM_PER_PIXEL = 0.006;
@@ -43,6 +44,7 @@ function spread(fingers: Map<number, { x: number; y: number }>): number {
 export function InspectPanel({ clue, onClose }: { clue: Clue; onClose: () => void }) {
   const noticed = useCase((s) => s.state.details.includes(clue.id));
   const dispatch = useCase((s) => s.dispatch);
+  const { say } = useSay();
   const [initial] = useState<View>(() => ({ goal: new Quaternion().setFromAxisAngle(UP, -0.35), zoom: 1 }));
   const view = useRef(initial);
   const touch = useGame((s) => s.touch);
@@ -100,7 +102,7 @@ export function InspectPanel({ clue, onClose }: { clue: Clue; onClose: () => voi
       </div>
       <div className="caption">
         <h2>{clue.name}</h2>
-        <p>{clue.text}</p>
+        <p>{say(clue.text)}</p>
         {noticed && clue.detail && <p className="found">{clue.detail.text}</p>}
         <div className="row">
           <button className="primary" autoFocus onClick={onClose}>

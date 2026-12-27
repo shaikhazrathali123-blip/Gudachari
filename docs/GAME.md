@@ -148,7 +148,9 @@ Clues appear as numbered exhibits with photographs on a dark board. Drag a strin
 
 ### Language
 
-Everything people say is written in Telugish (Telugu in English letters): dialogue, questioning, radio and written statements. Clues, conclusions, objectives and menus are in English. The English lines are kept in docs/scripts.
+Everything people say is written in Telugish (Telugu in English letters): dialogue, questioning, radio and written statements. Clues, conclusions, objectives and menus are in English.
+
+Players can choose Telugu or English speech on the start screen and in the pause menu. English is looked up when a line is shown, in `src/content/english.json`. Lines from the face-off are in `src/server/english.ts`, because they give away the killer. Every new spoken line needs an entry; `tests/language.test.ts` fails without one.
 
 ### Interrogation
 

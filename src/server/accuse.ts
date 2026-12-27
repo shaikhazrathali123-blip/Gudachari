@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Line } from '@/content/schema';
-import type { Outcome } from '@/game/missions/caseState';
+import type { Doubt, Outcome } from '@/game/missions/caseState';
+import { englishFor } from './english';
 
 /** The solutions. This folder is only used by backend routes, so none of it reaches the browser. */
 
@@ -93,9 +94,10 @@ function endingOf(mission: string, verdict: keyof Solution['endings'], flags: st
 }
 
 /** What somebody asks before a wrong charge is made, if anybody does. */
-export const doubt = (mission: string, suspect: string): Line | null => {
+export const doubt = (mission: string, suspect: string): Doubt | null => {
   const doubts = solutionOf(mission)?.doubts;
-  return doubts && Object.hasOwn(doubts, suspect) ? doubts[suspect]! : null;
+  const line = doubts && Object.hasOwn(doubts, suspect) ? doubts[suspect] : undefined;
+  return line ? { ...line, english: englishFor([line.text]) } : null;
 };
 
 /** Returns null when the mission has no solution. */

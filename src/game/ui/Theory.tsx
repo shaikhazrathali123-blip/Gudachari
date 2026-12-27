@@ -4,6 +4,7 @@ import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useCase } from '../missions/caseStore';
 import { holds, profileWords } from '../missions/engine';
 import { usePadNavigation } from './usePadNavigation';
+import { useSay } from './useSay';
 
 /** Riya's theory, beside the board: what kind of person did this, and where everyone was. */
 
@@ -110,6 +111,7 @@ export function Alibis({ photo }: { photo: (key: string) => string | undefined }
 
 /** Before naming the killer, the first ideas come back one at a time, with the moment Riya first heard each. */
 export function Recall() {
+  const { say, lang } = useSay();
   const { content, state, dispatch } = useCase();
   const [index, setIndex] = useState(0);
   const profile = content!.mission.profile!;
@@ -130,8 +132,8 @@ export function Recall() {
             {believed ? 'Who told you that?' : 'You didn’t believe this one. She noticed.'}
           </p>
           <p key={`q${index}`} className="third">
-            <span className="quote" lang="te-Latn">
-              “{planted.quote}”
+            <span className="quote" lang={lang}>
+              “{say(planted.quote)}”
             </span>
             <br />
             {planted.speaker}

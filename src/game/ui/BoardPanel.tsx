@@ -4,11 +4,12 @@ import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } f
 import { TRIES_BEFORE_HINT, inWords } from '../investigation/board';
 import { useCase } from '../missions/caseStore';
 import { FLAGS, currentObjective, holds } from '../missions/engine';
+import type { Doubt } from '../missions/caseState';
 import { accuse } from '../missions/verdict';
 import { Alibis, Profile, Recall } from './Theory';
 import { type Subject, useCasePhotos } from './CasePhotos';
-import type { Line } from '@/content/schema';
 import { usePadNavigation } from './usePadNavigation';
+import { useSay } from './useSay';
 
 interface Point {
   x: number;
@@ -37,6 +38,7 @@ const percent = (v: number) => `${v * 100}%`;
 
 export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInspect: (clue: string) => void }) {
   const { content, state, dispatch } = useCase();
+  const { say } = useSay();
   const board = useRef<HTMLDivElement>(null);
   /** The card a string is being tied from. */
   const [from, setFrom] = useState<string | null>(null);
@@ -192,7 +194,7 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
                 </button>
               </div>
               <h3>{clue.name}</h3>
-              <p>{clue.text}</p>
+              <p>{say(clue.text)}</p>
               {state.details.includes(id) && clue.detail && <p className="found">{clue.detail.text}</p>}
             </article>
           );
@@ -202,7 +204,7 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
       <aside>
         {state.thought.n > openedAt && (
           <p className="thought" aria-live="polite" key={state.thought.n}>
-            {state.thought.text}
+            {say(state.thought.text)}
           </p>
         )}
         {state.wrongLinks >= TRIES_BEFORE_HINT && <button onClick={() => dispatch({ type: 'hint' })}>Ask for a hint</button>}
@@ -281,9 +283,10 @@ function Portrait({ src }: { src: string | undefined }) {
 
 /** The server decides how it ends. The browser never holds the solution. */
 function Accuse({ photo }: { photo: (key: string) => string | undefined }) {
+  const { say, lang } = useSay();
   const { content } = useCase();
   const [chosen, setChosen] = useState<string | null>(null);
-  const [doubt, setDoubt] = useState<Line | null>(null);
+  const [doubt, setDoubt] = useState<Doubt | null>(null);
   const [status, setStatus] = useState<'idle' | 'sending' | 'failed'>('idle');
   if (!content) return null;
 
@@ -313,8 +316,8 @@ function Accuse({ photo }: { photo: (key: string) => string | undefined }) {
       </button>
       {status === 'failed' && <p role="alert">The charge could not be sent. Check your connection and try again.</p>}
       {doubt && (
-        <p className="radio" role="status" lang="te-Latn">
-          <strong>{doubt.speaker}</strong> {doubt.text}
+        <p className="radio" role="status" lang={lang}>
+          <strong>{doubt.speaker}</strong> {say(doubt.text, doubt.english)}
         </p>
       )}
       {!content.mission.secondChances && <p>You cannot take this back.</p>}

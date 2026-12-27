@@ -34,6 +34,12 @@ export const outcomeSchema = z.object({
 
 export const lineSchema = z.object({ speaker: z.string(), text: z.string() });
 
+/** English for lines the server sent, by what was said. */
+const englishSchema = z.record(z.string(), z.string()).default({});
+
+/** A question asked before a wrong charge is made. */
+export const doubtSchema = lineSchema.extend({ english: englishSchema });
+
 /** One step of facing the killer. The server sends each step only when the one before is done. */
 export const faceoffStepSchema = z.object({
   /** Which step this is, for the answer. */
@@ -62,6 +68,8 @@ export const faceoffSchema = z.object({
   wrong: z.number().int().min(0),
   /** Lines still to be read before the player may answer. */
   said: z.array(lineSchema),
+  /** Covers every line in `now` and `said`. */
+  english: englishSchema,
   /** Decided, and shown once everything has been read. */
   outcome: outcomeSchema.nullable(),
 });
@@ -100,6 +108,7 @@ export type CaseState = z.infer<typeof caseStateSchema>;
 export type SuspectState = z.infer<typeof suspectSchema>;
 export type Outcome = z.infer<typeof outcomeSchema>;
 export type Faceoff = z.infer<typeof faceoffSchema>;
+export type Doubt = z.infer<typeof doubtSchema>;
 export type FaceoffStep = z.infer<typeof faceoffStepSchema>;
 
 export function newCaseState(): CaseState {

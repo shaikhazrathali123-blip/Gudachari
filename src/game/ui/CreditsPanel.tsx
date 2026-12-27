@@ -10,6 +10,7 @@ import { useGame, useSettings } from '../core/store';
 import { useCase } from '../missions/caseStore';
 import { accuse } from '../missions/verdict';
 import { usePadNavigation } from './usePadNavigation';
+import { useSay } from './useSay';
 
 const TICK_MS = 100;
 const TEAR_MS = 700;
@@ -20,6 +21,7 @@ const PAD_X = 2;
 /** The case is closed, and the credits play over the harbour. Unless the player looks again. */
 export function CreditsPanel() {
   const { content, dispatch } = useCase();
+  const { say, lang } = useSay();
   const credits = content?.mission.credits;
   const [time, setTime] = useState(0);
   const [torn, setTorn] = useState(false);
@@ -121,8 +123,8 @@ export function CreditsPanel() {
       </div>
       <div className="captions" aria-live="polite">
         {line && !torn && (
-          <p className="radio">
-            <strong>{line.speaker}</strong> {line.text}
+          <p className="radio" lang={lang}>
+            <strong>{line.speaker}</strong> {say(line.text)}
           </p>
         )}
         {failed && (

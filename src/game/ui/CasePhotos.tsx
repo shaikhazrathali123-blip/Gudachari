@@ -4,6 +4,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Suspense, useCallback, useRef, useState } from 'react';
 import type { PerspectiveCamera } from 'three';
 import type { Character, Clue } from '@/content/schema';
+import { useSettings } from '../core/store';
 import { PlayerModel, type PlayerModelHandle } from '../player/PlayerModel';
 import { RealPerson } from '../player/RealPerson';
 import { ASSETS } from '../world/assets';
@@ -24,7 +25,10 @@ const STEP = 1 / 30;
 /** Pictures by subject key, and the hidden booth that takes the missing ones. */
 export function useCasePhotos(subjects: Subject[]) {
   const [, setCount] = useState(0);
-  const next = subjects.find((s) => !taken.has(s.key));
+  const language = useSettings((s) => s.language);
+  // A written statement looks different in each language.
+  const inLanguage = (key: string) => `${key} ${language}`;
+  const next = subjects.map((s) => (s.clue?.kind === 'statement' ? { ...s, key: inLanguage(s.key) } : s)).find((s) => !taken.has(s.key));
   const save = useCallback((key: string, picture: string) => {
     taken.set(key, picture);
     setCount((n) => n + 1);
@@ -41,7 +45,7 @@ export function useCasePhotos(subjects: Subject[]) {
       </Canvas>
     </div>
   );
-  return { photo: (key: string) => taken.get(key), booth };
+  return { photo: (key: string) => taken.get(inLanguage(key)) ?? taken.get(key), booth };
 }
 
 function Sitting({ subject, onTaken }: { subject: Subject; onTaken: (key: string, picture: string) => void }) {

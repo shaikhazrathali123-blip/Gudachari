@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { BoxGeometry, type BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { useSettings } from '../core/store';
 import { type Draw, lines, paper, useDrawing } from './drawing';
 
 /** The harbour's records, the watchman's things and what was taken from Kiran. */
@@ -338,5 +339,11 @@ const statement = (who: string, text: string[]): Draw => (ctx, w, h) => {
   lines(ctx, text, 28, 108, 44);
 };
 const blank: Draw = (ctx, w, h) => paper(ctx, w, h, '#e2ddcd');
-const minaSays = statement('M. VASU', ['Nenu water office ki', 'phone chesa. Aame', 'reporter peru', 'adigindi. Nenu', 'cheppesa.']);
-export const MinaStatement = () => <Sheet front={minaSays} back={blank} size={[0.18, 0.21]} pixels={[400, 467]} />;
+const minaSays = {
+  te: statement('M. VASU', ['Nenu water office ki', 'phone chesa. Aame', 'reporter peru', 'adigindi. Nenu', 'cheppesa.']),
+  en: statement('M. VASU', ['I rang the water', 'office. She asked', 'for the reporter\'s', 'name. I told her.']),
+};
+export function MinaStatement() {
+  const language = useSettings((s) => s.language);
+  return <Sheet front={minaSays[language]} back={blank} size={[0.18, 0.21]} pixels={[400, 467]} />;
+}

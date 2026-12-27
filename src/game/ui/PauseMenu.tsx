@@ -6,6 +6,7 @@ import { ACTION_LABELS, type Action, REBINDABLE, keyLabel } from '../core/bindin
 import { returnToStart } from '../core/session';
 import { useGame, useSettings } from '../core/store';
 import { FASTEST_WALK, PLAYER } from '../player/playerSim';
+import { LanguageSetting } from './LanguageSetting';
 import { DRIVE_HELP, TOUCH_HELP } from './IntroPanel';
 import { usePadNavigation } from './usePadNavigation';
 
@@ -46,6 +47,9 @@ export function PauseMenu({ onResume }: { onResume: () => void }) {
           </button>
           <Link href="/">Quit to title</Link>
         </div>
+
+        <h3>Language</h3>
+        <LanguageSetting />
 
         <h3>Camera and Focus</h3>
         <label className="field">

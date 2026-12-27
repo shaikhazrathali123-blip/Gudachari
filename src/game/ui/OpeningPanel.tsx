@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { type Cue, hush, playCue } from '../core/sound';
 import { useCase } from '../missions/caseStore';
 import { usePadNavigation } from './usePadNavigation';
+import { useSay } from './useSay';
 
 /** For players who cannot hear them. */
 const CAPTIONS: Partial<Record<string, string>> = {
@@ -19,6 +20,7 @@ export function OpeningPanel({ onClose }: { onClose: () => void }) {
   const steps = useCase((s) => s.content?.mission.opening) ?? [];
   const [index, setIndex] = useState(0);
   const step = steps[index];
+  const { say, lang } = useSay();
   usePadNavigation(onClose);
 
   useEffect(() => {
@@ -46,11 +48,11 @@ export function OpeningPanel({ onClose }: { onClose: () => void }) {
     <div className="overlay black" role="dialog" aria-modal="true" aria-label="Opening scene">
       {step && (
         <div aria-live="polite">
-          <p className="subtitle" lang="te-Latn">
+          <p className="subtitle" lang={lang}>
             {step.text && (
               <>
                 <strong>{step.speaker}</strong>
-                {step.text}
+                {say(step.text)}
               </>
             )}
           </p>

@@ -7,6 +7,7 @@ import { useCase } from '../missions/caseStore';
 import { SceneHelp } from './Help';
 import { useHandle } from './useHandle';
 import { usePadNavigation } from './usePadNavigation';
+import { useSay } from './useSay';
 
 /** Minutes after midnight. The killer set it to 00:32. It stopped at 23:18. */
 export const SET = 32;
@@ -53,6 +54,7 @@ function Hands({ minutes, className }: { minutes: number; className: string }) {
 /** The dry watch. Its hands can be turned until they cover the shadow they left in the silt. */
 export function WatchPanel({ clue, onClose }: { clue: Clue; onClose: () => void }) {
   const dispatch = useCase((s) => s.dispatch);
+  const { say, lang } = useSay();
   const solved = useCase((s) => s.state.details.includes(clue.id));
   const [turned, setTurned] = useState(solved ? STOPPED : SET);
   const minutes = solved ? STOPPED : turned;
@@ -143,8 +145,8 @@ export function WatchPanel({ clue, onClose }: { clue: Clue; onClose: () => void 
         <h2>{clue.name}</h2>
         {solved ? (
           <>
-            <p className="thought" lang="te-Latn">
-              {clue.detail!.thought}
+            <p className="thought" lang={lang}>
+              {say(clue.detail!.thought ?? '')}
             </p>
             <p className="found" aria-live="polite">
               {clue.detail!.text}
