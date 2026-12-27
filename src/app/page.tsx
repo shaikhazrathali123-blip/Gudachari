@@ -36,9 +36,17 @@ export default function Home() {
           <p>
             They all lie. <strong>Only one killed.</strong>
           </p>
-          <Link className="primary" href="/play">
-            Play now
-          </Link>
+          <div className="ways">
+            <Link className="primary" href="/play">
+              Play now
+            </Link>
+            {/* The Android app shows this page too, and does not need to offer itself. */}
+            {!process.env.OFFLINE && (
+              <a className="download" href="/gudachari.apk" download>
+                Download for Android
+              </a>
+            )}
+          </div>
         </div>
       </header>
 
