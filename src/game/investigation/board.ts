@@ -51,7 +51,7 @@ export function askHint(c: CaseContent, s: CaseState): void {
   think(s, unseen ? `I should ${c.clues[unseen]!.detail!.zoom || c.clues[unseen]!.detail!.puzzle ? 'look closely at' : 'turn over'} ${name(c, unseen)}.` : ready.hint);
 }
 
-/** A clue inside a sentence: "the tide table", but "Ilan's camera". */
+/** A clue inside a sentence: "the tide table", but "Kiran's camera". */
 export const inWords = (name: string) => (/'s |^his /i.test(name) ? name.replace(/^His /, 'his ') : `the ${name.toLowerCase()}`);
 
 const name = (c: CaseContent, clue: string) => inWords(c.clues[clue]!.name);

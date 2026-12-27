@@ -38,7 +38,7 @@ const LAMP_BEARERS = new Set(Object.values(LEVELS).map((l) => l.vehicles[0]));
 const wheelAt = new Object3D();
 wheelAt.rotation.order = 'YXZ';
 
-/** True for the vehicle Rhea is at the wheel of. */
+/** True for the vehicle Riya is at the wheel of. */
 const isDriven = (link: CarLink) => session.car === link && useGame.getState().driving;
 /** The last vehicle driven keeps its lights on when she gets out. */
 const isLit = (link: CarLink) => session.car === link;

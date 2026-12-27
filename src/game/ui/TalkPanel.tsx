@@ -6,7 +6,7 @@ import { useCase } from '../missions/caseStore';
 import { holds } from '../missions/engine';
 import { usePadNavigation } from './usePadNavigation';
 
-/** How long Rhea says nothing. */
+/** How long Riya says nothing. */
 const SILENCE_MS = 6000;
 
 /** The camera holds on somebody's face, and nobody speaks. */
@@ -26,8 +26,8 @@ function Silence({ person, name }: { person: string; name: string }) {
 export function TalkPanel({ onClose }: { onClose: () => void }) {
   const { content, state, dispatch } = useCase();
   const [choosing, setChoosing] = useState(false);
-  /** The statement that Rhea is answering with silence. */
-  /** The statement that Rhea has pushed at, which did not work. */
+  /** The statement that Riya is answering with silence. */
+  /** The statement that Riya has pushed at, which did not work. */
   const [pushed, setPushed] = useState<string | null>(null);
   const [silent, setSilent] = useState<string | null>(null);
   usePadNavigation(() => (choosing ? setChoosing(false) : onClose()));

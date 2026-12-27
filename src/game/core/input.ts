@@ -1,7 +1,7 @@
 import type { CarInput } from '../vehicles/carSim';
 import type { Action, Bindings } from './bindings';
 
-/** Whether Rhea goes forward by herself. */
+/** Whether Riya goes forward by herself. */
 export type Auto = 'off' | 'walk' | 'run';
 const NEXT_AUTO = { off: 'walk', walk: 'run', run: 'off' } as const;
 
@@ -32,7 +32,7 @@ const SWIPE_FROM = 0.5;
 const SWIPE_FULL = 2;
 const SWIPE_EXTRA = 0.8;
 
-/** Push the thumb this many pixels up, onto the lock, and Rhea keeps running after it lifts. */
+/** Push the thumb this many pixels up, onto the lock, and Riya keeps running after it lifts. */
 export const LOCK_UP = 104;
 /** The stick follows a thumb that goes further than this, so turning back is always a short move. */
 const STICK_REACH = STICK_RADIUS * STICK_RUN + 4;

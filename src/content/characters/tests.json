@@ -1,7 +1,7 @@
 [
   {
     "id": "piet",
-    "name": "Piet Vane",
+    "name": "Prasad Babu",
     "role": "Neighbour",
     "nature": "nervous",
     "colours": { "coat": "#7a5a3a", "trousers": "#3a3f45", "skin": "#d0a488", "hair": "#8b7a62" },
@@ -30,7 +30,7 @@
         },
         {
           "id": "debt",
-          "text": "Marek manchivadu. Nenu athaniki koncham appu unna, kaani eppudu gattiga adagaledu.",
+          "text": "Mahesh manchivadu. Nenu athaniki koncham appu unna, kaani eppudu gattiga adagaledu.",
           "believe": "Nijamga manchivadu.",
           "press": { "text": "Aravai pounds! Aravai pounds kosam evaru chavaru.", "effects": [] }
         }
@@ -39,8 +39,8 @@
   },
   {
     "id": "lena",
-    "name": "Lena Orsk",
-    "role": "Marek's business partner",
+    "name": "Leela Kumari",
+    "role": "Mahesh's business partner",
     "nature": "calm",
     "colours": { "coat": "#54606e", "trousers": "#23272d", "skin": "#e0b89c", "hair": "#6b2f22" },
     "position": [24, 0, -3],
@@ -61,7 +61,7 @@
       "statements": [
         {
           "id": "partners",
-          "text": "Marek workshop choosukunevadu, nenu accounts choosukunedanni. Tommidi yellu.",
+          "text": "Mahesh workshop choosukunevadu, nenu accounts choosukunedanni. Tommidi yellu.",
           "believe": "Memu manchi team.",
           "press": { "text": "", "effects": [] }
         },
@@ -82,7 +82,7 @@
         },
         {
           "id": "blame",
-          "text": "Piet athaniki appu unnadu, telusa. Bahusha athanni adagandi.",
+          "text": "Prasad athaniki appu unnadu, telusa. Bahusha athanni adagandi.",
           "believe": "Nenu help cheyalane chusthunna.",
           "press": { "text": "", "effects": [] }
         }
@@ -91,7 +91,7 @@
   },
   {
     "id": "holt",
-    "name": "Amir Holt",
+    "name": "Amir Hussain",
     "role": "Constable",
     "nature": "calm",
     "colours": { "coat": "#1f3a5f", "trousers": "#1b1f26", "skin": "#8d5f45", "hair": "#15110f" },

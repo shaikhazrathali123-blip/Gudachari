@@ -23,9 +23,9 @@ interface GameState {
   level: LevelId;
   /** Pixels drawn per screen pixel. Lowered by itself on slow computers. */
   dpr: number;
-  /** True while Rhea is at the wheel. */
+  /** True while Riya is at the wheel. */
   driving: boolean;
-  /** Rhea going forward by herself. */
+  /** Riya going forward by herself. */
   auto: Auto;
   /** Where the player wants to go, chosen on the city map. */
   marker: { x: number; z: number } | null;

@@ -6,7 +6,7 @@ import { CONTAINER } from './pier9';
 
 /** Warehouses and containers. Both are built round their own middle, with the front to the north (-Z). */
 
-export type Style = 'brick' | 'iron';
+export type Style = 'plaster' | 'iron';
 
 const FRONT = -6;
 const [EAVE, RIDGE] = [5.2, 7.4];
@@ -15,7 +15,7 @@ const [IRON, DARK, STEEL, STONE] = ['#5d676b', '#1b1f21', '#6b7276', '#8f8c82'];
 const BAYS: readonly Hole[] = [-6, 0, 6].map((x) => ({ left: x - 1.7, right: x + 1.7, low: x ? 1.02 : 0, top: 3.75 }));
 const WINDOWS: readonly Hole[] = [-8.85, -3, 3].map((x) => ({ left: x - 0.75, right: x + 0.75, low: 1.75, top: 3.65 }));
 const DOOR: Hole = { left: 8.35, right: 9.35, low: 0, top: 2.15 };
-/** Old windows in the end walls, bricked up long ago. */
+/** Old windows in the end walls, walled up long ago. */
 const BLIND: readonly Hole[] = [-3.4, 3.4].map((x) => ({ left: x - 0.7, right: x + 0.7, low: 1.5, top: 3.5 }));
 /** The middle bay of an open warehouse is rolled up this far. */
 const OPEN = 2.05;
@@ -42,15 +42,15 @@ function wallLamp(k: Kit, x: number, y: number) {
 
 /** `fine` adds the small things that only show from a few metres away. */
 export function warehouse(k: Kit, style: Style, fine: boolean, open: boolean) {
-  const brick = style === 'brick';
-  const wall = brick ? '#84604f' : '#74807d';
+  const solid = style === 'plaster';
+  const wall = solid ? '#c4b092' : '#5f7f90';
   const holes = [...BAYS, ...WINDOWS, DOOR];
   const base = k.frame ?? new Matrix4();
   const plinth = 1.02;
 
   // Front.
-  if (brick) {
-    k.with('brick', () => {
+  if (solid) {
+    k.with('plaster', () => {
       k.wall({ left: -10, right: 10, low: 0, top: 5.55, z: FRONT, colour: wall, holes, deep: 0.3 });
       k.wall({ left: -7, right: 7, low: 5.55, top: 6.45, z: FRONT, colour: wall });
       // The inner two stop below the painted name.
@@ -58,9 +58,9 @@ export function warehouse(k: Kit, style: Style, fine: boolean, open: boolean) {
         const high = Math.abs(x) > 9 ? 5.5 : 4.1;
         k.box([0.44, high, 0.14], [x, high / 2, FRONT - 0.06], wall);
       }
-      // Bricks that stick out in a row under the parapet.
-      if (fine) for (let i = 0; i < 44; i++) k.box([0.115, 0.15, 0.09], [-9.68 + i * 0.45, 3.98, FRONT - 0.04], '#7a5647');
-      k.box([20, 0.08, 0.12], [0, 4.1, FRONT - 0.05], '#7a5647');
+      // Small blocks in a row under the parapet.
+      if (fine) for (let i = 0; i < 44; i++) k.box([0.115, 0.15, 0.09], [-9.68 + i * 0.45, 3.98, FRONT - 0.04], '#a3967a');
+      k.box([20, 0.08, 0.12], [0, 4.1, FRONT - 0.05], '#a3967a');
     });
     k.with('concrete', () => {
       for (const s of [-1, 1]) k.box([3.3, 0.12, 0.5], [s * 8.55, 5.6, FRONT + 0.1], STONE);
@@ -69,7 +69,7 @@ export function warehouse(k: Kit, style: Style, fine: boolean, open: boolean) {
       for (const x of [-9.8, 9.8]) k.box([0.56, 0.16, 0.6], [x, 5.72, FRONT + 0.08], STONE);
     });
   } else {
-    k.with('brick', () => k.wall({ left: -10, right: 10, low: 0, top: plinth, z: FRONT - 0.03, colour: '#735244', holes: holes.filter((h) => h.low < plinth).map((h) => ({ ...h, top: plinth })), deep: 0.3 }));
+    k.with('plaster', () => k.wall({ left: -10, right: 10, low: 0, top: plinth, z: FRONT - 0.03, colour: '#8d8a7c', holes: holes.filter((h) => h.low < plinth).map((h) => ({ ...h, top: plinth })), deep: 0.3 }));
     k.with(fine ? 'paint' : 'iron', () =>
       k.wall({ left: -10, right: 10, low: plinth, top: EAVE, z: FRONT, colour: wall, holes: holes.map((h) => ({ ...h, low: Math.max(h.low, plinth) })), deep: 0.28, folds: fine ? { pitch: 0.25, deep: 0.045 } : undefined }));
     k.with('concrete', () => k.box([20.06, 0.07, 0.12], [0, plinth + 0.02, FRONT - 0.03], STONE));
@@ -88,28 +88,28 @@ export function warehouse(k: Kit, style: Style, fine: boolean, open: boolean) {
   // Sides and back.
   for (const s of [-1, 1]) {
     k.frame = base.clone().multiply(new Matrix4().makeRotationY((-s * Math.PI) / 2));
-    k.with(brick ? 'brick' : 'iron', () => {
-      k.wall({ left: -6, right: 6, low: brick ? 0 : plinth, top: EAVE, z: -10, colour: wall, holes: brick ? BLIND : [], deep: 0.11 });
-      if (brick) for (const h of BLIND) k.faces([[[h.left, h.low, -9.89], [h.right, h.low, -9.89], [h.right, h.top, -9.89], [h.left, h.top, -9.89]]], [0, 0, -1], '#8f7b69');
+    k.with(solid ? 'plaster' : 'iron', () => {
+      k.wall({ left: -6, right: 6, low: solid ? 0 : plinth, top: EAVE, z: -10, colour: wall, holes: solid ? BLIND : [], deep: 0.11 });
+      if (solid) for (const h of BLIND) k.faces([[[h.left, h.low, -9.89], [h.right, h.low, -9.89], [h.right, h.top, -9.89], [h.left, h.top, -9.89]]], [0, 0, -1], '#8f8a78');
       k.faces([[[-6, EAVE, -10], [6, EAVE, -10], [0.01, RIDGE, -10], [-0.01, RIDGE, -10]]], [0, 0, -1], wall);
     });
-    if (!brick) k.with('brick', () => k.wall({ left: -6, right: 6, low: 0, top: plinth, z: -10.03, colour: '#735244' }));
+    if (!solid) k.with('plaster', () => k.wall({ left: -6, right: 6, low: 0, top: plinth, z: -10.03, colour: '#8d8a7c' }));
     // A round fan high in the end wall, and a slatted vent.
     k.ring(0.42, 0.06, [0, 5.9, -10.03], STEEL, [0, 0, 0], fine ? 4 : 3, fine ? 16 : 10);
     k.faces([[[-0.4, 5.5, -10.02], [0.4, 5.5, -10.02], [0.4, 6.3, -10.02], [-0.4, 6.3, -10.02]]], [0, 0, -1], '#0a0c0d');
     for (let i = 0; i < 4; i++) k.box([0.76, 0.15, 0.02], [0, 5.9, -10.05], '#4b5255', [0, 0, (i * Math.PI) / 4]);
     if (fine) for (let i = 0; i < 7; i++) k.box([1, 0.05, 0.12], [0, 3 + i * 0.13, -10.04], STEEL, [0.6, 0, 0]);
     else k.with('slats', () => k.box([1, 0.9, 0.1], [0, 3.4, -10.04], STEEL));
-    if (brick) k.with('concrete', () => BLIND.forEach((h) => k.box([h.right - h.left + 0.3, 0.2, 0.08], [(h.left + h.right) / 2, h.top + 0.1, -10.02], STONE)));
+    if (solid) k.with('concrete', () => BLIND.forEach((h) => k.box([h.right - h.left + 0.3, 0.2, 0.08], [(h.left + h.right) / 2, h.top + 0.1, -10.02], STONE)));
     k.bar([-5.6, 0, -10.1], [-5.6, EAVE, -10.1], 0.055, DARK, 6);
   }
   k.frame = base;
-  k.with(brick ? 'brick' : 'iron', () => k.faces([[[-10, 0, 6], [10, 0, 6], [10, EAVE, 6], [-10, EAVE, 6]]], [0, 0, 1], wall));
+  k.with(solid ? 'plaster' : 'iron', () => k.faces([[[-10, 0, 6], [10, 0, 6], [10, EAVE, 6], [-10, EAVE, 6]]], [0, 0, 1], wall));
 
   // Roof of iron sheets with roof lights, vents and a ridge cap.
   const slope = (RIDGE - EAVE) / 6;
   const roofY = (z: number) => RIDGE + 0.1 - Math.abs(z) * slope;
-  const front = brick ? FRONT + 0.2 : FRONT - 0.3;
+  const front = solid ? FRONT + 0.2 : FRONT - 0.3;
   k.with('iron', () => {
     for (const edge of [front, 6.3]) {
       const up: P = [0, 1, Math.sign(edge) * slope];
@@ -119,7 +119,7 @@ export function warehouse(k: Kit, style: Style, fine: boolean, open: boolean) {
     }
   });
   k.box([20.8, 0.07, 0.42], [0, roofY(0) + 0.02, 0], '#4b555a');
-  if (!brick) k.box([20.7, 0.14, 0.04], [0, roofY(front) - 0.03, front], '#454e52');
+  if (!solid) k.box([20.7, 0.14, 0.04], [0, roofY(front) - 0.03, front], '#454e52');
   const tilt = Math.atan(slope);
   for (const x of [-7, -2.4, 2.4, 7]) {
     const z = -3.1;
@@ -127,10 +127,11 @@ export function warehouse(k: Kit, style: Style, fine: boolean, open: boolean) {
     k.with('glow', () => k.box([1.14, 0.03, 2.14], [x, roofY(z) + 0.1, z], x === 2.4 ? '#4a3417' : '#0d1316', [-tilt, 0, 0]));
   }
   for (const x of [-4.8, 4.8]) k.turned([[0.2, -0.1], [0.2, 0.35], [0.36, 0.45], [0.42, 0.66], [0.3, 0.86], [0.001, 0.94]], [x, roofY(0), 0], '#7b8386', fine ? 9 : 6);
-  if (brick) {
-    k.with('brick', () => k.box([0.95, 2.3, 0.7], [8.4, 7.2, 1.6], wall));
-    k.with('concrete', () => k.box([1.12, 0.12, 0.86], [8.4, 8.38, 1.6], STONE));
-    for (const x of [8.18, 8.62]) k.turned([[0.13, 0], [0.11, 0.5], [0.14, 0.56]], [x, 8.42, 1.6], '#8a4a33', 8);
+  if (solid) {
+    // A black water tank on a stand.
+    for (const [x, z] of [[7.9, 1.1], [8.9, 1.1], [7.9, 2.1], [8.9, 2.1]] as const) k.beam([x, 6.2, z], [x, 7.7, z], 0.09, STEEL);
+    k.box([1.35, 0.08, 1.35], [8.4, 7.72, 1.6], STEEL);
+    k.turned([[0.62, 0], [0.64, 0.25], [0.6, 0.3], [0.64, 0.6], [0.6, 0.65], [0.62, 0.95], [0.3, 1.2], [0.22, 1.32], [0.001, 1.34]], [8.4, 7.76, 1.6], '#15181a', 14);
   } else k.bar([8.4, 5.4, -1.6], [8.4, 8.6, -1.6], 0.13, '#4a4f51', 8);
 
   // Bays: doors, dock edge with rubber bumpers, and steps.
@@ -185,10 +186,10 @@ export function warehouse(k: Kit, style: Style, fine: boolean, open: boolean) {
   k.rope([[-9.3, 4.36, FRONT - 0.06], [-7.8, 4.18, FRONT - 0.09], [-6.1, 4.34, FRONT - 0.06], [-4.5, 4.16, FRONT - 0.09], [-3, 4.3, FRONT - 0.06]], 0.013, DARK);
   k.rope([[-3, 4.3, FRONT - 0.06], [-1, 4.14, FRONT - 0.1], [1.2, 4.33, FRONT - 0.06], [3.2, 4.12, FRONT - 0.1], [5.4, 4.3, FRONT - 0.06], [7.6, 4.3, FRONT - 0.05]], 0.013, DARK);
   // A cooling unit on brackets, dripping on the wall.
-  k.box([0.95, 0.72, 0.4], [-6.32, 5 - (brick ? 0 : 0.35), FRONT - 0.36], '#9aa09f');
-  k.ring(0.26, 0.022, [-6.44, 5 - (brick ? 0 : 0.35), FRONT - 0.57], '#2b3032', [0, 0, 0], 4, 16);
-  for (const a of [0, 0.79, 1.57, 2.36]) k.box([0.52, 0.03, 0.012], [-6.44, 5 - (brick ? 0 : 0.35), FRONT - 0.57], '#2b3032', [0, 0, a]);
-  for (const x of [-6.64, -6]) k.beam([x, 4.6 - (brick ? 0 : 0.35), FRONT - 0.02], [x, 4.6 - (brick ? 0 : 0.35), FRONT - 0.55], 0.05, STEEL);
+  k.box([0.95, 0.72, 0.4], [-6.32, 5 - (solid ? 0 : 0.35), FRONT - 0.36], '#9aa09f');
+  k.ring(0.26, 0.022, [-6.44, 5 - (solid ? 0 : 0.35), FRONT - 0.57], '#2b3032', [0, 0, 0], 4, 16);
+  for (const a of [0, 0.79, 1.57, 2.36]) k.box([0.52, 0.03, 0.012], [-6.44, 5 - (solid ? 0 : 0.35), FRONT - 0.57], '#2b3032', [0, 0, a]);
+  for (const x of [-6.64, -6]) k.beam([x, 4.6 - (solid ? 0 : 0.35), FRONT - 0.02], [x, 4.6 - (solid ? 0 : 0.35), FRONT - 0.55], 0.05, STEEL);
   // A ladder to the roof, inside safety hoops.
   k.ladder([-7.75, 0.6, FRONT - 0.2], [-7.75, 6.3, FRONT - 0.2], [1, 0, 0], 0.42, '#7d8587');
   for (let y = 2.5; y < 6.3; y += 0.75) k.ring(0.36, 0.014, [-7.75, y, FRONT - 0.22], '#7d8587', [Math.PI / 2, 0, 0], 4, 12, Math.PI * 2);
@@ -213,19 +214,19 @@ export function warehousePictures(glass: Pictures, paint: Pictures, frame: Matri
     glass.put(room, 1.5, 1.9, northFace(frame, (h.left + h.right) / 2, 2.7, FRONT + 0.2), { age: lit });
   });
   if (open) glass.put('bay', 5.2, OPEN, northFace(frame, 0, OPEN / 2, FRONT + 1), { age: 1.25 });
-  const brick = style === 'brick';
-  const tall = brick ? 1.36 : 0.98;
+  const solid = style === 'plaster';
+  const tall = solid ? 1.36 : 0.98;
   const face = FRONT - 0.014;
-  paint.put(name, tall * cellShape(name), tall, northFace(frame, brick ? 0 : 1.4, brick ? 5.42 : 4.68, face), { age: 0.42 + (luck % 3) * 0.12 });
+  paint.put(name, tall * cellShape(name), tall, northFace(frame, solid ? 0 : 1.4, solid ? 5.42 : 4.68, face), { age: 0.42 + (luck % 3) * 0.12 });
   for (const [i, bay] of BAYS.entries()) {
     paint.put(`n${((luck + i) % 6) + 1}`, 0.9, 1.1, northFace(frame, (bay.left + bay.right) / 2, 3.02, FRONT + 0.246), { age: 0.34 });
     for (const x of [bay.left + 0.05, bay.right - 0.05]) paint.put('hazard', 0.11, 1.1, northFace(frame, x, bay.low + 0.56, FRONT + 0.14), { age: 0.35 });
   }
   for (const [x, y, w, h] of [[-8.85, 0.85, 1.9, 1.7], [-3, 0.85, 1.9, 1.7], [3, 0.85, 1.9, 1.7]] as const) {
-    if (brick) paint.put('streaks', w, h, northFace(frame, x, y, face - 0.002), { age: 0.05 });
+    if (solid) paint.put('streaks', w, h, northFace(frame, x, y, face - 0.002), { age: 0.05 });
   }
   // An advertisement nobody has painted over since the last century, on both end walls.
-  if (brick) for (const s of [-1, 1]) {
+  if (solid) for (const s of [-1, 1]) {
     const end = frame.clone().multiply(new Matrix4().makeRotationY((-s * Math.PI) / 2));
     paint.put(name, 8.6, 8.6 / cellShape(name), northFace(end, 0, 4.42, -10.014), { age: 0.62 });
   }

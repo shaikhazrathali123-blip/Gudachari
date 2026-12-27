@@ -6,7 +6,7 @@
     "model": "radio",
     "position": [15, 0.17, -9.3],
     "text": "A heavy valve radio, one corner broken and stained. It did not fall this far on its own.",
-    "detail": { "facing": [0, 0, -1], "text": "A note is taped to the back in Marek's handwriting: \"Ask L. about the £4,000. Tonight, nine.\"" }
+    "detail": { "facing": [0, 0, -1], "text": "A note is taped to the back in Mahesh's handwriting: \"Ask L. about the £4,000. Tonight, nine.\"" }
   },
   {
     "id": "ledger",
@@ -23,7 +23,7 @@
     "model": "ticket",
     "position": [4, 2.18, -10.4],
     "when": [{ "type": "flag", "id": "saw-woman" }],
-    "text": "Punched at the harbour stop at 20:52, the night Marek died.",
+    "text": "Punched at the harbour stop at 20:52, the night Mahesh died.",
     "detail": { "facing": [0, 0, -1], "text": "Someone added up sums on the back, in green ink. The total is 4,000." }
   },
   {

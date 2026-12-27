@@ -14,7 +14,7 @@ export const worldSnapshotSchema = z.object({
   people: z.record(z.string(), num),
   /** Position then rotation of every vehicle, and its damage from 0 to 1. */
   vehicles: z.record(z.string(), z.object({ at: z.array(num).length(7), damage: num.min(0).max(1) })),
-  /** The vehicle Rhea is driving. Null on foot. */
+  /** The vehicle Riya is driving. Null on foot. */
   driving: z.string().nullable(),
   /** The place chosen on the city map. */
   marker: z.object({ x: num, z: num }).nullable(),

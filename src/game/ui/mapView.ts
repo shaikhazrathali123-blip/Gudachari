@@ -115,8 +115,8 @@ const AREA_PLACES: Record<DistrictId, readonly [number, number]> = {
 export const LABELS: readonly MapLabel[] = [
   ...LANDMARKS.map((l): MapLabel => ({ text: l.name, x: l.x, z: l.z, kind: 'landmark' })),
   ...Object.entries(AREA_PLACES).map(([id, [x, z]]): MapLabel => ({ text: DISTRICT_NAMES[id as DistrictId], x, z, kind: 'area' })),
-  { text: 'Pier 9', x: 0, z: -45, kind: 'landmark' },
-  { text: 'Verity Bay', x: -240, z: -60, kind: 'area' },
+  { text: 'Jetty 9', x: 0, z: -45, kind: 'landmark' },
+  { text: 'Bay of Bengal', x: -240, z: -60, kind: 'area' },
 ];
 
 export const LABEL_HEIGHT = 16;

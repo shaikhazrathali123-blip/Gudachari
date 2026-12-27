@@ -119,7 +119,7 @@ const drawPress: Draw = (ctx, w, h) => {
   ctx.fillRect(0, 0, w, 78);
   ctx.fillStyle = '#fff';
   ctx.font = '700 37px Georgia, serif';
-  ctx.fillText('VERITY COURIER', 24, 54);
+  ctx.fillText('VIZAG COURIER', 24, 54);
   ctx.textAlign = 'right';
   ctx.font = '700 32px system-ui, sans-serif';
   ctx.fillText('PRESS', w - 24, 53);
@@ -143,9 +143,9 @@ const drawPress: Draw = (ctx, w, h) => {
   ctx.fillRect(142, 158, 8, 26);
   ctx.fillStyle = '#1b1e21';
   ctx.font = '700 46px system-ui, sans-serif';
-  ctx.fillText('Ilan Mercer', 218, 146);
+  ctx.fillText('Kiran Murthy', 218, 146);
   ctx.font = '400 30px system-ui, sans-serif';
-  lines(ctx, ['Reporter', '14 Lantern Row', 'Old Town', 'Port Verity'], 218, 192, 38);
+  lines(ctx, ['Reporter', '14 Kota Veedhi', 'Old Town', 'Visakhapatnam'], 218, 192, 38);
 };
 
 const drawPressBack: Draw = (ctx, w, h) => {
@@ -153,7 +153,7 @@ const drawPressBack: Draw = (ctx, w, h) => {
   ctx.fillStyle = '#17191b';
   ctx.fillRect(0, 26, w, 56);
   ctx.font = '400 24px system-ui, sans-serif';
-  lines(ctx, ['If found, please return to', 'The Verity Courier, Courier House,', 'Harbour Street, Port Verity.'], 30, 140, 36);
+  lines(ctx, ['If found, please return to', 'The Vizag Courier, Courier House,', 'Beach Road, Visakhapatnam.'], 30, 140, 36);
 };
 
 export function PressCard() {
@@ -184,7 +184,7 @@ const drawCover: Draw = (ctx, w, h) => {
   ctx.fillStyle = '#23272d';
   ctx.font = 'italic 34px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('I. Mercer', w / 2, h * 0.265);
+  ctx.fillText('K. Murthy', w / 2, h * 0.265);
 };
 
 /** The one page she left: eight dates. What was written on the page above it is only a dent in the paper. */
@@ -264,7 +264,7 @@ const drawTides: Draw = (ctx, w, h) => {
   ctx.fillText('TIDES', 36, 70);
   ctx.fillRect(36, 92, w - 72, 3);
   ctx.font = '600 32px system-ui, sans-serif';
-  ctx.fillText('Pier 9, last night', 36, 146);
+  ctx.fillText('Jetty 9, last night', 36, 146);
   ctx.font = '400 29px system-ui, sans-serif';
   const rows = [['Low water', '18:17', '0.6 m'], ['High water', '00:30', '4.8 m'], ['Low water', '06:44', '0.7 m']];
   rows.forEach((row, i) => {

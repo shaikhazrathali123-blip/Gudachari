@@ -161,7 +161,7 @@ describe('The Ninth Line', () => {
     let last!: Faceoff;
     for (const x of LIES) last = p.answerLie(x);
     expect(last.outcome).toMatchObject({ verdict: 'solved' });
-    expect(last.outcome!.text).toContain('Rhea does not answer');
+    expect(last.outcome!.text).toContain('Riya does not answer');
     p.do({ type: 'outcome', outcome: last.outcome! });
     expect(p.now).toBeUndefined();
   });
@@ -210,7 +210,7 @@ describe('The Ninth Line', () => {
     expect(confront(id, suspect, [])).toBeNull();
     const end = judge({ mission: id, suspect, clues: PROOF })!;
     expect(end.verdict).toBe('wrong');
-    expect(end.text).not.toMatch(/Nora|Strand|engineer|\bshe\b/i);
+    expect(end.text).not.toMatch(/Nirmala|Devi|engineer|\bshe\b/i);
   });
 
   it('needs all four pieces of proof', () => {
@@ -220,7 +220,7 @@ describe('The Ninth Line', () => {
 });
 
 describe('the profile', () => {
-  it('opens after Nora has planted her ideas, and changes how Otto answers', () => {
+  it('opens after Nirmala has planted her ideas, and changes how Paidi answers', () => {
     const p = new Player().scene();
     expect(holds(p.s, c.mission.profile!.when)).toBe(false);
     p.nora();
@@ -231,7 +231,7 @@ describe('the profile', () => {
     expect(p.s.believed).toEqual(['outsider', 'works-here']);
   });
 
-  it('breaks the nine victims when Mina reads the dates', () => {
+  it('breaks the nine victims when Meena reads the dates', () => {
     const p = new Player().scene().nora().talk('walt').do({ type: 'profile', slot: 'lines', option: 'nine-victims' });
     expect(profileWords(c, p.s, 'lines').open.map((o) => o.id)).not.toContain('nine-nights');
     p.mina();
@@ -243,12 +243,12 @@ describe('the profile', () => {
     expect(p.do({ type: 'profile', slot: 'lines', option: 'nine-nights' }).s.profile.lines).toBe('nine-nights');
   });
 
-  it("uses Nora's own words, exactly as she said them", () => {
+  it("uses Nirmala's own words, exactly as she said them", () => {
     const lines = Object.values(c.dialogues['nora-talk']!.nodes).map((n) => n.text);
     for (const { planted } of c.mission.profile!.slots) expect(lines.some((l) => l.includes(planted.quote.replace(/^\.+/, ''))), planted.quote).toBe(true);
   });
 
-  it('carries on where Nora was interrupted, without asking twice', () => {
+  it('carries on where Nirmala was interrupted, without asking twice', () => {
     const p = new Player().talk('nora', 'Thanks.', 'Naa thappulu').talk('nora');
     expect(p.node!.id).toBe('hatred');
     expect(p.s.flags.filter((f) => f.startsWith('sleep-'))).toEqual(['sleep-mistakes']);
@@ -275,7 +275,7 @@ describe('working things out with the hands', () => {
     for (const q of c.mission.night!.questions) for (const x of q.choices) expect(x.after?.text, x.text).toBeTruthy();
   });
 
-  it('gives Rhea the watch at the car if she never picked it up', () => {
+  it('gives Riya the watch at the car if she never picked it up', () => {
     const p = new Player().firstHalf().do({ type: 'decide', option: 1 }, { type: 'prove', spot: 'staff' });
     expect(p.s.clues).not.toContain('watch');
     expect(p.do({ type: 'open', spot: 'watch' }).turn('watch').s.details).toContain('watch');
@@ -308,7 +308,7 @@ describe('working things out with the hands', () => {
   });
 });
 
-describe("Lund's help", () => {
+describe("Naidu's help", () => {
   const advice = (p: Player) => c.mission.help.find((h) => !h.in && holds(p.s, h.when))?.nudge;
   it('comes in three steps', () => {
     expect([0, HELP_SECONDS - 1, HELP_SECONDS, HELP_SECONDS * 2, HELP_SECONDS * 3, 9999].map(helpLevel)).toEqual([0, 0, 1, 2, 3, 3]);
@@ -322,7 +322,7 @@ describe("Lund's help", () => {
     expect(advice(p.take('nine-lines', 'notebook', 'winch'))).toContain('oohinchandi');
     p.night().nora().talk('walt');
     p.mina();
-    expect(advice(p)).toContain('Mina photo');
+    expect(advice(p)).toContain('Meena photo');
     p.otto();
     expect(advice(p)).toBeUndefined();
     expect(advice(p.do({ type: 'decide', option: 1 }))).toContain('Ilaanti geethalu');
@@ -330,7 +330,7 @@ describe("Lund's help", () => {
 });
 
 describe('questioning', () => {
-  it('Mina is never lost by pressing, and opens when nobody speaks', () => {
+  it('Meena is never lost by pressing, and opens when nobody speaks', () => {
     const p = new Player().scene().talk('mina', "I'm sorry", ASK);
     for (let i = 0; i < 20; i++) expect(p.answer({ type: 'press' })).toContain('Konchem time ivvandi');
     expect(p.s.suspects.mina).toMatchObject({ trust: 50, lawyer: false });
@@ -345,7 +345,7 @@ describe('questioning', () => {
     expect(p.do(WAIT).s).toEqual(before);
   });
 
-  it('Otto has his own answer to each wrong card, and stays', () => {
+  it('Paidi has his own answer to each wrong card, and stays', () => {
     const p = new Player().scene();
     p.mina().talk('otto', OTTO);
     for (let i = 0; i < 9; i++) expect(p.answer(show('notebook'))).toContain('pusthakaalu');
@@ -354,7 +354,7 @@ describe('questioning', () => {
     expect(p.s.clues).toContain('camera');
   });
 
-  it('reports Walt or protects him, and either way the case goes on', () => {
+  it('reports Simhadri or protects him, and either way the case goes on', () => {
     const p = new Player().scene().talk('walt', 'Ee winch', 'Idi naa report');
     expect(p.choices().some((x) => x.text.startsWith('Ee winch'))).toBe(false);
   });
@@ -368,7 +368,7 @@ describe('the face-off', () => {
     return p.say('Meeru cheppina').face();
   };
 
-  it('moves Nora to the end of the pier and takes the body away', () => {
+  it('moves Nirmala to the end of the pier and takes the body away', () => {
     const p = facing();
     expect(peopleNow(c, p.s).find((x) => x.id === 'nora')!.position[2]).toBeLessThan(-55);
     expect(peopleNow(c, p.s).some((x) => x.id === 'otto')).toBe(false);

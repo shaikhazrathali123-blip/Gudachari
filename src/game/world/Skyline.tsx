@@ -6,6 +6,7 @@ import { DAWN_GLSL, dawn } from './dawn';
 import { GLOW_LAYER, glowTime } from './Glows';
 import { NOISE, getNoise } from './noise';
 import { WATER_LEVEL } from './pier9';
+import { Headland } from './Headland';
 import { ART, BEACON, RED_LAMPS, skylineTexture } from './skylineArt';
 
 /**
@@ -124,7 +125,7 @@ function skylineShape(): BufferGeometry {
   };
   // The lighthouse turns once in nine seconds.
   shine(BEACON.deg, BEACON.up - 3, 19, [1.5, 1.25, 0.85], 0.7, 1);
-  RED_LAMPS.forEach(([deg, up], i) => shine(deg, up, 3.4, [1.1, 0.1, 0.05], 1.5 + i * 0.13, deg > 50 && deg < 80 ? 1 : 0));
+  RED_LAMPS.forEach(([deg, up], i) => shine(deg, up, 3.4, [1.1, 0.1, 0.05], 1.5 + i * 0.13, deg > 50 && deg < 95 ? 1 : 0));
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(position, 3));
   g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
@@ -160,9 +161,14 @@ export function makeSkyline() {
   };
 }
 
-/** The city, ships and shores round the horizon. One draw call. */
+/** The city, ships and shores round the horizon, and the hill. Two draw calls. */
 export function Skyline() {
   const made = useMemo(makeSkyline, []);
   useEffect(() => () => made.dispose(), [made]);
-  return <primitive object={made.mesh} dispose={null} />;
+  return (
+    <>
+      <primitive object={made.mesh} dispose={null} />
+      <Headland />
+    </>
+  );
 }

@@ -229,7 +229,7 @@ function NameBoard() {
     ctx.font = '700 104px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('PIER 9', 512, 102);
+    ctx.fillText('JETTY 9', 512, 102);
     const t = new CanvasTexture(canvas);
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = 8;
@@ -300,7 +300,7 @@ const LIGHTS: GlowPoint[] = [
     })),
   ),
   { at: [WORK_LIGHT.x + 0.1, 1.9, WORK_LIGHT.z + 0.14], size: 1.8, colour: '#dfe9ff' },
-  ...CRANES.map((c) => ({ at: [c.x, 34.3, c.z + 3] as const, size: 5, colour: '#ff2a14' })),
+  ...CRANES.flatMap((c) => ([[73.6, 13.6], [52.8, 3.2]] as const).map(([y, out]) => ({ at: [c.x - Math.sin(c.yaw) * out, y, c.z - Math.cos(c.yaw) * out] as const, size: 5, colour: '#ff2a14' }))),
   { at: [BOAT.x + 2.2, WATER_LEVEL + 6.25, BOAT.z], size: 0.9, colour: '#ffe6b0' },
   { at: [HUT.x - 0.6, 2.3, HUT.z + 1.4], size: 1.1, colour: '#ffd9a0' },
 ];

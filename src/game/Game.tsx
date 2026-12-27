@@ -264,7 +264,7 @@ export default function Game() {
       else if (open === 'talk' && !now.state.talk) closePanel();
       else if (open === 'choice' && !waitingPanel()) closePanel();
       else if (open === 'credits' && !waitingPanel()) closePanel();
-      // Naming the killer is not the end. Now Rhea has to walk up to her.
+      // Naming the killer is not the end. Now Riya has to walk up to her.
       else if (open === 'board' && now.state.faceoff && !before.state.faceoff) closePanel();
       else if (open === null && now.state !== before.state && waitingPanel()) useGame.getState().set({ panel: waitingPanel(), target: null });
     });

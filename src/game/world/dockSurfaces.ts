@@ -23,6 +23,8 @@ export const SKIN = {
   glow: 8,
   /** The deep ribs of a container, for those too far off to need real ones. */
   ribs: 9,
+  /** Concrete under lime wash, which takes the colour of its copy. Most walls in Vizag are like this. */
+  plaster: 10,
 } as const;
 export type Skin = keyof typeof SKIN;
 
@@ -80,7 +82,7 @@ const LOOKS = /* glsl */ `
     c *= 1.0 - seam * 0.35;
     rough = rust * 0.4 + (fine - 0.5) * 0.25;
     h = fine * 0.002;
-  } else if (kind == 5.0) {
+  } else if (kind == 5.0 || kind == 10.0) {
     c *= 0.45 + 0.4 * patchy + 0.4 * fine + 0.3 * (drip - 0.3);
     c = mix(c, c * vec3(0.5, 0.6, 0.44), smoothstep(0.5, 0.66, drip) * 0.6);
     c *= 1.0 - 0.5 * smoothstep(0.012, 0.0, abs(patchy - 0.5)) * near;
@@ -141,7 +143,7 @@ export function dockMaterial({ lamps = [], ...options }: Options = {}): MeshStan
         /* glsl */ `#include <color_vertex>
         #ifdef USE_INSTANCING_COLOR
           // Only painted parts and walls take the colour of their copy.
-          if (skin > 0.5 && skin != 2.0 && skin != 9.0 && skin != 3.0) vColor.rgb = color.rgb;
+          if (skin > 0.5 && skin != 2.0 && skin != 9.0 && skin != 3.0 && skin != 10.0) vColor.rgb = color.rgb;
         #endif`,
       )
       .replace(

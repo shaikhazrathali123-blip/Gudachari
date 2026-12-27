@@ -5,7 +5,7 @@ import { useCase } from '../missions/caseStore';
 import { holds, profileWords } from '../missions/engine';
 import { usePadNavigation } from './usePadNavigation';
 
-/** Rhea's theory, beside the board: what kind of person did this, and where everyone was. */
+/** Riya's theory, beside the board: what kind of person did this, and where everyone was. */
 
 /** Changes the player has already watched. Kept until the page closes. */
 const watched = new Set<string>();
@@ -108,7 +108,7 @@ export function Alibis({ photo }: { photo: (key: string) => string | undefined }
   );
 }
 
-/** Before naming the killer, the first ideas come back one at a time, with the moment Rhea first heard each. */
+/** Before naming the killer, the first ideas come back one at a time, with the moment Riya first heard each. */
 export function Recall() {
   const { content, state, dispatch } = useCase();
   const [index, setIndex] = useState(0);

@@ -79,7 +79,7 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
   }, [dragging, from, dispatch]);
 
   const accusing = content ? currentObjective(content, state)?.type === 'accuse' && !state.faceoff : false;
-  // Only people Rhea has met, so the board never gives away who is still to come.
+  // Only people Riya has met, so the board never gives away who is still to come.
   const people = content ? (accusing ? content.mission.suspects : state.talked).map((id) => content.characters[id]!) : [];
   const { photo, booth } = useCasePhotos([
     ...state.clues.flatMap((id): Subject[] => (content?.clues[id] ? [{ key: id, clue: content.clues[id] }] : [])),
@@ -124,7 +124,7 @@ export function BoardPanel({ onClose, onInspect }: { onClose: () => void; onInsp
   const pairs = (ids: string[]) => ids.slice(1).map((id, i) => [ids[i]!, id] as const);
   const solved = state.deductions.map((id) => content.deductions[id]!);
   const gaps = content.mission.gaps.filter((g) => holds(state, g.when));
-  // Before naming anybody, Rhea hears again where her first ideas came from.
+  // Before naming anybody, Riya hears again where her first ideas came from.
   if (accusing && content.mission.profile && !state.flags.includes(FLAGS.recalled)) return <Recall />;
 
   return (

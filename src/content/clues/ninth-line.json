@@ -29,7 +29,7 @@
     "action": "Look closely at",
     "stays": true,
     "drawn": false,
-    "text": "Stopped at 00:32. The glass is fogged from inside, and the winder is pulled out. Constable Lund will dry it by the car heater.",
+    "text": "Stopped at 00:32. The glass is fogged from inside, and the winder is pulled out. Constable Naidu will dry it by the car heater.",
     "detail": {
       "when": [
         {
@@ -96,7 +96,7 @@
         "not": true
       }
     ],
-    "text": "A reporter's voice recorder, inside the lining of his coat. The battery is dead. Constable Lund is charging it in the police car."
+    "text": "A reporter's voice recorder, inside the lining of his coat. The battery is dead. Constable Naidu is charging it in the police car."
   },
   {
     "id": "winch",
@@ -123,10 +123,10 @@
   },
   {
     "id": "mina-photo",
-    "name": "Mina's photograph",
+    "name": "Meena's photograph",
     "kind": "photo",
     "model": "mina-photo",
-    "text": "An instant print of Pier 9 in the dark. There is a small yellow light at the end of the pier.",
+    "text": "An instant print of Jetty 9 in the dark. There is a small yellow light at the end of the jetty.",
     "detail": {
       "facing": [
         0,
@@ -138,10 +138,10 @@
   },
   {
     "id": "camera",
-    "name": "Ilan's camera",
+    "name": "Kiran's camera",
     "kind": "physical",
     "model": "camera",
-    "text": "The last picture was taken at 22:26: Otto Pell in a dry tunnel, with a crate.",
+    "text": "The last picture was taken at 22:26: Paidi Raju in a dry tunnel, with a crate.",
     "detail": {
       "facing": [
         0,
@@ -208,9 +208,9 @@
   },
   {
     "id": "mina-statement",
-    "name": "Mina's second statement",
+    "name": "Meena's second statement",
     "kind": "statement",
     "model": "mina-statement",
-    "text": "Mina Voss: \"Nenu water office ki phone chesa. Aame reporter peru adigindi. Nenu cheppesa.\""
+    "text": "Meena Vasu: \"Nenu water office ki phone chesa. Aame reporter peru adigindi. Nenu cheppesa.\""
   }
 ]

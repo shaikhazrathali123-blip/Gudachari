@@ -14,7 +14,7 @@ const AIM_RADIUS = 0.6;
 const AIM_SLOPE = 0.6;
 export const CHEST = 1.2;
 
-export const OFF_THE_CASE = 'Rhea shot an unarmed person. You are off the case.';
+export const OFF_THE_CASE = 'Riya shot an unarmed person. You are off the case.';
 
 export interface Shooter {
   /** Feet. */

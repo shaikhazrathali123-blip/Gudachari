@@ -79,7 +79,7 @@ const drawLedger: Draw = (ctx, w, h) => {
   }
   ctx.fillStyle = GREEN_INK;
   ctx.font = 'italic 34px Georgia, serif';
-  ctx.fillText('Accounts, L. Orsk', 40, 56);
+  ctx.fillText('Accounts, L. Kumari', 40, 56);
   lines(ctx, ['Valves', 'Rent', 'Withdrawn', 'Wire', 'Withdrawn', 'Withdrawn'], 40, 124, 44);
   ctx.textAlign = 'right';
   lines(ctx, ['36', '210', '1,400', '18', '1,100', '1,500'], w - 40, 124, 44);
@@ -106,7 +106,7 @@ const drawTicket: Draw = (ctx, w, h) => {
   ctx.fillStyle = '#3b2412';
   ctx.textAlign = 'center';
   ctx.font = '600 34px system-ui, sans-serif';
-  ctx.fillText('PORT VERITY TRAMWAYS', w / 2, 60);
+  ctx.fillText('VISAKHAPATNAM TRAMWAYS', w / 2, 60);
   ctx.font = '600 76px system-ui, sans-serif';
   ctx.fillText('HARBOUR', w / 2, 150);
   ctx.font = '600 56px ui-monospace, Consolas, monospace';

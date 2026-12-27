@@ -46,7 +46,7 @@ export function SceneHelp({ scene, step, onDo }: { scene: NonNullable<Help['in']
   return (
     <div className="help" aria-live="polite">
       {help && words(help, level)}
-      {level > 2 && <button onClick={onDo}>Let Rhea do it</button>}
+      {level > 2 && <button onClick={onDo}>Let Riya do it</button>}
     </div>
   );
 }

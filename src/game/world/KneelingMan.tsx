@@ -31,10 +31,10 @@ export const KNEELING: StillPose = {
   },
 };
 
-/** Ilan Mercer, as he was left: facing the sea, with a page over his eyes. */
+/** Kiran Murthy, as he was left: facing the sea, with a page over his eyes. */
 export function KneelingMan() {
   const body = useRef<Group>(null);
-  // While Rhea rebuilds the night, a ghost is in his place.
+  // While Riya rebuilds the night, a ghost is in his place.
   useFrame(() => void (body.current!.visible = !night.on));
   return (
     <group ref={body}>

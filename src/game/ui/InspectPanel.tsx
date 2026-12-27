@@ -16,7 +16,7 @@ const ZOOM_PER_PIXEL = 0.006;
 const KEY_TURN = 0.25;
 const MIN_ZOOM = 0.7;
 const MAX_ZOOM = 2.4;
-/** How squarely a hidden detail must face the camera, and for how long, before Rhea notices it. */
+/** How squarely a hidden detail must face the camera, and for how long, before Riya notices it. */
 const NOTICE_FACING = 0.55;
 const NOTICE_SECONDS = 0.35;
 

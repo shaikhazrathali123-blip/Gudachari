@@ -1,8 +1,8 @@
 # Gudachari
 
 A crime investigation game for browsers, on computers and phones. The full design is in [docs/GAME.md](docs/GAME.md).
-Phases 1 (walk around), 2 (investigate), 3 (the first mission, The Ninth Line, at Pier 9) and 4 (the open city, in grey boxes) are built.
-To see the city, choose Explore Port Verity on the start screen. M opens the map.
+Phases 1 (walk around), 2 (investigate), 3 (the first mission, The Ninth Line, at Jetty 9) and 4 (the open city, in grey boxes) are built.
+To see the city, choose Explore Visakhapatnam on the start screen. M opens the map.
 
     npm install
     npm run dev        # then open http://localhost:3000/play
@@ -17,7 +17,7 @@ To see the city, choose Explore Port Verity on the start screen. M opens the map
 - The 3D models are made by `blender/make_models.py`. Run it with Blender 4.4 (`blender --background --python blender/make_models.py`) to rebuild `public/assets/models/harbour.glb`.
 - The earlier first mission, Low Water, is kept in `docs/scripts/retired/low-water`. The game does not use it.
 - The covered body is made by `blender/make_sheet.py` (a cloth simulation, about two minutes). The hut and the harbour objects are built in code in `src/game/world/Hut.tsx` and `PierDetails.tsx`. Wood, rust, paint, concrete and cloth surfaces come from `src/game/world/weathered.ts`, so other missions can use them too.
-- The saloon and police cars are made by `blender/make_car.py`. The dock buildings, boat, cranes and skyline are built in code in `src/game/world/Dockside.tsx` and the `dock*.ts` files beside it.
+- The saloon and police cars are made by `blender/make_car.py`. The boats, cranes, gateway and hill of Vizag harbour are made by `blender/make_vizag.py`, and [docs/VIZAG.md](docs/VIZAG.md) explains the place. The dock buildings and skyline are built in code in `src/game/world/Dockside.tsx` and the `dock*.ts` files beside it.
 - The sounds are real recordings, cut and packed by `audio/make_sounds.py` into `public/assets/sounds.mp3`. `src/game/core/sound.ts` plays and mixes them. `docs/LICENSES.md` lists every recording.
 - The film look (glow, contact shadows, colours) is in `src/game/core/CinematicCamera.tsx`. The values to tune are in `LOOK` at the top.
 - Detailed people are made by `blender/people` from settings in `people.json`. Run `node blender/people/build.mjs rhea --preview` (or another name from that file), then copy the GLB it makes into `public/assets/models/people`. It needs the MPFB add-on and CC0 asset packs in `~/.cache/ninth-tide-art`.

@@ -240,7 +240,7 @@ export const RealPerson = forwardRef<PlayerModelHandle, { who: PersonModel }>(fu
       const splay = -over / (legs.thigh + legs.shin);
       const tilt = rest * 0.022;
 
-      // Others look at Rhea when she is near and not behind them.
+      // Others look at Riya when she is near and not behind them.
       if (who !== 'rhea') {
         const e = person.root.matrixWorld.elements;
         const dx = readout.x - e[12]!;

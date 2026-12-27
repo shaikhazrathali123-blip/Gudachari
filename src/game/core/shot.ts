@@ -3,11 +3,11 @@ import { damp } from './cameraRig';
 import { readout } from './readout';
 import { session } from './session';
 
-/** Takes the camera away from Rhea while a screen is open. She is hidden for as long as it is set. */
+/** Takes the camera away from Riya while a screen is open. She is hidden for as long as it is set. */
 export const shot = { current: null as ((camera: PerspectiveCamera, dt: number) => void) | null };
 
 /**
- * Holds on somebody's face, from Rhea's side. `distance` may change, and the camera follows slowly.
+ * Holds on somebody's face, from Riya's side. `distance` may change, and the camera follows slowly.
  * `raise` moves the face up the picture, because the words cover the bottom of the screen.
  * On a phone held sideways the words are on the right instead, so with `aside` the face moves to the left.
  */

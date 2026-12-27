@@ -19,7 +19,7 @@ import { driftWeather, resetWeather, weather } from './weather';
 /** Time for loading in each frame. */
 const BUDGET_MS = 2.5;
 
-/** Port Verity: ground, tunnels, and districts that load and unload by distance. */
+/** Visakhapatnam: ground, tunnels, and districts that load and unload by distance. */
 export function CityView() {
   const light = useSettings((s) => s.lightGraphics);
   const { world, rapier } = useRapier();

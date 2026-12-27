@@ -7,7 +7,7 @@ import { nightFlag } from '../missions/engine';
 import { SceneHelp } from './Help';
 import { usePadNavigation } from './usePadNavigation';
 
-/** Rhea says what she thinks this long before a scene is over. */
+/** Riya says what she thinks this long before a scene is over. */
 const SPEAKS_BEFORE = 1.6;
 
 /** Rebuilding the night. Every answer is acted out, so a wrong one shows for itself why it cannot be true. */

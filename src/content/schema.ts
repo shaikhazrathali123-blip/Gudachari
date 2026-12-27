@@ -38,13 +38,13 @@ export const clueSchema = z.object({
   position: vec3.optional(),
   /** Starts the prompt, as in "Pick up the ticket". */
   action: z.string().default('Pick up'),
-  /** Stays where it is after being examined, for things Rhea cannot take. */
+  /** Stays where it is after being examined, for things Riya cannot take. */
   stays: z.boolean().default(false),
   /** False when a prop already shows it, such as a page on someone's face. */
   drawn: z.boolean().default(true),
   /** The clue is only in the world while these hold. */
   when: conditions,
-  /** What Rhea says when she has it. */
+  /** What Riya says when she has it. */
   thought: z.string().optional(),
   /** Has to be photographed, by getting all of it into the picture. */
   photograph: z.boolean().default(false),
@@ -57,7 +57,7 @@ export const clueSchema = z.object({
       when: conditions,
       /** Found by doing something instead of looking. `watch` is turning back its hands. */
       puzzle: z.enum(['watch']).optional(),
-      /** What Rhea says when she finds it. */
+      /** What Riya says when she finds it. */
       thought: z.string().optional(),
       /** Too small to notice until the player looks this close. 1 is the normal distance. */
       zoom: z.number().max(2.4).default(0),
@@ -74,7 +74,7 @@ export const deductionSchema = z.object({
   /** Hidden details that must be found first. */
   details: z.array(id).default([]),
   hint: z.string().default(''),
-  /** What Rhea says when she proves it. Otherwise the title. */
+  /** What Riya says when she proves it. Otherwise the title. */
   thought: z.string().optional(),
 });
 
@@ -87,7 +87,7 @@ const statementSchema = z.object({
   press: z.object({ text: z.string(), effects }),
   /** Present when the statement is a lie. Any one item in `with` breaks it. */
   expose: z.object({ with: z.array(id).min(1), text: z.string(), effects }).optional(),
-  /** What comes out when Rhea says nothing and waits. `next` is a place in the person's dialogue to go on from. */
+  /** What comes out when Riya says nothing and waits. `next` is a place in the person's dialogue to go on from. */
   silence: z.object({ text: z.string(), effects, next: id.optional() }).optional(),
   /** Answers to evidence that is close but not enough. These cost no trust. */
   replies: z.record(id, z.string()).default({}),
@@ -193,7 +193,7 @@ const spotSchema = z.object({
   when: conditions,
   /** The deduction it proves. */
   proves: id.optional(),
-  /** The clue that is worked on here. Rhea gets it now if she missed it. */
+  /** The clue that is worked on here. Riya gets it now if she missed it. */
   clue: id.optional(),
   /** Holding Focus nearby also starts it. */
   focus: z.boolean().default(false),
@@ -263,7 +263,7 @@ export const missionSchema = z.object({
     .default([]),
   /** Spoken in order, with subtitles. A line with `when` waits for it, and so do the lines after it. */
   radio: z
-    .array(lineSchema.extend({ seconds: z.number().positive(), when: conditions, /** Said beside Rhea, not over the radio. */ inPerson: z.boolean().default(false) }))
+    .array(lineSchema.extend({ seconds: z.number().positive(), when: conditions, /** Said beside Riya, not over the radio. */ inPerson: z.boolean().default(false) }))
     .default([]),
   zones: z.record(id, zoneSchema),
   clues: z.array(id),
@@ -309,7 +309,7 @@ export const missionSchema = z.object({
       roll: z.array(z.object({ title: z.string(), names: z.array(z.string()).min(1) })),
       /** Seconds into the credits when the prompt appears. */
       prompt: z.object({ at: z.number(), text: z.string() }),
-      /** What Rhea says, and where she stands, when she takes it back. */
+      /** What Riya says, and where she stands, when she takes it back. */
       back: z.object({ text: z.string(), position: vec3, facing: z.number() }),
     })
     .optional(),

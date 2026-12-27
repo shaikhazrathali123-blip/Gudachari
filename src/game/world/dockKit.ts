@@ -22,7 +22,7 @@ export interface Wall extends Hole {
 }
 
 /** The place on each face in metres, so patterns follow the shape and not the world. */
-function places(g: BufferGeometry): Float32BufferAttribute {
+export function places(g: BufferGeometry): Float32BufferAttribute {
   const p = g.getAttribute('position');
   const n = g.getAttribute('normal');
   const uv = g.getAttribute('uv');

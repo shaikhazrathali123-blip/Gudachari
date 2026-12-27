@@ -61,7 +61,7 @@ function picture(key: string, w: number, h: number, draw: Draw): string {
   return url;
 }
 
-/** Rhea's photograph of the nine lines. Without the door it is see-through, to hold in front of something. */
+/** Riya's photograph of the nine lines. Without the door it is see-through, to hold in front of something. */
 export const linesPicture = (door: boolean): string =>
   picture(`lines ${door}`, 640, 790, (ctx, w, h) => {
     const lit = ctx.createRadialGradient(w * 0.45, h * 0.4, 0, w / 2, h / 2, h * 0.75);

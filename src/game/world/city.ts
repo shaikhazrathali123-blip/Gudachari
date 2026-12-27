@@ -1,7 +1,7 @@
 import type { BoxSpec, Vec3 } from './testArea';
 
 /**
- * Port Verity as plain data: five districts of grey boxes, the roads between them and the storm tunnels below.
+ * Visakhapatnam as plain data: five districts of grey boxes, the roads between them and the storm tunnels below.
  * Physics, drawing, the map and the tests all read this file. North is -Z, and the bay lies north of z = 0.
  * Pier 9 sits at the same coordinates as in the mission level, so the two can be joined later.
  */
@@ -12,9 +12,9 @@ export type DistrictId = (typeof DISTRICTS)[number];
 export const DISTRICT_NAMES: Record<DistrictId, string> = {
   harbour: 'Harbour',
   'old-town': 'Old Town',
-  docklands: 'Docklands',
-  civic: 'Civic Centre',
-  heights: 'The Heights',
+  docklands: 'Gajuwaka',
+  civic: 'Siripuram',
+  heights: 'Kailasagiri',
   tunnels: 'Storm tunnels',
 };
 
@@ -129,7 +129,7 @@ interface Portal {
   j: number;
 }
 
-/** The three ways into the tunnels: Harbour, Old Town and Docklands. */
+/** The three ways into the tunnels: Harbour, Old Town and Gajuwaka. */
 export const PORTALS: readonly Portal[] = [
   { dx: 0, dz: 1, top: [47.5, 60], foot: [47.5, 112], road: [47.5, 50], splits: 'h', i: 4, j: 0 },
   { dx: 1, dz: 0, top: [-180, 277.5], foot: [-128, 277.5], road: [-190, 277.5], splits: 'v', i: 2, j: 2 },
@@ -233,20 +233,20 @@ function landmark(l: Omit<Landmark, 'parts'>, colour: string, raw: readonly Raw[
 const HILL_TOP = heightAt(HILL.x, HILL.z);
 
 export const LANDMARKS: readonly Landmark[] = [
-  landmark({ id: 'harbour-light', name: 'Harbour Light', district: 'harbour', x: -142.5, z: 20, clear: 16, light: { y: 43.5, colour: '#fff0c0' } }, '#b9bcbb', [
+  landmark({ id: 'harbour-light', name: "Dolphin's Nose light", district: 'harbour', x: -142.5, z: 20, clear: 16, light: { y: 43.5, colour: '#fff0c0' } }, '#b9bcbb', [
     [0, 0, 0, 14, 3, 14], [0, 3, 0, 9, 20, 9], [0, 23, 0, 7, 16, 7], [0, 39, 0, 10, 1, 10], [0, 40, 0, 5, 6, 5], [0, 46, 0, 2, 3, 2],
   ]),
-  landmark({ id: 'clock-tower', name: 'St Brannock clock tower', district: 'old-town', x: -47.5, z: 368.5, clear: 27, light: { y: 47, colour: '#ffb055' } }, '#8d8071', [
+  landmark({ id: 'clock-tower', name: 'Old Town clock tower', district: 'old-town', x: -47.5, z: 368.5, clear: 27, light: { y: 47, colour: '#ffb055' } }, '#8d8071', [
     [0, 0, 8, 18, 16, 34], [0, 0, -16, 12, 52, 12], [0, 52, -16, 9, 6, 9], [0, 58, -16, 5.5, 6, 5.5], [0, 64, -16, 2, 7, 2],
   ]),
-  landmark({ id: 'gantry', name: 'Calder gantry crane', district: 'docklands', x: 332.5, z: 186.5, clear: 34, light: { y: 60, colour: '#ff3a1c' } }, '#a5732f', [
+  landmark({ id: 'gantry', name: 'Gajuwaka gantry crane', district: 'docklands', x: 332.5, z: 186.5, clear: 34, light: { y: 60, colour: '#ff3a1c' } }, '#a5732f', [
     [-10, 0, -8, 2.4, 42, 2.4], [10, 0, -8, 2.4, 42, 2.4], [-10, 0, 8, 2.4, 42, 2.4], [10, 0, 8, 2.4, 42, 2.4],
     [0, 20, -8, 20, 2, 1.6], [0, 20, 8, 20, 2, 1.6], [0, 42, 0, 24, 4, 20], [0, 46, 0, 5, 14, 5], [0, 46, -14, 4, 3, 60],
   ]),
   landmark({ id: 'police-hq', name: 'Police headquarters', district: 'civic', x: 142.5, z: 641.5, clear: 33, light: { y: 88, colour: '#5c8dff' } }, '#6f7c8b', [
     [0, 0, 0, 52, 10, 46], [0, 10, 0, 26, 66, 24], [0, 76, 0, 18, 9, 16], [0, 85, 0, 1.2, 12, 1.2],
   ]),
-  landmark({ id: 'mast', name: 'Heights radio mast', district: 'heights', x: HILL.x, z: HILL.z, clear: 20, light: { y: HILL_TOP + 62, colour: '#ff4a8a' } }, '#9aa3a8', [
+  landmark({ id: 'mast', name: 'Kailasagiri radio mast', district: 'heights', x: HILL.x, z: HILL.z, clear: 20, light: { y: HILL_TOP + 62, colour: '#ff4a8a' } }, '#9aa3a8', [
     [0, -3, 0, 16, 8, 16], [0, 5, 0, 5, 18, 5], [0, 23, 0, 3, 20, 3], [0, 43, 0, 1.6, 22, 1.6], [0, 38, 0, 9, 0.6, 9], [0, 52, 0, 6, 0.6, 6],
   ]),
 ];
@@ -339,7 +339,7 @@ export const { BUILDINGS, CONTAINERS } = (() => {
       }
     }
   }
-  // Containers stand where grid roads were left out, and along the Docklands quay.
+  // Containers stand where grid roads were left out, and along the Gajuwaka quay.
   for (let n = 0; n < 9; n++) {
     for (const [side, x] of [278, 282, 288, 292].entries()) stack(x, 64 + n * 7.6, false, 1 + ((n * 5 + side * 3) % 3), n + side);
     if (n % 3 !== 2) stack(-291 + (n % 2) * 12, 66 + n * 7.4, false, 1 + (n % 2), n);

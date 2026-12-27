@@ -185,7 +185,7 @@ const sign = () =>
     ctx.font = '700 50px Georgia, serif';
     ctx.fillText('TIDE STATION', 256, 68);
     ctx.font = '600 27px "Segoe UI", Arial, sans-serif';
-    ctx.fillText('City of Port Verity · Water', 256, 114);
+    ctx.fillText('City of Visakhapatnam · Water', 256, 114);
     for (const [x, y] of [[24, 24], [488, 24], [24, 126], [488, 126]] as const) {
       ctx.fillStyle = '#7d4a2c';
       ctx.beginPath();

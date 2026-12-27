@@ -2,13 +2,13 @@
   "id": "t01-dead-air",
   "practice": true,
   "title": "Dead Air",
-  "intro": "Marek Dunn repaired radios. This morning his neighbour found him dead in his locked storeroom, with a head wound and a smashed radio beside him. The station calls it a fall. Take a look before they close the file.",
+  "intro": "Mahesh Dasari repaired radios. This morning his neighbour found him dead in his locked storeroom, with a head wound and a smashed radio beside him. The station calls it a fall. Take a look before they close the file.",
   "zones": { "storeroom": { "x": 16, "z": -9, "radius": 3.1 } },
   "clues": ["radio", "ledger", "ticket", "key"],
   "deductions": ["green-ink", "motive"],
   "characters": ["piet", "lena"],
   "suspects": ["piet", "lena"],
-  "question": "Who killed Marek Dunn?",
+  "question": "Who killed Mahesh Dasari?",
   "props": [{ "model": "body", "position": [13.8, 0, -9.6], "rotation": 0.5 }],
   "objectives": [
     { "id": "enter", "type": "reach", "target": "storeroom", "text": "Go into the storeroom, past the sign marked Doorway" },
@@ -19,11 +19,11 @@
       "type": "talk",
       "target": "piet",
       "until": [{ "type": "flag", "id": "saw-woman" }],
-      "text": "Find out what Piet, the neighbour outside, really heard"
+      "text": "Find out what Prasad, the neighbour outside, really heard"
     },
     { "id": "trail", "type": "collect", "required": ["ticket"], "optional": ["key"], "text": "Search the stairs and the low tunnel" },
     { "id": "link", "type": "deduction", "target": "green-ink", "text": "Work out whose ticket it is on the evidence board" },
-    { "id": "ask-lena", "type": "talk", "target": "lena", "text": "Question Lena, east of the storeroom" },
+    { "id": "ask-lena", "type": "talk", "target": "lena", "text": "Question Leela, east of the storeroom" },
     { "id": "accuse", "type": "accuse", "text": "Open the evidence board and name a suspect" }
   ]
 }

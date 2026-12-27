@@ -6,9 +6,9 @@ Dec 25, 2026 · @Hazrath
 
 ## The game in one page
 
-Gudachari is a single-player, third-person crime thriller that runs in a desktop browser. You play Detective Rhea Kade, who drives and walks around a small open city, collects clues, questions suspects and decides who to accuse.
+Gudachari is a single-player, third-person crime thriller that runs in a desktop browser. You play Detective Riya Varma, who drives and walks around a small open city, collects clues, questions suspects and decides who to accuse.
 
-**The hook:** a reporter is found drowned under Pier 9. Eight earlier drownings were closed as accidents. The game lets you accuse the wrong person, and the story carries on with that mistake.
+**The hook:** a reporter is found drowned under Jetty 9. Eight earlier drownings were closed as accidents. The game lets you accuse the wrong person, and the story carries on with that mistake.
 
 **What you do, over and over:**
 
@@ -25,59 +25,59 @@ Gudachari is a single-player, third-person crime thriller that runs in a desktop
 
 ## Story and solution
 
-The killer is Nora Strand, the friendly tide engineer who helps you from Mission 1. Fix the truth first, then place clues that point to it, so the mystery is fair.
+The killer is Nirmala Devi, the friendly tide engineer who helps you from Mission 1. Fix the truth first, then place clues that point to it, so the mystery is fair.
 
 ### Characters
 
 | Character | Role | What they hide |
 | --- | --- | --- |
-| Rhea Kade | Player, detective | Her mentor closed the cases she is reopening |
-| Ilan Mercer | Victim, reporter at the Verity Courier | He had linked all eight drownings |
-| Nora Strand | City tide engineer, expert witness | She runs the tunnel route and opened the gate that killed him |
-| Victor Calder | Owner of Calder Marine | He smuggles through the tunnels and pays Nora, but did not kill Ilan |
-| Captain Tomas Hale | Rhea’s boss and mentor | He took money to close the eight cases |
-| Jonah Reyes | Dockworker, Ilan’s source | He saw the ninth victim enter the tunnel and ran |
-| Dr. Edda Lorne | Pathologist | Nothing; Hale told her to skip a water test |
+| Riya Varma | Player, detective | Her mentor closed the cases she is reopening |
+| Kiran Murthy | Victim, reporter at the Vizag Courier | He had linked all eight drownings |
+| Nirmala Devi | City tide engineer, expert witness | She runs the tunnel route and opened the gate that killed him |
+| Victor Calder | Owner of Calder Marine | He smuggles through the tunnels and pays Nirmala, but did not kill Kiran |
+| Captain Tomas Rao | Riya’s boss and mentor | He took money to close the eight cases |
+| Jonah Reyes | Dockworker, Kiran’s source | He saw the ninth victim enter the tunnel and ran |
+| Dr. Edda Lorne | Pathologist | Nothing; Rao told her to skip a water test |
 
 ### What really happened
 
 | Time | Event |
 | --- | --- |
-| 22:30 | Ilan enters the storm tunnels to meet Jonah |
-| 23:10 | Nora opens Gate 4 remotely and the tunnel floods |
-| 23:18 | Ilan’s watch stops |
-| 23:45 | Nora appears on the control room camera, building her alibi |
+| 22:30 | Kiran enters the storm tunnels to meet Jonah |
+| 23:10 | Nirmala opens Gate 4 remotely and the tunnel floods |
+| 23:18 | Kiran’s watch stops |
+| 23:45 | Nirmala appears on the control room camera, building her alibi |
 | 23:50 | Real high tide |
-| 05:40 | A fisherman finds the body under Pier 9 |
+| 05:40 | A fisherman finds the body under Jetty 9 |
 
 ### The lie that solves the case
 
-Nora gives you a tide table that puts high tide at 00:30, which is 40 minutes late. That moves the death into the period when she is on camera and Calder has no alibi.
+Nirmala gives you a tide table that puts high tide at 00:30, which is 40 minutes late. That moves the death into the period when she is on camera and Calder has no alibi.
 
-Three clues break the lie: the stopped watch, the harbour gauge printout, and storm water in Ilan’s lungs instead of sea water. The player can hold all three by Mission 7.
+Three clues break the lie: the stopped watch, the harbour gauge printout, and storm water in Kiran’s lungs instead of sea water. The player can hold all three by Mission 7.
 
 ### Endings
 
 | Your choice | Result |
 | --- | --- |
-| Accuse Nora with all three key clues | She is convicted and the eight cases reopen |
-| Accuse Nora with missing clues | She walks free, and a tenth body appears |
-| Accuse Calder | The wrong man is jailed for murder; Nora thanks you |
-| Expose or protect Hale | Changes the final scene of any ending |
+| Accuse Nirmala with all three key clues | She is convicted and the eight cases reopen |
+| Accuse Nirmala with missing clues | She walks free, and a tenth body appears |
+| Accuse Calder | The wrong man is jailed for murder; Nirmala thanks you |
+| Expose or protect Rao | Changes the final scene of any ending |
 
 ## City map
 
-Port Verity is a rainy port city with five districts above ground and one hidden network below. The tunnels are the secret shape of the case: they join the places that seem unrelated.
+Visakhapatnam is a rainy port city with five districts above ground and one hidden network below. The tunnels are the secret shape of the case: they join the places that seem unrelated.
 
-*Diagram: The storm tunnels connect three districts of Port Verity (Port Verity · five districts and the tunnels)*
+*Diagram: The storm tunnels connect three districts of Visakhapatnam (Visakhapatnam · five districts and the tunnels)*
 
-The Heights · Villas, hill roads, city views · Calder's house and gala · Mission 5\
-Civic Centre · Police HQ, archive, lab · Tide control room · Missions 4 and 8\
-Old Town · Alleys, market, rooftops · Ilan's flat, Verity Courier · Mission 2\
+Kailasagiri · Villas, hill roads, city views · Calder's house and gala · Mission 5\
+Siripuram · Police HQ, archive, lab · Tide control room · Missions 4 and 8\
+Old Town · Alleys, market, rooftops · Kiran's flat, Vizag Courier · Mission 2\
 Storm tunnels (underground) · Gate 4, flood chamber, smuggling route. Mission 9\
-Docklands · Container yard, cranes, warehouses · Calder Marine offices, Jonah's boat · Missions 3 and 6\
-Harbour · Pier 9 crime scene, fish market · Harbour gauge station, sea wall · Missions 1 and 7\
-Verity Bay
+Gajuwaka · Container yard, cranes, warehouses · Calder Marine offices, Jonah's boat · Missions 3 and 6\
+Harbour · Jetty 9 crime scene, fish market · Harbour gauge station, sea wall · Missions 1 and 7\
+Bay of Bengal
 
 **Map rules**
 
@@ -88,7 +88,7 @@ Verity Bay
 
 **Atmosphere:** the time of day and the weather are set by the mission during story scenes and change freely while roaming. Not every case is dark or wet.
 
-**Series look:** the title page, loading screen, start menu and app icon are dark and cinematic, like a film: the title page opens on Rhea with a torch on an empty, misty road at night, with her car behind her, no buildings, and few words in clean, open letters that glow in the mist, with a beam of light that passes over the title and the button. The loading screen is one wide shot of Rhea far away, a black shape against the lights of her car in the mist, and the camera comes nearer as the game loads. The start menu cuts to her face in the mist, with only the case of the week and its button. Earlier cases and practice open as a list from a small link. There are no buildings behind any of them. Blue is only for buttons. They belong to no case and stay the same every week. The code is in `src/brand`. When a case is released, change `src/content/current.ts`, which holds its text, its scene and its suspects, and put its poster (600 by 800) in `public/assets/art/posters` and its suspects in `public/assets/art/suspects`. The art is made by `blender/art/make_art.py`, and `blender/art/save_art.py` saves the title page, loading screen and start menu pictures for the web. Screens inside a mission keep the dark panels, so that they can be read over the scene.
+**Series look:** the title page, loading screen, start menu and app icon are dark and cinematic, like a film: the title page opens on Riya with a torch on an empty, misty road at night, with her car behind her, no buildings, and few words in clean, open letters that glow in the mist, with a beam of light that passes over the title and the button. The loading screen is one wide shot of Riya far away, a black shape against the lights of her car in the mist, and the camera comes nearer as the game loads. The start menu cuts to her face in the mist, with only the case of the week and its button. Earlier cases and practice open as a list from a small link. There are no buildings behind any of them. Blue is only for buttons. They belong to no case and stay the same every week. The code is in `src/brand`. When a case is released, change `src/content/current.ts`, which holds its text, its scene and its suspects, and put its poster (600 by 800) in `public/assets/art/posters` and its suspects in `public/assets/art/suspects`. The art is made by `blender/art/make_art.py`, and `blender/art/save_art.py` saves the title page, loading screen and start menu pictures for the web. Screens inside a mission keep the dark panels, so that they can be read over the scene.
 
 ## Missions
 
@@ -96,14 +96,14 @@ Ten missions tell the main story, and each one teaches or combines a skill. Miss
 
 | # | Mission | District | Main play | Key clue | Opens |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Low Water | Harbour | Search the crime scene | Watch stopped at 23:18 | Ilan’s flat |
+| 1 | Low Water | Harbour | Search the crime scene | Watch stopped at 23:18 | Kiran’s flat |
 | 2 | Last Byline | Old Town | Search, then a foot chase | Torn map with eight marks | Missions 3 and 4 |
-| 3 | Paper Boats | Docklands | Tail a car, question Jonah | Jonah saw Ilan enter a tunnel | Calder Marine |
-| 4 | Eight Names | Civic Centre | Archive and map puzzle | Hale signed all eight files | Calder Marine |
-| 5 | The Benefactor | The Heights | Gala, social stealth, interview | Payments to an unnamed engineer | Container yard |
-| 6 | Red Container | Docklands | Night stealth, car chase | Gate 4 key card log | Lab results |
-| 7 | Wrong Tide | Harbour | Lab work and a contradiction puzzle | Gauge shows high tide at 23:50 | Nora as a suspect |
-| 8 | Badge and Gun | Civic Centre | Escape a police search | Hale’s private ledger | Tunnels |
+| 3 | Paper Boats | Gajuwaka | Tail a car, question Jonah | Jonah saw Kiran enter a tunnel | Calder Marine |
+| 4 | Eight Names | Siripuram | Archive and map puzzle | Rao signed all eight files | Calder Marine |
+| 5 | The Benefactor | Kailasagiri | Gala, social stealth, interview | Payments to an unnamed engineer | Container yard |
+| 6 | Red Container | Gajuwaka | Night stealth, car chase | Gate 4 key card log | Lab results |
+| 7 | Wrong Tide | Harbour | Lab work and a contradiction puzzle | Gauge shows high tide at 23:50 | Nirmala as a suspect |
+| 8 | Badge and Gun | Siripuram | Escape a police search | Rao’s private ledger | Tunnels |
 | 9 | Gate Four | Storm tunnels | Timed escape from rising water | Remote access record at 23:10 | Accusation |
 | 10 | The Ninth Tide | Whole city | Accuse, then the final chase | None; uses what you found | Ending |
 
@@ -111,13 +111,13 @@ Ten missions tell the main story, and each one teaches or combines a skill. Miss
 
 **Replaced.** The first mission is now The Ninth Line, described in [scripts/m01-the-ninth-line-v2.md](scripts/m01-the-ninth-line-v2.md). What follows is the first plan, kept for reference.
 
-1. **Opening:** 05:55, heavy rain. Rhea drives to Pier 9 while Hale briefs her by radio.
+1. **Opening:** 05:55, heavy rain. Riya drives to Jetty 9 while Rao briefs her by radio.
 2. **Talk:** the fisherman says he found the body at 05:40.
 3. **Search:** find 5 clues inside the police tape: the watch, a press card, a wet notebook, scraped knuckles and concrete dust on the coat.
 4. **Inspect:** rotate the watch in 3D and read the time.
-5. **Meet Nora:** she offers help and hands over the false tide table. Nothing marks it as suspicious.
-6. **Deduce:** link concrete dust and scraped knuckles to conclude that he did not die at the pier.
-7. **End:** the press card address puts Ilan’s flat on the map.
+5. **Meet Nirmala:** she offers help and hands over the false tide table. Nothing marks it as suspicious.
+6. **Deduce:** link concrete dust and scraped knuckles to conclude that he did not die at the jetty.
+7. **End:** the press card address puts Kiran’s flat on the map.
 
 **If the player misses clues:** only the press card is required to finish. Missed clues can be recovered later at the evidence room, at a cost of case time.
 
@@ -140,10 +140,10 @@ Investigation comes first and action supports it. If time runs short, cut traffi
 
 ### Evidence board
 
-Clues appear as numbered exhibits with photographs on a dark board. Drag a string between two or three cards to test a deduction. The number on a solved string matches the conclusion beside the board. People Rhea has met are listed with their portraits.
+Clues appear as numbered exhibits with photographs on a dark board. Drag a string between two or three cards to test a deduction. The number on a solved string matches the conclusion beside the board. People Riya has met are listed with their portraits.
 
 - A correct link creates a deduction card and can open a location.
-- A wrong link gives a short thought from Rhea, not a penalty.
+- A wrong link gives a short thought from Riya, not a penalty.
 - After three wrong tries, a hint appears if the player asks for it.
 
 ### Language
@@ -156,7 +156,7 @@ Each statement gives three choices: **Believe**, **Press** or **Show evidence**.
 
 - Showing the right clue exposes a lie and raises pressure.
 - Showing the wrong clue lowers trust, and at 0 the suspect asks for a lawyer.
-- Press works on nervous suspects and fails on calm ones, such as Nora.
+- Press works on nervous suspects and fails on calm ones, such as Nirmala.
 
 ### Map and navigation
 
@@ -166,13 +166,13 @@ Each statement gives three choices: **Believe**, **Press** or **Show evidence**.
 
 ### Driving
 
-Use arcade handling with some weight: easy to drive, with grip that drops in rain. Launch with three vehicles: Rhea’s saloon, a van and a fast coupe. Damage changes the look and top speed, and cars never explode.
+Use arcade handling with some weight: easy to drive, with grip that drops in rain. Launch with three vehicles: Riya’s saloon, a van and a fast coupe. Damage changes the look and top speed, and cars never explode.
 
 ### Stealth and combat
 
 - Guards have a sight cone and a hearing radius, and move from calm to suspicious to alert.
 - Combat is short and risky: dodge, shove, arrest, and a pistol with limited ammunition.
-- Shooting an unarmed person fails the mission. Rhea is a detective, not a criminal.
+- Shooting an unarmed person fails the mission. Riya is a detective, not a criminal.
 
 ### Heat
 
@@ -378,7 +378,7 @@ Build in nine phases, and finish Mission 1 before building the city. Do not star
    - Passes when: you can walk, run and climb stairs at 60 frames a second.
 2. **Investigate.** Clues, inspection, evidence board, dialogue and interrogation.
    - Passes when: one test case can be solved from start to finish.
-3. **Finish Mission 1.** Pier 9 with real models, rain, sound and save.
+3. **Finish Mission 1.** Jetty 9 with real models, rain, sound and save.
    - Passes when: five people who have never seen it finish it without help.
 4. **Open the city.** All five districts as grey boxes, loading in chunks, plus driving and the map.
    - Passes when: you can drive across the whole city with no freeze over 100 milliseconds.
@@ -405,7 +405,7 @@ Save this guide as `docs/GAME.md` in the project folder. Paste the master prompt
 You are the lead developer of Gudachari, a third-person crime investigation game that runs in a desktop browser. Read docs/GAME.md before you do anything. It is the source of truth for story, missions, systems, folders, versions and performance limits.
 
 THE GAME
-The player is Detective Rhea Kade in Port Verity, a small rainy port city. She drives and walks between crime scenes, collects clues, questions suspects, links clues on an evidence board and finally accuses someone. The player can accuse the wrong person. Tone: tense, grounded, night-time thriller. Investigation matters more than action.
+The player is Detective Riya Varma in Visakhapatnam, a small rainy port city. She drives and walks between crime scenes, collects clues, questions suspects, links clues on an evidence board and finally accuses someone. The player can accuse the wrong person. Tone: tense, grounded, night-time thriller. Investigation matters more than action.
 
 TECH
 Next.js App Router, TypeScript in strict mode, React Three Fiber, drei, Rapier, Zustand, Zod, Prisma with PostgreSQL. Use the exact versions in docs/GAME.md. Use the WebGL renderer.
@@ -462,9 +462,9 @@ Done when: the test case can be solved from start to finish, and reloading the p
 ### Phase 3: finish Mission 1
 
 ```text
-Build Mission 1, Low Water, exactly as described in docs/GAME.md. Build only the Pier 9 area and a short road leading to it.
+Build Mission 1, Low Water, exactly as described in docs/GAME.md. Build only the Jetty 9 area and a short road leading to it.
 
-Add a simple drivable car for the opening, heavy rain, wet ground with reflections, fog, a dawn sky, police lights, the fisherman, Nora and Hale's radio briefing with subtitles. Add layered rain and harbour sound. Nora's tide table must say 00:30 and must not be highlighted as suspicious.
+Add a simple drivable car for the opening, heavy rain, wet ground with reflections, fog, a dawn sky, police lights, the fisherman, Nirmala and Rao's radio briefing with subtitles. Add layered rain and harbour sound. Nirmala's tide table must say 00:30 and must not be highlighted as suspicious.
 
 Done when: the mission can be played from the title screen to the end card, only the press card is required, and it stays inside the performance limits.
 ```
@@ -544,7 +544,7 @@ The biggest risk is building too much city before the detective work is fun.
 | Scope grows too large | Keep to the phase order; cut side jobs and traffic first |
 | Game runs slowly | Check the F3 panel after every phase, not only at the end |
 | Downloads are too big | Load by district and compress every model and texture |
-| Mystery is too easy or unfair | Watch new players, and count how many suspect Nora before Mission 7 |
+| Mystery is too easy or unfair | Watch new players, and count how many suspect Nirmala before Mission 7 |
 | Characters look fake | Use distance, shadow and good voice acting |
 | Too close to GTA | Use original names, map, logo, interface and music |
 

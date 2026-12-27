@@ -349,41 +349,41 @@ const streaks: Draw = (ctx, w, h, r) => {
   }
 };
 
-export const COMPANIES = ['hollin', 'coldstore', 'brackwater', 'ostler', 'pike', 'tallow'] as const;
-export const LINES = ['norvane', 'tidewell', 'haldemar', 'ostraline', 'merroway', 'keldsea'] as const;
-const codes = ['NVNU 482 913 6', 'TWLU 207 554 1', 'HDMU 731 068 4', 'OSLU 664 120 9', 'MRWU 918 377 2', 'KDSU 350 846 7'] as const;
+export const COMPANIES = ['lakshmi', 'coldstore', 'bheemili', 'araku', 'gangamma', 'kota'] as const;
+export const LINES = ['visakha', 'samudra', 'godavari', 'kalinga', 'krishna', 'vamsadhara'] as const;
+const codes = ['VSKU 482 913 6', 'SMDU 207 554 1', 'GDVU 731 068 4', 'KLGU 664 120 9', 'KRSU 918 377 2', 'VMDU 350 846 7'] as const;
 
 /** Rows of pictures: height of the row, then name, width and how to draw it. */
 const ROWS: readonly (readonly [number, readonly (readonly [string, number, Draw])[]])[] = [
   [320, Object.entries(windows).map(([name, draw]) => [name, 240 as number, draw] as const).concat([['streaks', 256, streaks], ['night', 128, wide.night!], ['pane', 128, wide.pane!]])],
   [256, [
     ['bay', 640, wide.bay!], ['helm', 512, wide.helm!],
-    ['fish', 180, poster('#b9ad8c', '#3a2a22', 'FISH/MARKET', ['EVERY FRIDAY', 'QUAY STREET 5 AM'])],
-    ['dance', 180, poster('#8c3d30', '#e6d6b0', 'DANCE/TONIGHT', ['THE LANTERN HALL', 'DOORS AT EIGHT'])],
-    ['missing', 180, poster('#d2cdbd', '#22211f', 'LOST/DOG', ['ANSWERS TO', '"BISCUIT"'])],
-    ['union', 180, poster('#2d4a5c', '#dcd8c6', 'DOCK/HANDS', ['MEETING SUNDAY', 'BRING YOUR CARD'])],
+    ['fish', 180, poster('#b9ad8c', '#3a2a22', 'చేపల/సంత', ['FISH MARKET', 'EVERY DAY 5 AM'])],
+    ['dance', 180, poster('#8c3d30', '#f0d060', 'సినిమా/ఈ రోజు', ['TODAY', '4 SHOWS'])],
+    ['missing', 180, poster('#d2cdbd', '#22211f', 'కుక్క/పోయింది', ['LOST DOG', '"BUJJI"'])],
+    ['union', 180, poster('#a02a22', '#f0e6c8', 'కార్మిక/సంఘం', ['DOCK WORKERS', 'MEETING SUNDAY'])],
     ['hazard', 40, stripes],
   ]],
-  [128, [['hollin', 1020, company('HOLLIN & DREW', 'SHIP CHANDLERS · EST. 1887')], ['coldstore', 1020, company('VERITY COLD STORES', 'ICE · FISH · PROVISIONS', '#d8dfe0')]]],
-  [128, [['brackwater', 1020, company('BRACKWATER ROPE CO.', 'CORDAGE & CANVAS', '#e3d3a6')], ['ostler', 1020, company('OSTLER TIMBER', 'IMPORTED OAK, CORK & DEAL')]]],
-  [128, [['pike', 1020, company('PIKE & DAUGHTERS', 'NET MAKERS SINCE 1911', '#e0d9c4')], ['tallow', 1020, company('TALLOW LANE', 'BONDED WAREHOUSE No. 4', '#d9b98c')]]],
+  [128, [['lakshmi', 1020, company('SRI LAKSHMI & SONS', 'SHIP CHANDLERS · EST. 1887')], ['coldstore', 1020, company('VIZAG COLD STORES', 'ICE · FISH · PROVISIONS', '#d8dfe0')]]],
+  [128, [['bheemili', 1020, company('BHEEMILI ROPE CO.', 'CORDAGE & CANVAS', '#e3d3a6')], ['araku', 1020, company('ARAKU TIMBER', 'TEAK, SAL & BAMBOO')]]],
+  [128, [['gangamma', 1020, company('GANGAMMA & DAUGHTERS', 'NET MAKERS SINCE 1911', '#e0d9c4')], ['kota', 1020, company('KOTA VEEDHI', 'BONDED WAREHOUSE No. 4', '#d9b98c')]]],
   [112, LINES.slice(0, 3).map((name, i) => [name, 660, line(name.toUpperCase(), i)] as const)],
   [112, LINES.slice(3).map((name, i) => [name, 660, line(name.toUpperCase(), (i + 3) % 4)] as const)],
   [96, codes.map((text, i) => [`code${i}`, 336, code(text, '22G1')] as const)],
   [128, [
     ...['1', '2', '3', '4', '5', '6'].map((n) => [`n${n}`, 100, plain(n, WHITE, 'Georgia, serif')] as const),
-    ['smoking', 220, notice('#a8281e', '#efe9dd', ['NO', 'SMOKING'])],
-    ['clear', 260, notice('#c79a22', '#17130c', ['KEEP CLEAR', 'LOADING'])],
+    ['smoking', 220, notice('#a8281e', '#efe9dd', ['పొగ త్రాగరాదు', 'धूम्रपान निषेध', 'NO SMOKING'])],
+    ['clear', 260, notice('#c79a22', '#17130c', ['అడ్డు పెట్టరాదు', 'रास्ता खाली रखें', 'KEEP CLEAR'])],
     ['load', 260, notice('#d9d6cb', '#26251f', ['SAFE LOAD', '40 TONNES'])],
-    ['danger', 300, notice('#c79a22', '#17130c', ['DANGER', 'CRANE OVERHEAD'])],
-    ['deep', 260, notice('#d9d6cb', '#8f2119', ['DEEP WATER', 'NO SWIMMING'])],
+    ['danger', 300, notice('#c79a22', '#17130c', ['ప్రమాదం', 'खतरा', 'DANGER · CRANE'])],
+    ['deep', 260, notice('#d9d6cb', '#8f2119', ['లోతైన నీరు', 'गहरा पानी', 'DEEP WATER'])],
   ]],
   [96, [
-    ['boat', 560, plain('GREY PIPIT', '#e8e4d4', 'Georgia, serif')], ['boatnumber', 340, plain('PV 218')],
-    ['port', 460, plain('PORT VERITY', '#e8e4d4', 'Georgia, serif')], ['harbour', 640, plain('PORT VERITY HARBOUR', '#efe6cc')],
+    ['boat', 560, plain('SAGARA RANI', '#e8e4d4', 'Georgia, serif')], ['boatnumber', 340, plain('VSP 218')],
+    ['port', 460, plain('VISAKHAPATNAM', '#e8e4d4', 'Georgia, serif')], ['harbour', 640, plain('VISAKHAPATNAM HARBOUR', '#efe6cc')],
   ]],
   [96, [
-    ...LINES.map((_, i) => [`plate${i}`, 150, notice('#c9c6ba', '#23231f', [`PV ${311 + i * 7}`])] as const),
+    ...LINES.map((_, i) => [`plate${i}`, 150, notice('#c9c6ba', '#23231f', [`VSP ${311 + i * 7}`])] as const),
     ['maxi', 330, notice('#d8d5ca', '#2a2822', ['MAX. GROSS 30 480 KG', 'TARE 2 230 KG'])],
     ['tag', 430, (ctx, w, h) => {
       ctx.strokeStyle = 'rgba(190,196,196,0.85)';

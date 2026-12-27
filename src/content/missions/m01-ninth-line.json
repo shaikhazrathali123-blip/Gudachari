@@ -2,7 +2,7 @@
   "id": "m01-ninth-line",
   "title": "The Ninth Line",
   "level": "pier-9",
-  "intro": "Port Verity, 05:55. It has rained all night. The sea is almost at its lowest.",
+  "intro": "Visakhapatnam, 05:55. It has rained all night. The sea is almost at its lowest.",
   "opening": [
     {
       "sound": "drip",
@@ -15,7 +15,7 @@
       "seconds": 5
     },
     {
-      "speaker": "Ilan",
+      "speaker": "Kiran",
       "text": "Hello? Evaru meeru?",
       "seconds": 3
     },
@@ -44,27 +44,27 @@
   ],
   "radio": [
     {
-      "speaker": "Captain Hale",
-      "text": "Kade, Hale. Pier 9 ki vellu. Idi accident kaadu.",
+      "speaker": "Captain Rao",
+      "text": "Varma, Rao. Jetty 9 ki vellu. Idi accident kaadu.",
       "seconds": 4.5
     },
     {
-      "speaker": "Rhea Kade",
+      "speaker": "Riya Varma",
       "text": "Ela thelusu?",
       "seconds": 2.5
     },
     {
-      "speaker": "Captain Hale",
+      "speaker": "Captain Rao",
       "text": "Endukante athanu mokaalla meeda kurchuni unnadu.",
       "seconds": 4.5
     },
     {
-      "speaker": "Captain Hale",
-      "text": "Goda meeda thommidi geethalu unnayi, Rhea. Thommidi. Migatha enimidi mandi ekkada?",
+      "speaker": "Captain Rao",
+      "text": "Goda meeda thommidi geethalu unnayi, Riya. Thommidi. Migatha enimidi mandi ekkada?",
       "seconds": 6.5
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "text": "Nenu emi muttukoledu, madam. Athani vaipu choosthe... prarthana chesthunnattu undi.",
       "seconds": 6,
       "when": [
@@ -76,8 +76,8 @@
       "inPerson": true
     },
     {
-      "speaker": "Constable Bea Lund",
-      "text": "Press card pakkane padi undi. Ilan Mercer. Verity Courier.",
+      "speaker": "Constable Bhavani Naidu",
+      "text": "Press card pakkane padi undi. Kiran Murthy. Vizag Courier.",
       "seconds": 5,
       "when": [
         {
@@ -88,7 +88,7 @@
       "inPerson": true
     },
     {
-      "speaker": "Rhea Kade",
+      "speaker": "Riya Varma",
       "text": "Aayana kalla meeda page... tide times. High water, 12:30.",
       "seconds": 5,
       "when": [
@@ -100,8 +100,8 @@
       "inPerson": true
     },
     {
-      "speaker": "Captain Hale",
-      "text": "Sare, Rhea. Otto ni theesukelle van vache varaku time undi. Anthe.",
+      "speaker": "Captain Rao",
+      "text": "Sare, Riya. Paidi ni theesukelle van vache varaku time undi. Anthe.",
       "seconds": 5.5,
       "when": [
         {
@@ -111,7 +111,7 @@
       ]
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "text": "Watch aaripoyindi, madam. Police car meeda pettanu.",
       "seconds": 4.5,
       "when": [
@@ -122,7 +122,7 @@
       ]
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "text": "Athani coat lining lo dorikina recorder charge avuthundi, madam.",
       "seconds": 5,
       "when": [
@@ -178,7 +178,7 @@
     "otto",
     "nora"
   ],
-  "question": "Who killed Ilan Mercer?",
+  "question": "Who killed Kiran Murthy?",
   "props": [
     {
       "model": "kneeling-man",
@@ -274,13 +274,13 @@
       "id": "drive",
       "type": "reach",
       "target": "pier-9",
-      "text": "Drive to Pier 9"
+      "text": "Drive to Jetty 9"
     },
     {
       "id": "look",
       "type": "reach",
       "target": "kneeling-man",
-      "text": "Walk to the end of the pier. Look at him before you touch anything",
+      "text": "Walk to the end of the jetty. Look at him before you touch anything",
       "effects": [
         {
           "type": "setFlag",
@@ -319,13 +319,13 @@
           "id": "profile-open"
         }
       ],
-      "text": "Speak to the tide engineer at the hut, to the right of the pier"
+      "text": "Speak to the tide engineer at the hut, to the right of the jetty"
     },
     {
       "id": "walt",
       "type": "talk",
       "target": "walt",
-      "text": "Talk to the fisherman by his boat, on the left of the pier",
+      "text": "Talk to the fisherman by his boat, on the left of the jetty",
       "effects": [
         {
           "type": "setFlag",
@@ -364,7 +364,7 @@
     {
       "id": "closed",
       "type": "choice",
-      "text": "Answer Captain Hale",
+      "text": "Answer Captain Rao",
       "effects": [
         {
           "type": "setFlag",
@@ -377,17 +377,17 @@
       ],
       "lines": [
         {
-          "speaker": "Captain Hale",
+          "speaker": "Captain Rao",
           "text": "Athani camera watchman daggara undi. Abaddham cheppadu. Ardharaatri ekkada unnado cheppaleka pothunnadu."
         },
         {
-          "speaker": "Captain Hale",
-          "text": "Ayipoyindi, Rhea. Goppa pani. Intiki vellu, nidrapo."
+          "speaker": "Captain Rao",
+          "text": "Ayipoyindi, Riya. Goppa pani. Intiki vellu, nidrapo."
         }
       ],
       "options": [
         {
-          "text": "Charge Otto Pell",
+          "text": "Charge Paidi Raju",
           "credits": true
         },
         {
@@ -429,7 +429,7 @@
           "id": "mina-statement"
         }
       ],
-      "text": "Somebody knew his name. Find out who Mina told"
+      "text": "Somebody knew his name. Find out who Meena told"
     },
     {
       "id": "accuse",
@@ -503,7 +503,7 @@
       ]
     },
     {
-      "text": "Walt heard something last night. He is afraid to say what.",
+      "text": "Simhadri heard something last night. He is afraid to say what.",
       "when": [
         {
           "type": "flag",
@@ -521,7 +521,7 @@
       ]
     },
     {
-      "text": "Somebody carried a light to him at 05:31. Otto says he never left his hut.",
+      "text": "Somebody carried a light to him at 05:31. Paidi says he never left his hut.",
       "when": [
         {
           "type": "clue",
@@ -535,7 +535,7 @@
       ]
     },
     {
-      "text": "Eight dates in a notebook. Mina knew him well enough to read them.",
+      "text": "Eight dates in a notebook. Meena knew him well enough to read them.",
       "when": [
         {
           "type": "flag",
@@ -553,7 +553,7 @@
       ]
     },
     {
-      "text": "Mina is hiding something.",
+      "text": "Meena is hiding something.",
       "when": [
         {
           "type": "flag",
@@ -666,7 +666,7 @@
         ],
         "planted": {
           "option": "hatred",
-          "speaker": "Nora Strand",
+          "speaker": "Nirmala Devi",
           "quote": "Entha dwesham undali, ilaa cheyadaniki..."
         }
       },
@@ -689,7 +689,7 @@
         ],
         "planted": {
           "option": "outsider",
-          "speaker": "Nora Strand",
+          "speaker": "Nirmala Devi",
           "quote": "Ikkada pani chese vaallu ilaa cheyaru."
         }
       },
@@ -724,7 +724,7 @@
         ],
         "planted": {
           "option": "nine-victims",
-          "speaker": "Nora Strand",
+          "speaker": "Nirmala Devi",
           "quote": "Thommidi mandi. Paapam, migatha vaallani evaru vethakaledu."
         }
       },
@@ -747,7 +747,7 @@
         ],
         "planted": {
           "option": "message",
-          "speaker": "Nora Strand",
+          "speaker": "Nirmala Devi",
           "quote": "Ardharaatri 12:30 ki high water. Vaadu neeti kosam wait chesadu.",
           "fact": "Half past midnight"
         }
@@ -830,19 +830,19 @@
       {
         "at": 2,
         "seconds": 5.5,
-        "speaker": "Captain Hale",
-        "text": "Goppa pani, Rhea. City prasanthanga nidra lesthundi."
+        "speaker": "Captain Rao",
+        "text": "Goppa pani, Riya. City prasanthanga nidra lesthundi."
       },
       {
         "at": 9.5,
         "seconds": 5,
-        "speaker": "Otto Pell",
+        "speaker": "Paidi Raju",
         "text": "Nenu champaledu! Vinandi! Nenu athanni champaledu!"
       },
       {
         "at": 17,
         "seconds": 4.5,
-        "speaker": "Captain Hale",
+        "speaker": "Captain Rao",
         "text": "Ika nidrapo, Detective."
       }
     ],
@@ -850,55 +850,55 @@
       {
         "title": "The Ninth Line",
         "names": [
-          "Port Verity, 05:55"
+          "Visakhapatnam, 05:55"
         ]
       },
       {
         "title": "Detective",
         "names": [
-          "Rhea Kade"
+          "Riya Varma"
         ]
       },
       {
         "title": "Captain",
         "names": [
-          "Hale"
+          "Rao"
         ]
       },
       {
         "title": "First officer",
         "names": [
-          "Bea Lund"
+          "Bhavani Naidu"
         ]
       },
       {
         "title": "The fisherman",
         "names": [
-          "Walt Dekker"
+          "Simhadri Appanna"
         ]
       },
       {
         "title": "The photographer",
         "names": [
-          "Mina Voss"
+          "Meena Vasu"
         ]
       },
       {
         "title": "The tide engineer",
         "names": [
-          "Nora Strand"
+          "Nirmala Devi"
         ]
       },
       {
         "title": "Charged with murder",
         "names": [
-          "Otto Pell"
+          "Paidi Raju"
         ]
       },
       {
         "title": "In memory of",
         "names": [
-          "Ilan Mercer"
+          "Kiran Murthy"
         ]
       }
     ],
@@ -994,10 +994,10 @@
         "text": "Where did he drown?",
         "choices": [
           {
-            "text": "From this pier",
+            "text": "From this jetty",
             "scene": "fall",
             "after": {
-              "speaker": "Rhea Kade",
+              "speaker": "Riya Varma",
               "text": "Chethulu shubhram ga unnayi. Mari deenni kottadu?"
             }
           },
@@ -1005,7 +1005,7 @@
             "text": "Out at sea",
             "scene": "sea",
             "after": {
-              "speaker": "Rhea Kade",
+              "speaker": "Riya Varma",
               "text": "Ikkada emi ledu. Mari deenni kottadu?"
             }
           },
@@ -1014,7 +1014,7 @@
             "scene": "wall",
             "right": true,
             "after": {
-              "speaker": "Rhea Kade",
+              "speaker": "Riya Varma",
               "text": "Concrete goda. Anduke chethulu ila ayyayi."
             }
           }
@@ -1028,7 +1028,7 @@
             "text": "He climbed",
             "scene": "climb",
             "after": {
-              "speaker": "Rhea Kade",
+              "speaker": "Riya Varma",
               "text": "Thadi adugulu undali. Ikkada okkati kuda ledu."
             }
           },
@@ -1037,7 +1037,7 @@
             "scene": "winch",
             "right": true,
             "after": {
-              "speaker": "Rhea Kade",
+              "speaker": "Riya Varma",
               "text": "Winch. Anduke rope antha thadi ga undi."
             }
           },
@@ -1045,7 +1045,7 @@
             "text": "A boat brought him",
             "scene": "boat",
             "after": {
-              "speaker": "Rhea Kade",
+              "speaker": "Riya Varma",
               "text": "Neellu chaala kinda unnayi. Chethulu andavu."
             }
           }
@@ -1060,7 +1060,7 @@
             "scene": "stay",
             "right": true,
             "after": {
-              "speaker": "Rhea Kade",
+              "speaker": "Riya Varma",
               "text": "Konni gantala tarvatha. Appude ila kadalakunda untadu."
             }
           },
@@ -1068,7 +1068,7 @@
             "text": "While he was alive",
             "scene": "run",
             "after": {
-              "speaker": "Rhea Kade",
+              "speaker": "Riya Varma",
               "text": "Bathiki unte, parigettevadu."
             }
           },
@@ -1076,7 +1076,7 @@
             "text": "Just after he drowned",
             "scene": "slump",
             "after": {
-              "speaker": "Rhea Kade",
+              "speaker": "Riya Varma",
               "text": "Appude aithe, ila koorchodu. Padipothadu."
             }
           }
@@ -1084,13 +1084,13 @@
       }
     ],
     "last": {
-      "speaker": "Rhea Kade",
+      "speaker": "Riya Varma",
       "text": "Idi kopam kaadu. Idi... alankaram."
     }
   },
   "help": [
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "flag",
@@ -1106,7 +1106,7 @@
       "plainly": "Athani pakkana nilabadi, chethulu daggara nunchi choodandi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "flag",
@@ -1122,7 +1122,7 @@
       "plainly": "Geethala mundhu nilabadi photo theeyandi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "flag",
@@ -1138,7 +1138,7 @@
       "plainly": "Notebook athani venaka, konchem edama vaipu undi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "flag",
@@ -1154,7 +1154,7 @@
       "plainly": "Gauge box pakkana unna winch choodandi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "clue",
@@ -1170,7 +1170,7 @@
       "plainly": "Athani pakkana nilabadi, Focus vaadandi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "flag",
@@ -1182,11 +1182,11 @@
           "not": true
         }
       ],
-      "nudge": "Mina bhayapaduthundi, madam. Gattiga adagakandi.",
+      "nudge": "Meena bhayapaduthundi, madam. Gattiga adagakandi.",
       "plainly": "Emi matladakunda wait cheyandi. Thane chepthundi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "clue",
@@ -1198,11 +1198,11 @@
           "not": true
         }
       ],
-      "nudge": "Aa enimidi thedeelu Mina ki thelusemo, madam.",
-      "plainly": "Mina ki notebook chupinchandi."
+      "nudge": "Aa enimidi thedeelu Meena ki thelusemo, madam.",
+      "plainly": "Meena ki notebook chupinchandi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "clue",
@@ -1218,11 +1218,11 @@
           "not": true
         }
       ],
-      "nudge": "Mina photo lo aa light evaridi, madam?",
-      "plainly": "Otto ki Mina photo chupinchandi."
+      "nudge": "Meena photo lo aa light evaridi, madam?",
+      "plainly": "Paidi ki Meena photo chupinchandi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "flag",
@@ -1238,7 +1238,7 @@
       "plainly": "Harbour goda meeda aa tella board choodandi. Mee photo daani mundhu pattukondi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "deduction",
@@ -1250,11 +1250,11 @@
           "not": true
         }
       ],
-      "nudge": "Pier 9 ki sontha tide gauge undi, madam.",
+      "nudge": "Jetty 9 ki sontha tide gauge undi, madam.",
       "plainly": "Pasupu geethala venaka unna box teravandi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "clue",
@@ -1270,7 +1270,7 @@
       "plainly": "Police car daggara, watch mullu venakki tippandi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "clue",
@@ -1290,7 +1290,7 @@
       "plainly": "Board lo watch ni tide roll tho kalapandi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "deduction",
@@ -1306,7 +1306,7 @@
       "plainly": "Harbour goda daggara storm gate panel choodandi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "deduction",
@@ -1326,7 +1326,7 @@
       "plainly": "Gate record venaka vaipu choodandi. Board lo daanni athani chethulatho kalapandi."
     },
     {
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "when": [
         {
           "type": "deduction",
@@ -1339,29 +1339,29 @@
         }
       ],
       "nudge": "Athani peru evariki thelusu, madam?",
-      "plainly": "Mina tho malli matladandi. Emi anakunda wait cheyandi."
+      "plainly": "Meena tho malli matladandi. Emi anakunda wait cheyandi."
     },
     {
       "in": "photo",
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "nudge": "Thommidi geethalu kanapadaali, madam.",
       "plainly": "Konchem venakki randi. Geethalu madhyalo unchandi."
     },
     {
       "in": "match",
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "nudge": "Podugu geetha choodandi, madam.",
       "plainly": "Photo lo podugu geetha, board meeda podugu geetha. Rendu okate chota pettandi."
     },
     {
       "in": "watch",
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "nudge": "Glass meeda matti lo oka needa undi, madam.",
       "plainly": "Mullu venakki tippandi. Aa needa meeda aagevaraku."
     },
     {
       "in": "night",
-      "speaker": "Constable Bea Lund",
+      "speaker": "Constable Bhavani Naidu",
       "nudge": "Athani chethulu, aa rope. Rendu gurthu cheskondi, madam.",
       "plainly": "Concrete. Winch. Chaala gantala tarvatha."
     }

@@ -20,7 +20,7 @@ interface Solution {
   endings: Record<'solved' | 'weak' | 'wrong', Ending>;
 }
 
-const lund = (text: string): Line => ({ speaker: 'Constable Bea Lund', text });
+const lund = (text: string): Line => ({ speaker: 'Constable Bhavani Naidu', text });
 
 const SOLUTIONS: Record<string, Solution> = {
   'm01-ninth-line': {
@@ -36,12 +36,12 @@ const SOLUTIONS: Record<string, Solution> = {
       solved: {
         title: 'Case closed',
         text: [
-          'Nora Strand is charged with the murder of Ilan Mercer. In nineteen years she never once printed a wrong tide table, except the one she laid across his eyes.',
-          "Otto Pell tells the court whom he rang that night. The Courier prints Ilan's story. The picture is his.",
+          'Nirmala Devi is charged with the murder of Kiran Murthy. In nineteen years she never once printed a wrong tide table, except the one she laid across his eyes.',
+          "Paidi Raju tells the court whom he rang that night. The Courier prints Kiran's story. The picture is his.",
         ].join('\n\n'),
         last: [
-          { flag: 'mina-truth', text: 'On the pier, Mina rubs out the nine lines with her sleeve.' },
-          { flag: 'mina-lied', text: 'Mina thanks Rhea. Rhea does not answer.' },
+          { flag: 'mina-truth', text: 'On the jetty, Meena rubs out the nine lines with her sleeve.' },
+          { flag: 'mina-lied', text: 'Meena thanks Riya. Riya does not answer.' },
         ],
       },
       weak: {
@@ -60,15 +60,15 @@ const SOLUTIONS: Record<string, Solution> = {
     endings: {
       solved: {
         title: 'Case closed',
-        text: 'The ledger gives the reason, the ticket puts her at the harbour and the key locks the door behind her. Lena Orsk is charged with the murder of Marek Dunn.',
+        text: 'The ledger gives the reason, the ticket puts her at the harbour and the key locks the door behind her. Leela Kumari is charged with the murder of Mahesh Dasari.',
       },
       weak: {
         title: 'Not enough',
-        text: 'It was her, and you both know it. But nobody can explain the locked door, and by evening Lena Orsk walks free.',
+        text: 'It was her, and you both know it. But nobody can explain the locked door, and by evening Leela Kumari walks free.',
       },
       wrong: {
         title: 'The wrong man',
-        text: 'Piet Vane is charged with murder over sixty pounds. Two streets away, someone buys a new bottle of green ink.',
+        text: 'Prasad Babu is charged with murder over sixty pounds. Two streets away, someone buys a new bottle of green ink.',
       },
     },
   },

@@ -4,7 +4,7 @@
     "start": "hello",
     "nodes": {
       "hello": {
-        "speaker": "Walt Dekker",
+        "speaker": "Simhadri Appanna",
         "text": "Nenu athanni choosina kshanam nunchi kallu moosukolekapothunna.",
         "choices": [
           {
@@ -50,8 +50,8 @@
         ]
       },
       "saw": {
-        "speaker": "Walt Dekker",
-        "text": "5:40 ki boat kattesa. Pier chivara evaro mokaalla meeda unnaru. Prarthana chesthunnadu anukunna. Pilicha. Palakaledu.",
+        "speaker": "Simhadri Appanna",
+        "text": "5:40 ki boat kattesa. Jetty chivara evaro mokaalla meeda unnaru. Prarthana chesthunnadu anukunna. Pilicha. Palakaledu.",
         "choices": [
           {
             "text": "Emaina muttukunnara?",
@@ -92,7 +92,7 @@
         ]
       },
       "touched": {
-        "speaker": "Walt Dekker",
+        "speaker": "Simhadri Appanna",
         "text": "Ledu, madam. Emi muttukoledu. Okka vasthuvu kuda. (Aayana chethulu vanukuthunnayi.)",
         "choices": [
           {
@@ -134,7 +134,7 @@
         ]
       },
       "night": {
-        "speaker": "Walt Dekker",
+        "speaker": "Simhadri Appanna",
         "text": "Raatri tommidi nunchi samudram lo unna. Harbour radio lo prathi gantaki naa peru untundi. Vaallani adagandi.",
         "choices": [
           {
@@ -176,7 +176,7 @@
         ]
       },
       "page": {
-        "speaker": "Walt Dekker",
+        "speaker": "Simhadri Appanna",
         "text": "Athani mokham choodali anipinchindi. Bathiki unnademo ani. Tarvatha... malli pettesa. Kshaminchandi.",
         "effects": [
           {
@@ -218,7 +218,7 @@
         ]
       },
       "winch": {
-        "speaker": "Walt Dekker",
+        "speaker": "Simhadri Appanna",
         "text": "Naalugu dhaati padi nimishalaki aa chappudu vinna. Neeti meeda sound dooram velthundi. Kaani nenu akkada undakoodadhu, madam. Adi moosesina neellu.",
         "choices": [
           {
@@ -252,7 +252,7 @@
         ]
       },
       "safe": {
-        "speaker": "Walt Dekker",
+        "speaker": "Simhadri Appanna",
         "text": "Thank you, madam. Aa abbayi kosam deepam pedatha.",
         "choices": [
           {
@@ -283,7 +283,7 @@
         ]
       },
       "reported": {
-        "speaker": "Walt Dekker",
+        "speaker": "Simhadri Appanna",
         "text": "Sare, madam. Nijam cheppadaniki oka dhara untundi.",
         "choices": [
           {
@@ -320,7 +320,7 @@
     "start": "hello",
     "nodes": {
       "hello": {
-        "speaker": "Constable Bea Lund",
+        "speaker": "Constable Bhavani Naidu",
         "text": "5:48 ki vacha, madam. Appati nunchi tape daati evaru raaledu.",
         "choices": [
           {
@@ -385,7 +385,7 @@
         ]
       },
       "who": {
-        "speaker": "Constable Bea Lund",
+        "speaker": "Constable Bhavani Naidu",
         "text": "Inka theliyadu, madam. Nenu emi muttukoledu. Athani vasthuvulu pakkane padi unnayi.",
         "choices": [
           {
@@ -439,7 +439,7 @@
         ]
       },
       "nine": {
-        "speaker": "Constable Bea Lund",
+        "speaker": "Constable Bhavani Naidu",
         "text": "Records anni vethika, madam. Ilaanti case inkokati ledu. Okkati kuda ledu.",
         "choices": [
           {
@@ -500,7 +500,7 @@
         ]
       },
       "lining": {
-        "speaker": "Constable Bea Lund",
+        "speaker": "Constable Bhavani Naidu",
         "text": "Athani coat lining lo inka edo undi, madam. Gattiga thaguluthundi. Nenu theeyaledu.",
         "choices": [
           {
@@ -554,7 +554,7 @@
         ]
       },
       "charge": {
-        "speaker": "Constable Bea Lund",
+        "speaker": "Constable Bhavani Naidu",
         "text": "Police car lo pettanu. Battery chachipoyindi, kaani lopala emi paadavvaledu. Koncham time paduthundi.",
         "choices": [
           {
@@ -609,7 +609,7 @@
         ]
       },
       "walt": {
-        "speaker": "Constable Bea Lund",
+        "speaker": "Constable Bhavani Naidu",
         "text": "Raatrantha samudram lone unnadani harbour radio confirm chesindi. Kaani ekkada ani adigithe, aayana maata marchesaru.",
         "choices": [
           {
@@ -664,8 +664,8 @@
         ]
       },
       "alibi": {
-        "speaker": "Constable Bea Lund",
-        "text": "Mina desk daggara undi, night editor choosaru. Walt radio lo unnaru. Control room camera lo Nora Strand 23:45 nunche kanipistharu. Anthaku mundhu evaru choodaledu.",
+        "speaker": "Constable Bhavani Naidu",
+        "text": "Meena desk daggara undi, night editor choosaru. Simhadri radio lo unnaru. Control room camera lo Nirmala Devi 23:45 nunche kanipistharu. Anthaku mundhu evaru choodaledu.",
         "choices": [
           {
             "text": "Athanu evaro emaina telusa?",
@@ -741,11 +741,11 @@
     ],
     "nodes": {
       "hello": {
-        "speaker": "Mina Voss",
-        "text": "Athanena? Ilan ena? Please. Evaru naaku emi cheppatledu.",
+        "speaker": "Meena Vasu",
+        "text": "Athanena? Kiran ena? Please. Evaru naaku emi cheppatledu.",
         "choices": [
           {
-            "text": "I'm sorry. Athanu Ilan Mercer.",
+            "text": "I'm sorry. Athanu Kiran Murthy.",
             "next": "sorry",
             "when": [
               {
@@ -791,7 +791,7 @@
         ]
       },
       "sorry": {
-        "speaker": "Mina Voss",
+        "speaker": "Meena Vasu",
         "text": "Time marchipoyi untadu ani naaku nene cheppukuntu unna. Thanu eppudu time marchipothadu.",
         "effects": [
           {
@@ -814,8 +814,8 @@
         ]
       },
       "knew": {
-        "speaker": "Mina Voss",
-        "text": "Nenu Mina Voss. Courier ki nenu photos theestha, thanu rasthadu. Ninna naa manchi camera theesukunnadu.",
+        "speaker": "Meena Vasu",
+        "text": "Nenu Meena Vasu. Courier ki nenu photos theestha, thanu rasthadu. Ninna naa manchi camera theesukunnadu.",
         "choices": [
           {
             "text": "Mimmalni konni prashnalu adagali.",
@@ -827,7 +827,7 @@
         ]
       },
       "guilt": {
-        "speaker": "Mina Voss",
+        "speaker": "Meena Vasu",
         "text": "Adi... naa valla kaadu kada?",
         "choices": [
           {
@@ -861,7 +861,7 @@
         ]
       },
       "truth": {
-        "speaker": "Mina Voss",
+        "speaker": "Meena Vasu",
         "text": "(Chaala sepu emi matladadu.) ... Nijam cheppinanduku thanks.",
         "choices": [
           {
@@ -870,7 +870,7 @@
         ]
       },
       "lied": {
-        "speaker": "Mina Voss",
+        "speaker": "Meena Vasu",
         "text": "... Thank you, Detective.",
         "choices": [
           {
@@ -923,8 +923,8 @@
     ],
     "nodes": {
       "hello": {
-        "speaker": "Nora Strand",
-        "text": "(Rendu paper cups pattukuni undi.) Detective Kade? Nenu Nora Strand, city tides nenu choosukuntanu. Meeru raatrantha nidra poledu kada? Theesukondi. Vediga undi.",
+        "speaker": "Nirmala Devi",
+        "text": "(Rendu paper cups pattukuni undi.) Detective Varma? Nenu Nirmala Devi, city tides nenu choosukuntanu. Meeru raatrantha nidra poledu kada? Theesukondi. Vediga undi.",
         "choices": [
           {
             "text": "Thanks.",
@@ -933,7 +933,7 @@
         ]
       },
       "sleep": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Meeku nidra enduku pattadu?",
         "choices": [
           {
@@ -981,8 +981,8 @@
         ]
       },
       "hatred": {
-        "speaker": "Nora Strand",
-        "text": "(Pier chivari vaipu choosthundi.) Entha dwesham undali, ilaa cheyadaniki...",
+        "speaker": "Nirmala Devi",
+        "text": "(Jetty chivari vaipu choosthundi.) Entha dwesham undali, ilaa cheyadaniki...",
         "choices": [
           {
             "text": "Meeru athanni choosara?",
@@ -991,7 +991,7 @@
         ]
       },
       "lost": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Dooram nunchi. Adi chaalu naaku. Meeru rojoo choosthare. Okariki sahayam cheyaleka poyara eppudaina?",
         "choices": [
           {
@@ -1039,7 +1039,7 @@
         ]
       },
       "outsider": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Artham ayyindi. Ikkada pani chese vaallu ilaa cheyaru. Evaro bayata vaadu.",
         "choices": [
           {
@@ -1049,7 +1049,7 @@
         ]
       },
       "trust": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Pandommidi ellu ikkade pani chesa. Meeru manushulani nammuthara?",
         "choices": [
           {
@@ -1097,7 +1097,7 @@
         ]
       },
       "nine": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Thommidi mandi. Paapam, migatha vaallani evaru vethakaledu.",
         "choices": [
           {
@@ -1107,11 +1107,11 @@
         ]
       },
       "midnight": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Ardharaatri 12:30 ki high water. Vaadu neeti kosam wait chesadu.",
         "choices": [
           {
-            "text": "Chanipoyindi Ilan Mercer, reporter. Meeku telusa?",
+            "text": "Chanipoyindi Kiran Murthy, reporter. Meeku telusa?",
             "next": "name",
             "when": [
               {
@@ -1133,7 +1133,7 @@
         ]
       },
       "name": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Ledu. Ee poddunne modati saari peru vinna.",
         "effects": [
           {
@@ -1149,7 +1149,7 @@
         ]
       },
       "bye": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Thondara ledu, Detective.",
         "choices": [
           {
@@ -1158,7 +1158,7 @@
         ]
       },
       "again": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Inka emaina kaavala, Detective?",
         "choices": [
           {
@@ -1189,7 +1189,7 @@
         ]
       },
       "water": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Ardharaatri 12:30. Neellu time thappavu.",
         "choices": [
           {
@@ -1216,7 +1216,7 @@
         ]
       },
       "where": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Raatri 11:45 nunchi rendu gantala varaku control room lo unna. Akkada camera undi. Check chesukondi.",
         "choices": [
           {
@@ -1243,7 +1243,7 @@
         ]
       },
       "gate": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Vaana ekkuvaithe aa gate thanantha thaane teruchukuntundi. Pandommidi ellu ga anthe.",
         "choices": [
           {
@@ -1264,7 +1264,7 @@
         ]
       },
       "work": {
-        "speaker": "Nora Strand",
+        "speaker": "Nirmala Devi",
         "text": "Tides, pumps, oka storm gate. Okappudu memu nalugurum undevallam. Ippudu nenu okkadanine.",
         "choices": [
           {
@@ -1317,8 +1317,8 @@
     ],
     "nodes": {
       "hello": {
-        "speaker": "Otto Pell",
-        "text": "Nenu Otto Pell. Night duty. Athani gurinchi aithe, mee time waste cheyanu. Nenu emi chudaledu.",
+        "speaker": "Paidi Raju",
+        "text": "Nenu Paidi Raju. Night duty. Athani gurinchi aithe, mee time waste cheyanu. Nenu emi chudaledu.",
         "choices": [
           {
             "text": "Raatrantha watchman ikkada em chesthadu?",
@@ -1334,7 +1334,7 @@
         ]
       },
       "easy": {
-        "speaker": "Otto Pell",
+        "speaker": "Paidi Raju",
         "text": "Randi, randi. Evaro bayata vaadi pani ani vinna. Nijame, maa vaallu ilaa cheyaru. Em kaavali meeku?",
         "choices": [
           {
@@ -1351,8 +1351,8 @@
         ]
       },
       "careful": {
-        "speaker": "Otto Pell",
-        "text": "(Rendu adugulu venakki vesthadu.) Otto Pell. Night duty. Mee daggara unna prashnalu adagandi, anthe.",
+        "speaker": "Paidi Raju",
+        "text": "(Rendu adugulu venakki vesthadu.) Paidi Raju. Night duty. Mee daggara unna prashnalu adagandi, anthe.",
         "choices": [
           {
             "text": "Raatrantha watchman ikkada em chesthadu?",
@@ -1368,7 +1368,7 @@
         ]
       },
       "work": {
-        "speaker": "Otto Pell",
+        "speaker": "Paidi Raju",
         "text": "Nadavadam. Raasukovadam. Anthe.",
         "choices": [
           {
@@ -1381,7 +1381,7 @@
         ]
       },
       "work-easy": {
-        "speaker": "Otto Pell",
+        "speaker": "Paidi Raju",
         "text": "Atu nadavadam. Itu nadavadam. Nijam cheppala? Ekkuva hut lone untanu. Evaru adagaru.",
         "choices": [
           {

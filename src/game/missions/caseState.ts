@@ -91,7 +91,7 @@ export const caseStateSchema = z.object({
   faceoff: faceoffSchema.nullable(),
   /** How many lines of the radio briefing have been heard. */
   radio: z.number().int(),
-  /** The latest thing Rhea thought. `n` changes even when the same words repeat. */
+  /** The latest thing Riya thought. `n` changes even when the same words repeat. */
   thought: z.object({ n: z.number().int(), text: z.string() }),
   outcome: outcomeSchema.nullable(),
 });

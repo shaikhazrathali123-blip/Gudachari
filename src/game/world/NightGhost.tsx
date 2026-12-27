@@ -13,7 +13,7 @@ import { type GhostHandle, GhostPerson, type Pose } from '../player/RealPerson';
 import { KNEELING } from './KneelingMan';
 import { BODY, PIER, WATER_LEVEL, WINCH } from './pier9';
 
-/** The night, as Rhea imagines it. A pale figure acts out each answer, and the wrong ones do not fit what she has seen. */
+/** The night, as Riya imagines it. A pale figure acts out each answer, and the wrong ones do not fit what she has seen. */
 
 const HANDS_DOWN = { upperarm_l: [0.05, 0, 0.02], upperarm_r: [0.05, 0, -0.02], lowerarm_l: [0.12], lowerarm_r: [0.12] } as const;
 const LEGS = { thigh_l: [0], thigh_r: [0], calf_l: [0], calf_r: [0], foot_l: [0], foot_r: [0], pelvis: [0], spine_01: [0], spine_02: [0], spine_03: [0], neck_01: [0], head: [0] } as const;

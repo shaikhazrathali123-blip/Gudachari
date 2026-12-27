@@ -8,7 +8,7 @@ import { captureWorld, restoreWorld, session, standing } from './session';
 import { useGame } from './store';
 
 /**
- * Where a failure sends Rhea: the world as it was at the last checkpoint. In free roam, or with no checkpoint,
+ * Where a failure sends Riya: the world as it was at the last checkpoint. In free roam, or with no checkpoint,
  * the start point on foot, with everything else left as it is. The map marker is always kept.
  */
 export function returnPoint(now: WorldSnapshot, checkpoint: WorldSnapshot | null, freeRoam: boolean, level: LevelId): WorldSnapshot {

@@ -4,26 +4,26 @@
     "start": "hello",
     "nodes": {
       "hello": {
-        "speaker": "Piet Vane",
+        "speaker": "Prasad Babu",
         "text": "Chaala ghoram. Athanni choosindi nene. Door lock chesi undi. Pagalagottalsi vachindi.",
         "choices": [
           { "text": "Inka evari daggara key undi?", "next": "keys" },
           { "text": "Ninna raatri gurinchi cheppandi.", "question": true },
-          { "text": "Aa raatri Lena tram lo ikkadiki vachindi.", "when": [{ "type": "deduction", "id": "green-ink" }], "next": "lena" },
+          { "text": "Aa raatri Leela tram lo ikkadiki vachindi.", "when": [{ "type": "deduction", "id": "green-ink" }], "next": "lena" },
           { "text": "Ippatiki inthe." }
         ]
       },
       "keys": {
-        "speaker": "Piet Vane",
-        "text": "Marek daggara okati undi. Inkoti spare, office lo accounts tho paatu undedi.",
+        "speaker": "Prasad Babu",
+        "text": "Mahesh daggara okati undi. Inkoti spare, office lo accounts tho paatu undedi.",
         "choices": [
           { "text": "Ninna raatri gurinchi cheppandi.", "question": true },
           { "text": "Ippatiki inthe." }
         ]
       },
       "lena": {
-        "speaker": "Piet Vane",
-        "text": "Lena na? Aithe metla meeda unnadi aame anna maata. Ayyo devuda.",
+        "speaker": "Prasad Babu",
+        "text": "Leela na? Aithe metla meeda unnadi aame anna maata. Ayyo devuda.",
         "choices": [{ "text": "Idi evariki cheppakandi." }]
       }
     }
@@ -33,7 +33,7 @@
     "start": "hello",
     "nodes": {
       "hello": {
-        "speaker": "Lena Orsk",
+        "speaker": "Leela Kumari",
         "text": "Detective. Inka nammalekapothunna. Nenu ela help cheyagalanu?",
         "choices": [
           { "text": "Konni prashnalu unnayi.", "question": true },

@@ -1,7 +1,7 @@
 import { BUILDINGS, CONTAINERS, LANDMARKS, type Rect } from '../world/city';
 import type { Mood } from './life';
 
-/** The yard round the Calder gantry crane. Being seen here is trespassing. Clear of the roads and pavements. */
+/** The yard round the Gajuwaka gantry crane. Being seen here is trespassing. Clear of the roads and pavements. */
 export const RESTRICTED: Rect = { x0: 301, z0: 155, x1: 364, z1: 218 };
 
 export const GUARD = {

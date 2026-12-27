@@ -22,7 +22,7 @@ export interface PersonNow {
 interface PlayerLink {
   capture: () => PlayerSnapshot;
   restore: (p: PlayerSnapshot) => void;
-  /** Puts Rhea on her feet without moving the camera angle. */
+  /** Puts Riya on her feet without moving the camera angle. */
   stand: (at: { x: number; y: number; z: number }, facing: number) => void;
 }
 
@@ -106,7 +106,7 @@ export function restoreWorld(saved: WorldSnapshot | null): void {
   session.player?.restore(player);
 }
 
-/** Puts every vehicle where it was saved, or at its start, and Rhea at the wheel of the right one. */
+/** Puts every vehicle where it was saved, or at its start, and Riya at the wheel of the right one. */
 function startVehicles(level: Level, saved: WorldSnapshot | null): void {
   for (const v of level.vehicles) {
     const q = turned(v.yaw);
@@ -118,7 +118,7 @@ function startVehicles(level: Level, saved: WorldSnapshot | null): void {
   useGame.getState().set({ driving: wheel !== null && session.car !== null });
 }
 
-/** For a player who is stuck: the car goes back to its start, or Rhea to a safe place on foot. */
+/** For a player who is stuck: the car goes back to its start, or Riya to a safe place on foot. */
 export function returnToStart(driving: boolean): void {
   if (driving) restoreWorld(null);
   else session.player?.restore(standing(session.level));

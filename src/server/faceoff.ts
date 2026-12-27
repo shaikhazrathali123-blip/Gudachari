@@ -34,13 +34,13 @@ interface Confrontation {
   unmoved: Line;
 }
 
-const nora = (text: string): Line => ({ speaker: 'Nora Strand', text });
-const rhea = (text: string): Line => ({ speaker: 'Rhea Kade', text });
+const nora = (text: string): Line => ({ speaker: 'Nirmala Devi', text });
+const rhea = (text: string): Line => ({ speaker: 'Riya Varma', text });
 const voice = (text: string): Line => ({ speaker: 'Voice', text });
 
 const CONFRONTATIONS: Record<string, Confrontation> = {
   'm01-ninth-line': {
-    place: { person: 'nora', objective: 'Face her at the end of the pier', position: [0.2, 0, -59.6], facing: 0 },
+    place: { person: 'nora', objective: 'Face her at the end of the jetty', position: [0.2, 0, -59.6], facing: 0 },
     opening: [nora('(Athanu mokaalla meeda unna chotu vaipu choosthundi.) Neellu perugutunnayi, Detective. Vinandi.')],
     steps: [
       {
@@ -81,12 +81,12 @@ const CONFRONTATIONS: Record<string, Confrontation> = {
         kind: 'proof',
         text: 'Idi pichi vaadi pani. Naa laanti vaallu ilaa cheyaru.',
         breaks: 'nine-lines',
-        cards: { hands: 'Nenu athanni muttukoledu.', 'nine-lines': null, 'mina-photo': 'Adi Otto light. Naadi kaadu.' },
+        cards: { hands: 'Nenu athanni muttukoledu.', 'nine-lines': null, 'mina-photo': 'Adi Paidi light. Naadi kaadu.' },
         after: [nora('(Goda vaipu choosthundi. Aame velu gaali lo kadulthundi. Okati, rendu, moodu, naalugu, aidu.)'), nora('... Aidava geetha.'), nora('... Kaani tunnel lo evaraina unnarani naaku theliyadu.')],
       },
       {
         kind: 'play',
-        speaker: 'Constable Bea Lund',
+        speaker: 'Constable Bhavani Naidu',
         text: 'Recorder charge ayyindi, madam. Meeru idi vinali.',
         after: [
           voice('Bhayapadakandi. Akkade undandi, evaro vasthunnaru.'),

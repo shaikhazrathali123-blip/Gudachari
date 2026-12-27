@@ -7,6 +7,7 @@ Record every model, texture, sound and font here before it ships.
 | `public/assets/models/harbour.glb` | Made by `blender/make_models.py` in this project | This project | Original work |
 | `public/assets/models/people/*.glb` (rhea, nora, walt, lund, officer, mina, otto, ilan) | Made by `blender/people/make_person.py` from the MakeHuman system assets, Suits 01 and Hair 01 packs; `people.json` lists every item used. Only use items whose own `.mhclo` file also says CC0: a few in Hair 01 say AGPL3 there, [makehumancommunity.org](https://static.makehumancommunity.org/assets/assetpacks.html). Belted coats, hats and badges are made in this project | MakeHuman team; suits and Nora's hair by MargaretToigo | CC0 |
 | `public/assets/models/car.glb` | Made by `blender/make_car.py` in this project | This project | Original work |
+| `public/assets/models/vizag.glb` | Made by `blender/make_vizag.py` in this project. `docs/VIZAG.md` lists the map and photographs that were looked at | This project | Original work |
 | `public/assets/art/*.webp` | Pictures taken inside this game | This project | Original work, showing the people listed above |
 | `public/assets/models/covered-body.glb` | Made by `blender/make_sheet.py` in this project. The shoes and trouser ends come from the officer model above | This project; MakeHuman team | Original work; CC0 |
 | `public/assets/sounds.mp3` | Cut and packed by `audio/make_sounds.py` from the recordings listed below | See the list | CC0 |

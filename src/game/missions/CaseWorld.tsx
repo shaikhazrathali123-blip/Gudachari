@@ -214,7 +214,7 @@ function Person({ character, glow }: { character: Character; glow: CanvasTexture
     if (!isLive() && !shot.current) return;
     const m = motion.current;
     now.eyes = model.current?.eyes;
-    // People who are waiting turn towards Rhea when she comes close.
+    // People who are waiting turn towards Riya when she comes close.
     const dx = now.x - readout.x;
     const dz = now.z - readout.z;
     const near = !character.path && Boolean(character.dialogue) && Math.hypot(dx, dz) < 3.2;
@@ -231,7 +231,7 @@ function Person({ character, glow }: { character: Character; glow: CanvasTexture
       <CapsuleCollider args={[PLAYER.standHalfHeight, PLAYER.radius]} position={[0, HEIGHT, 0]} />
       <group ref={facing} rotation-y={start}>
         {character.model ? (
-          // Waits alone. Without this, a person still loading would hide the whole world, Rhea included.
+          // Waits alone. Without this, a person still loading would hide the whole world, Riya included.
           <Suspense fallback={null}>
             <RealPerson ref={model} who={character.model} />
           </Suspense>
@@ -269,7 +269,7 @@ const Standing = forwardRef<PlayerModelHandle, { character: Character }>(functio
 
 const forward = new Vector3();
 const FAR_PERSON = 22;
-/** How close to the middle of the car Rhea must be to get in, and how slow it must be to get out. */
+/** How close to the middle of the car Riya must be to get in, and how slow it must be to get out. */
 const CAR_REACH = 2.9;
 const CAR_STOPPED = 1.5;
 
@@ -299,7 +299,7 @@ function Director({ content, people, visible, spots }: { content: CaseContent; p
     [content, people, visible, spots],
   );
 
-  /** True when no wall stands between Rhea's chest and the thing. */
+  /** True when no wall stands between Riya's chest and the thing. */
   const canReach = (t: { x: number; y: number; z: number }, distance: number): boolean => {
     const { ray } = tools;
     ray.origin.x = readout.x;

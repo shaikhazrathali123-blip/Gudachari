@@ -1,7 +1,8 @@
 import { CanvasTexture, NoColorSpace } from 'three';
 
 /**
- * The city of Port Verity all round the horizon, drawn once on a canvas.
+ * The city, hills and sea round the harbour of Visakhapatnam, drawn once on a canvas. The hill of Dolphin's Nose is a real
+ * shape instead, in Headland.tsx.
  * Four strips, each half a circle wide: far and near to the north, then far and near to the south.
  * The picture holds no real colours: red is the tone of the wall, green warm light, blue cold light.
  */
@@ -160,15 +161,23 @@ class Strip {
     for (const at of [-20, 10, 34]) this.rect(x + way * at, h * 0.66, 2, 2, tone(r, 0.25, 0.9));
   }
 
-  gasholder(deg: number, w: number, h: number, r: number) {
+  /** Storage tanks of the refinery. */
+  tanks(deg: number, n: number, r: number) {
+    for (let i = 0; i < n; i++) {
+      const [x, w, h] = [this.x(deg) + i * 34, 28, 15 + (i % 3) * 3];
+      this.rect(x, -SHORE, w, h + SHORE, tone(r * (0.95 + (i % 2) * 0.15)));
+      this.shape([[x, h], [x + w, h], [x + w * 0.6, h + 3], [x + w * 0.4, h + 3]], tone(r * 0.8));
+      this.rect(x + w * 0.5, h + 2, 2, 2, tone(r, 0.9));
+    }
+  }
+
+  palm(deg: number, h: number, r: number) {
     const x = this.x(deg);
-    this.rect(x, -SHORE, w, h * 0.55 + SHORE, tone(r));
-    this.ctx.fillStyle = tone(r);
-    this.ctx.beginPath();
-    this.ctx.ellipse(x + w / 2, this.y(h * 0.55), w / 2, h * 0.09, 0, 0, Math.PI * 2);
-    this.ctx.fill();
-    for (let i = 0; i <= 9; i++) this.line(x - 2 + ((w + 4) * i) / 9, -SHORE, x - 2 + ((w + 4) * i) / 9, h, 1.3, tone(r * 0.75));
-    for (const y of [0.36, 0.68, 1]) this.line(x - 3, h * y, x + w + 3, h * y, 1.3, tone(r * 0.75));
+    this.line(x, -SHORE, x + 2, h, 1.5, tone(r));
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 8) * Math.PI;
+      this.line(x + 2, h, x + 2 + Math.cos(a) * 8, h + Math.sin(a) * 6 - 2.5, 1.5, tone(r));
+    }
   }
 
   ship(deg: number, long: number, r: number, way: 1 | -1) {
@@ -185,103 +194,67 @@ class Strip {
   }
 }
 
-/** Where the lighthouse lamp is, and the red lamps on the tallest towers: degrees from north, and height in pixels. */
-export const BEACON = { deg: 24.2, up: 92 } as const;
-export const RED_LAMPS: readonly (readonly [deg: number, up: number])[] = [[-37.2, 187], [-29.6, 170], [-46.4, 151], [57, 104], [74, 104], [237.5, 150], [214, 128]];
+/** Where the lighthouse lamp of Dolphin's Nose is, and the red lamps on masts: degrees from north, and height in pixels. */
+export const BEACON = { deg: 58.6, up: 182 } as const;
+export const RED_LAMPS: readonly (readonly [deg: number, up: number])[] = [[-66.5, 122], [79.7, 205], [84.3, 222], [89.4, 186], [128, 98], [243, 92]];
 
 function northFar(s: Strip) {
-  s.land(-90, -2, 26, 0.5);
-  s.land(44, 90, 34, 0.5);
-  // The middle of the city: towers that rise towards one tall group.
-  for (let x = s.x(-72); x < s.x(-9);) {
-    const deg = x / DEG - 90;
-    const peak = Math.exp(-(((deg + 36) / 13) ** 2)) + 0.32 * Math.exp(-(((deg + 58) / 7) ** 2));
-    const [w, h] = [9 + s.luck() * 17, 14 + peak * (44 + s.luck() * 82) + s.luck() * 16];
-    s.tower(x, w, h, 0.36 + s.luck() * 0.3, 0.17);
-    x += w * (0.75 + s.luck() * 0.6);
-  }
-  s.tower(s.x(-37.6), 19, 158, 0.42, 0.24);
-  s.line(s.x(-37.2), 158, s.x(-37.2), 186, 1.8, tone(0.35));
-  s.tower(s.x(-30), 17, 142, 0.5, 0.2);
-  s.line(s.x(-29.6), 142, s.x(-29.6), 169, 1.6, tone(0.4));
-  s.tower(s.x(-46.8), 18, 128, 0.46, 0.2);
-  s.line(s.x(-46.4), 128, s.x(-46.4), 150, 1.5, tone(0.4));
-  s.roofs(62, 90, 12, 34, 0.5, 0.12);
+  // The Eastern Ghats: Kailasagiri and Simhachalam stand behind the city.
+  s.land(-90, -28, 96, 0.62, 0.6);
+  s.land(-62, -8, 58, 0.56, 0.7);
+  s.roofs(-90, -20, 12, 34, 0.5, 0.17);
+  for (let i = 0; i < 26; i++) s.tower(s.x(-88 + 62 * s.luck()), 11 + s.luck() * 15, 26 + s.luck() * 44, 0.42 + s.luck() * 0.22, 0.2);
+  // A mast on Kailasagiri.
+  s.line(s.x(-66.5), 84, s.x(-66.5), 121, 1.5, tone(0.4));
+  // Ships that wait far out on the sea.
+  s.ship(2.5, 74, 0.52, 1);
+  s.ship(19, 52, 0.56, -1);
+  s.ship(29.5, 60, 0.54, 1);
 }
 
 function northNear(s: Strip) {
-  // West shore: the working port, then the old town with its church.
-  s.land(-90, -14, 13, 0.4);
-  s.roofs(-90, -60, 11, 24, 0.36, 0.1);
-  for (const [deg, h, way] of [[-84, 88, 1], [-77.5, 94, 1], [-71, 86, -1], [-64.5, 80, 1]] as const) s.crane(deg, h, 0.28, way);
-  s.gasholder(-59.5, 72, 58, 0.34);
-  s.chimney(-54.5, 92, 0.32);
-  s.chimney(-53.2, 74, 0.32, false);
-  s.roofs(-53, -20, 12, 33, 0.38, 0.13);
-  s.church(-42.5, 88, 0.3);
-  s.church(-26.5, 62, 0.33);
-  // A long mole with lamps, and ships at anchor.
-  s.shape([[s.x(-20), -SHORE], [s.x(-20), 5], [s.x(-5.4), 3.5], [s.x(-5.2), -SHORE]], tone(0.3));
-  for (let deg = -19; deg < -5; deg += 1.5) s.rect(s.x(deg), 5, 1.8, 6, tone(0.3, 0.9));
-  s.ship(3.6, 128, 0.36, 1);
-  s.ship(13.8, 60, 0.5, -1);
-  // The headland, with the lighthouse against the first light.
-  s.land(17, 47, 34, 0.26);
-  const [x, foot] = [s.x(BEACON.deg), 18];
-  s.shape([[x - 7.5, foot], [x + 7.5, foot], [x + 4.6, 82], [x - 4.6, 82]], tone(0.34));
-  s.rect(x - 6.6, 82, 13.2, 2.6, tone(0.2));
-  s.rect(x - 3.8, 84, 7.6, 10, tone(0.24, 0.85));
-  s.shape([[x - 5.2, 94], [x + 5.2, 94], [x, 102]], tone(0.2));
-  s.rect(x + 9, 17, 26, 13, tone(0.27));
-  s.shape([[x + 7, 30], [x + 37, 30], [x + 22, 39]], tone(0.2));
-  s.rect(x + 16, 21, 2.6, 3, tone(0.27, 1));
-  // A suspension bridge over the river mouth, and the east shore.
-  s.land(76, 90, 18, 0.36);
-  s.land(41, 57, 20, 0.34);
-  const [a, b, high] = [s.x(57), s.x(74), 100];
-  s.line(s.x(47), 27, s.x(84), 27, 3.2, tone(0.34));
-  for (const p of [a, b]) {
-    for (const dx of [-4, 4]) s.line(p + dx, -SHORE, p + dx * 0.7, high, 2.6, tone(0.32));
-    for (const y of [40, 68, 97]) s.line(p - 4, y, p + 4, y, 2.2, tone(0.32));
-  }
-  const rope = (x1: number, x2: number, up: (t: number) => number) => {
-    for (let i = 0; i < 40; i++) {
-      const [p, q] = [i / 40, (i + 1) / 40];
-      s.line(x1 + (x2 - x1) * p, up(p), x1 + (x2 - x1) * q, up(q), 1.5, tone(0.34));
-      s.line(x1 + (x2 - x1) * p, 27, x1 + (x2 - x1) * p, up(p), 0.6, tone(0.4));
-    }
+  // The old town and the beach road.
+  s.land(-90, -44, 14, 0.38);
+  s.roofs(-90, -46, 12, 30, 0.36, 0.15);
+  s.church(-73, 58, 0.32);
+  for (let deg = -88; deg < -46; deg += 2.6 + s.luck() * 3) s.palm(deg, 24 + s.luck() * 12, 0.24);
+  // The two breakwaters of the outer harbour, with a gap for ships between them.
+  const mole = (from: number, to: number) => {
+    s.shape([[s.x(from), -SHORE], [s.x(from), 5], [s.x(to), 4], [s.x(to + 0.3), -SHORE]], tone(0.28));
+    for (let deg = from; deg < to; deg += 0.35) s.rect(s.x(deg), 3 + s.luck() * 2.5, 5 + s.luck() * 4, 2.5, tone(0.22 + s.luck() * 0.14));
+    for (let deg = from + 0.6; deg < to; deg += 2.4) s.rect(s.x(deg), 6, 1.8, 6, tone(0.3, 0.9));
   };
-  rope(a, b, (t) => 34 + (high - 34) * (2 * t - 1) ** 2);
-  rope(s.x(47), a, (t) => 28 + (high - 28) * t ** 1.5);
-  rope(b, s.x(84), (t) => 28 + (high - 28) * (1 - t) ** 1.5);
-  for (let deg = 47.5; deg < 84; deg += 0.8) s.rect(s.x(deg), 29, 1.7, 2, tone(0.34, 0.95));
-  s.roofs(79, 90, 11, 30, 0.36, 0.12);
+  mole(-13, 13);
+  mole(21, 45);
+  for (const [deg, green] of [[13, true], [21, false]] as const) {
+    s.rect(s.x(deg) - 3, 0, 6, 19, tone(0.3));
+    s.rect(s.x(deg) - 2, 19, 4, 4, green ? tone(0.3, 0.3, 1) : tone(0.3, 1));
+  }
+  s.ship(7, 118, 0.36, 1);
 }
 
 function southFar(s: Strip) {
-  s.land(-90, 90, 62, 0.62);
-  s.roofs(-90, 90, 14, 40, 0.52, 0.14);
-  for (const [from, to, n, high] of [[-86, -48, 13, 74], [18, 40, 11, 118], [46, 70, 15, 138], [74, 90, 9, 66]] as const) {
-    for (let i = 0; i < n; i++) s.tower(s.x(from + (to - from) * s.luck()), 11 + s.luck() * 16, high * (0.45 + s.luck() * 0.55), 0.42 + s.luck() * 0.22, 0.17);
-  }
-  s.chimney(-22, 104, 0.5);
+  // Hills all along the inland side.
+  s.land(-60, 40, 84, 0.6, 0.6);
+  s.land(20, 90, 104, 0.64, 0.6);
+  s.roofs(-60, 90, 14, 40, 0.52, 0.17);
+  for (let i = 0; i < 44; i++) s.tower(s.x(-20 + 108 * s.luck()), 11 + s.luck() * 16, 28 + s.luck() * 52, 0.42 + s.luck() * 0.22, 0.2);
 }
 
 function southNear(s: Strip) {
-  s.land(-90, 90, 20, 0.36);
-  s.roofs(-90, 90, 14, 36, 0.36, 0.11);
-  s.church(-34, 84, 0.3);
-  s.church(28, 72, 0.3);
-  s.gasholder(-64, 84, 60, 0.33);
-  s.chimney(-52, 96, 0.3);
-  s.chimney(-8, 82, 0.3);
-  s.chimney(-6.4, 70, 0.3, false);
+  s.land(-58, 90, 18, 0.36);
+  s.roofs(-56, 90, 14, 36, 0.36, 0.14);
+  // The refinery.
+  s.tanks(46, 7, 0.34);
   s.chimney(63, 90, 0.3);
-  for (const deg of [82, 87]) s.crane(deg, 88, 0.28, -1);
+  s.chimney(66, 74, 0.3, false);
+  s.chimney(-52, 96, 0.3);
+  s.tanks(-50, 4, 0.34);
+  for (let deg = -56; deg < 88; deg += 3 + s.luck() * 5) s.palm(deg, 26 + s.luck() * 14, 0.24);
   // Blocks of flats.
-  for (const [deg, h] of [[6, 66], [9, 74], [12, 62], [44, 70], [47.5, 78]] as const) {
+  for (const [deg, h] of [[6, 66], [9, 74], [12, 62], [30, 70], [33.5, 78]] as const) {
     s.rect(s.x(deg), -SHORE, 34, h + SHORE, tone(0.34));
-    s.windows(s.x(deg), 4, 34, h - 4, 0.34, 0.2, 5);
+    s.windows(s.x(deg), 4, 34, h - 4, 0.34, 0.24, 5);
     s.rect(s.x(deg) + 11, h, 9, 5, tone(0.27));
   }
 }

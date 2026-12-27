@@ -1,8 +1,8 @@
 [
   {
     "id": "green-ink",
-    "title": "Lena came back that night",
-    "text": "The sums on the ticket are in the same green ink as the ledger. Lena keeps the ledger, so she was at the harbour at 20:52.",
+    "title": "Leela came back that night",
+    "text": "The sums on the ticket are in the same green ink as the ledger. Leela keeps the ledger, so she was at the harbour at 20:52.",
     "links": ["ticket", "ledger"],
     "details": ["ticket"],
     "hint": "Two papers were written with the same unusual ink."
@@ -10,9 +10,9 @@
   {
     "id": "motive",
     "title": "He had found the missing money",
-    "text": "Marek planned to ask about the £4,000 at nine. The key to the locked door carries the accounts tag.",
+    "text": "Mahesh planned to ask about the £4,000 at nine. The key to the locked door carries the accounts tag.",
     "links": ["radio", "ledger", "key"],
     "details": ["radio", "key"],
-    "hint": "Marek's note, the accounts and the locked door belong together."
+    "hint": "Mahesh's note, the accounts and the locked door belong together."
   }
 ]

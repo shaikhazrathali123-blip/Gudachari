@@ -232,7 +232,7 @@ export function MapPanel({ onClose }: { onClose: () => void }) {
   return (
     <div className="overlay solid map-screen" role="dialog" aria-modal="true" aria-label="City map">
       <header>
-        <h2>Port Verity</h2>
+        <h2>Visakhapatnam</h2>
         <button autoFocus onClick={onClose}>
           Close
         </button>

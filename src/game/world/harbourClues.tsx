@@ -5,7 +5,7 @@ import { BoxGeometry, type BufferGeometry, Color, CylinderGeometry, Float32Buffe
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { type Draw, lines, paper, useDrawing } from './drawing';
 
-/** The harbour's records, the watchman's things and what was taken from Ilan. */
+/** The harbour's records, the watchman's things and what was taken from Kiran. */
 
 const HAND = 'italic 30px Georgia, serif';
 const INK = '#26356b';
@@ -43,7 +43,7 @@ export function Painted({ make, roughness = 0.5, metalness = 0 }: { make: () => 
   );
 }
 
-// ---------------------------------------------------------------- Mina's photograph
+// ---------------------------------------------------------------- Meena's photograph
 
 const drawPhoto: Draw = (ctx, w, h) => {
   paper(ctx, w, h, '#eceae2');
@@ -111,7 +111,7 @@ const drawGauge: Draw = (ctx, w, h) => {
   grid(ctx, w, h, (w - 80) / 8);
   ctx.fillStyle = '#2d3a36';
   ctx.font = '600 24px system-ui, sans-serif';
-  ctx.fillText('HARBOUR TIDE GAUGE, PIER 9', 40, 34);
+  ctx.fillText('HARBOUR TIDE GAUGE, JETTY 9', 40, 34);
   ctx.font = '20px system-ui, sans-serif';
   ctx.textAlign = 'center';
   for (let t = from; t <= to; t += 2) ctx.fillText(`${String(t % 24).padStart(2, '0')}:00`, px(t), h - 24);
@@ -171,7 +171,7 @@ const drawGate: Draw = (ctx, w, h) => {
   ctx.fillRect(0, 0, w, 60);
   ctx.fillStyle = '#fff';
   ctx.font = '600 28px system-ui, sans-serif';
-  ctx.fillText('CITY OF PORT VERITY', 24, 40);
+  ctx.fillText('CITY OF VISAKHAPATNAM', 24, 40);
   ctx.fillStyle = '#1c2024';
   ctx.font = '600 28px ui-monospace, Consolas, monospace';
   lines(ctx, ['STORM GATE', 'HARBOUR TUNNEL', '', 'OPENED  23:10', 'CLOSED  23:40'], 24, 116, 46);
@@ -207,9 +207,9 @@ const makeBucket = () =>
   ]);
 export const AshBucket = () => <Painted make={makeBucket} roughness={0.7} metalness={0.1} />;
 
-// ---------------------------------------------------------------- Ilan's camera
+// ---------------------------------------------------------------- Kiran's camera
 
-/** 22:26, in the dry tunnel. Otto carries a crate. Behind him, a woman with the city's badge on her back. */
+/** 22:26, in the dry tunnel. Paidi carries a crate. Behind him, a woman with the city's badge on her back. */
 const drawTunnel: Draw = (ctx, w, h) => {
   const [cx, cy] = [w * 0.52, h * 0.44];
   for (let i = 0; i < 26; i++) {
@@ -256,7 +256,7 @@ const drawTunnel: Draw = (ctx, w, h) => {
   }
   ctx.fillStyle = '#c9d2a8';
   ctx.fillRect(446, 186, 22, 11);
-  // Otto, with a crate.
+  // Paidi, with a crate.
   ctx.fillStyle = '#17191b';
   ctx.fillRect(178, 300, 30, 100);
   ctx.fillRect(222, 300, 30, 100);
@@ -324,7 +324,7 @@ export function IlanCamera() {
   );
 }
 
-// ---------------------------------------------------------------- statements, in Rhea's handwriting
+// ---------------------------------------------------------------- statements, in Riya's handwriting
 
 const statement = (who: string, text: string[]): Draw => (ctx, w, h) => {
   paper(ctx, w, h, '#eee9da');
@@ -338,5 +338,5 @@ const statement = (who: string, text: string[]): Draw => (ctx, w, h) => {
   lines(ctx, text, 28, 108, 44);
 };
 const blank: Draw = (ctx, w, h) => paper(ctx, w, h, '#e2ddcd');
-const minaSays = statement('M. VOSS', ['Nenu water office ki', 'phone chesa. Aame', 'reporter peru', 'adigindi. Nenu', 'cheppesa.']);
+const minaSays = statement('M. VASU', ['Nenu water office ki', 'phone chesa. Aame', 'reporter peru', 'adigindi. Nenu', 'cheppesa.']);
 export const MinaStatement = () => <Sheet front={minaSays} back={blank} size={[0.18, 0.21]} pixels={[400, 467]} />;

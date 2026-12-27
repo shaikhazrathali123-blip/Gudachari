@@ -185,7 +185,7 @@ export function DawnSky({ light }: { light: boolean }) {
     ambient.current!.intensity = AMBIENT * (1 - 0.6 * a);
     scene.environmentIntensity = 1.1 * (1 - 0.6 * a);
     scene.fog?.color.lerpColors(FOG, FOCUS_FOG, a);
-    // Shadows cover the area around Rhea. Moving in steps keeps their edges still.
+    // Shadows cover the area around Riya. Moving in steps keeps their edges still.
     const x = Math.round(readout.x / 4) * 4;
     const z = Math.round(readout.z / 4) * 4;
     sun.current!.position.set(x + 22, 30, z - 26);

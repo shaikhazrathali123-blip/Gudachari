@@ -10,7 +10,7 @@ export const readout = {
   damage: 0,
   grounded: false,
   crouching: false,
-  /** Goes up each time one of Rhea's heels lands. */
+  /** Goes up each time one of Riya's heels lands. */
   steps: 0,
   fps: 0,
   worstMs: 0,

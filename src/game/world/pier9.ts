@@ -1,7 +1,7 @@
 import type { BoxSpec, Vec3 } from './testArea';
 
 /**
- * Pier 9 as plain data: a short road from the south, the harbour yard, and the pier running north over the water.
+ * Pier 9 as plain data, set at the mouth of Visakhapatnam's old harbour: a short road from the south, the harbour yard, and the pier running north over the water.
  * Physics, drawing and tests all read this file. North is -Z, and all ground is at height 0.
  */
 
@@ -105,6 +105,10 @@ export const LAMPS: readonly Placed[] = [
   { x: 6.5, z: -48, yaw: Math.PI / 2 },
 ];
 
+/** The temple-like gateway over the road. Its pillars stand outside the walls, so the road stays free. */
+export const GATEWAY: Placed = roadAt(154);
+const fromGateway = (x: number, z: number) => Math.hypot(GATEWAY.x - x, GATEWAY.z - z);
+
 export const WAREHOUSES: readonly Placed[] = (() => {
   const out: Placed[] = [{ x: -46, z: 24, yaw: -Math.PI / 2 }, { x: 46, z: 20, yaw: Math.PI / 2 }];
   for (let along = 12; along < ROAD_LENGTH - 16; along += 4) {
@@ -118,7 +122,7 @@ export const WAREHOUSES: readonly Placed[] = (() => {
         }),
       );
       const apart = out.every((o) => Math.hypot(o.x - x, o.z - z) > 30);
-      if (Math.min(...corners) > 1.5 && z > 48 && apart) out.push({ x, z, yaw: p.yaw + (side * Math.PI) / 2 });
+      if (Math.min(...corners) > 1.5 && z > 48 && apart && fromGateway(x, z) > 23) out.push({ x, z, yaw: p.yaw + (side * Math.PI) / 2 });
     }
   }
   return out;
@@ -133,6 +137,9 @@ interface ContainerSpec extends Placed {
   /** False for scenery behind the walls, which nobody can touch. */
   solid: boolean;
 }
+
+/** Lorries wait behind the walls, where nobody can touch them. */
+export const LORRIES: (Placed & { colour: string })[] = [];
 
 export const CONTAINERS: readonly ContainerSpec[] = (() => {
   const out: ContainerSpec[] = [];
@@ -154,7 +161,13 @@ export const CONTAINERS: readonly ContainerSpec[] = (() => {
       const [x, z] = beside(p, side * (11 + extra));
       const free = WAREHOUSES.every((w) => Math.hypot(w.x - x, w.z - z) > 14.5);
       const apart = out.every((c) => Math.hypot(c.x - x, c.z - z) > (extra ? 2.9 : 6.5));
-      if (free && apart && clearance(x, z) > 3.4 && z > 42) stack(x, z, p.yaw, 1 + ((i * 7 + extra) % 3), false);
+      if (!free || !apart || clearance(x, z) <= 3.4 || z <= 42 || fromGateway(x, z) < 16) continue;
+      if (i % 5 === 2) {
+        // A lorry takes the place of both stacks.
+        LORRIES.push({ x, z, yaw: p.yaw + (side > 0 ? 0 : Math.PI), colour: ['#8f6a3a', '#3f6f7c', '#9a4a30', '#6f7a3c'][LORRIES.length % 4]! });
+        break;
+      }
+      stack(x, z, p.yaw, 1 + ((i * 7 + extra) % 3), false);
     }
   }
   return out;
@@ -173,6 +186,15 @@ export const CAR_SIZE = { width: 1.82, height: 1.44, length: 4.54 } as const;
 
 export const HUT: Placed = { x: 17, z: 3.4, yaw: Math.PI };
 export const BOAT: Placed = { x: -15, z: -2.4, yaw: Math.PI / 2 };
+/** More of the fishing fleet, tied up beside the pier with their bows to the harbour. Nobody can reach them. */
+export const FLEET: readonly (Placed & { kind: 'trawler-a' | 'trawler-b' | 'trawler-c' })[] = [
+  [-25.4, -6.9, 0.04, 'b'], [-29.7, -7.4, -0.05, 'c'], [-34, -6.8, 0.03, 'a'], [-38.2, -7.6, -0.02, 'b'], [-42.6, -7, 0.06, 'a'], [-46.9, -7.5, 0, 'c'],
+  [41.5, -7.2, -0.05, 'a'], [45.9, -7.6, 0.04, 'c'], [50.3, -7, 0.02, 'b'],
+].map(([x, z, yaw, kind]) => ({ x, z, yaw, kind: `trawler-${kind}` }) as Placed & { kind: 'trawler-a' });
+export const FIBRE_BOATS: readonly (Placed & { colour: string })[] = Array.from({ length: 8 }, (_, i) => ({
+  x: 20.6 + i * 2.35, z: -5.6 - ((i * 7) % 4) * 0.28, yaw: ((i * 5) % 7 - 3) * 0.035,
+  colour: ['#2f7fc0', '#3a9ac4', '#c9a227', '#2a6aa8', '#3f8f7a'][(i * 3) % 5]!,
+}));
 export const BOLLARDS: readonly Placed[] = [
   ...[-5.4, -3.6, -1.8, 0, 1.8, 3.6, 5.4].map((x) => ({ x, z: -0.8, yaw: 0 })),
   ...[-28, -20, -10, 10.5, 24, 30].map((x) => ({ x, z: 0.8, yaw: 0 })),
@@ -253,7 +275,7 @@ export const PIER_BOXES: readonly BoxSpec[] = [
   solid('bench', BENCH, [0.6, 0.8, 1.7]),
   solid('bin', BIN, [0.44, 0.8, 0.44]),
   solid('generator', GENERATOR, [0.5, 0.6, 0.7]),
-  // Low, so that Rhea can reach over him.
+  // Low, so that Riya can reach over him.
   solid('body', BODY, [0.5, 0.8, 0.9]),
   solid('gauge-house', GAUGE_HOUSE, [1.5, 2.1, 0.6]),
   solid('winch', WINCH, [0.45, 1.1, 0.4]),

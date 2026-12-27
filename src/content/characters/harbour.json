@@ -1,7 +1,7 @@
 [
   {
     "id": "walt",
-    "name": "Walt Dekker",
+    "name": "Simhadri Appanna",
     "role": "Fisherman",
     "nature": "nervous",
     "hair": "beanie",
@@ -22,7 +22,7 @@
   },
   {
     "id": "nora",
-    "name": "Nora Strand",
+    "name": "Nirmala Devi",
     "role": "City tide engineer",
     "nature": "calm",
     "hair": "bob",
@@ -43,8 +43,8 @@
   },
   {
     "id": "mina",
-    "name": "Mina Voss",
-    "role": "Photographer, Verity Courier",
+    "name": "Meena Vasu",
+    "role": "Photographer, Vizag Courier",
     "nature": "calm",
     "hair": "bob",
     "colours": {
@@ -167,7 +167,7 @@
   },
   {
     "id": "otto",
-    "name": "Otto Pell",
+    "name": "Paidi Raju",
     "role": "Night watchman",
     "nature": "calm",
     "hair": "short",
@@ -239,7 +239,7 @@
   },
   {
     "id": "lund",
-    "name": "Constable Bea Lund",
+    "name": "Constable Bhavani Naidu",
     "role": "First officer at the scene",
     "nature": "calm",
     "hair": "cap",

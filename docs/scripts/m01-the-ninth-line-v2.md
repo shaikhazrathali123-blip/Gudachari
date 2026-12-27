@@ -5,14 +5,14 @@ Contains the solution, so do not publish this file with the game.
 
 ## What changes, in one page
 
-**The rule for this version:** the player does something with their hands, and the answer appears in front of them. Rhea never explains a thing the player could have seen.
+**The rule for this version:** the player does something with their hands, and the answer appears in front of them. Riya never explains a thing the player could have seen.
 
 | | Before | Now |
 |---|---|---|
 | Clues to find | 17, nearly all read as text | 10, and nine of them are something to do |
 | Working things out | 7 times, by joining two cards | 3 big scenes: the night, the lines, the water |
 | Wrong evidence | Costs trust. People stop talking | An interesting reply. Nobody ever stops talking |
-| Being stuck | A note on the board | Lund helps, a little more each time |
+| Being stuck | A note on the board | Naidu helps, a little more each time |
 | Face-off | Any clue, two mistakes allowed | Three cards for each lie, as many tries as you like |
 | Endings | Solved, not enough proof, wrong person | Solved, wrong person |
 
@@ -24,27 +24,27 @@ Contains the solution, so do not publish this file with the game.
 
 ## The solution
 
-Eight times this winter, on nights of heavy rain, Nora Strand kept the storm gate shut. The tunnel under the harbour stayed dry, and Otto Pell moved smuggled goods through it. They shared the money. Ilan Mercer noticed that the tunnel was dry when it should have flooded. On the ninth night he went in with a camera.
+Eight times this winter, on nights of heavy rain, Nirmala Devi kept the storm gate shut. The tunnel under the harbour stayed dry, and Paidi Raju moved smuggled goods through it. They shared the money. Kiran Murthy noticed that the tunnel was dry when it should have flooded. On the ninth night he went in with a camera.
 
 | Time | What really happened |
 |---|---|
-| Afternoon | Mina rings the water office to check Ilan's story. A kind woman asks who the reporter is. It is Nora |
-| 21:00 | Walt takes his boat out |
-| 22:26 | Ilan photographs Otto and Nora in the dry tunnel. They leave, and he goes in to look closer |
-| 22:50 | Otto sees a torch in the tunnel and rings Nora. She says: "Leave him to me" |
-| 23:08 | Nora speaks to Ilan over the intercom, and sends him left, to the deep end. His recorder is running |
+| Afternoon | Meena rings the water office to check Kiran's story. A kind woman asks who the reporter is. It is Nirmala |
+| 21:00 | Simhadri takes his boat out |
+| 22:26 | Kiran photographs Paidi and Nirmala in the dry tunnel. They leave, and he goes in to look closer |
+| 22:50 | Paidi sees a torch in the tunnel and rings Nirmala. She says: "Leave him to me" |
+| 23:08 | Nirmala speaks to Kiran over the intercom, and sends him left, to the deep end. His recorder is running |
 | 23:10 | She opens the storm gate from her van, with her own code |
-| 23:18 | The water reaches Ilan. His watch stops |
-| 23:20 | The flood bursts into the harbour and carries him to the grille under Pier 9 |
-| 23:40 | Nora closes the gate |
-| 23:45 to 02:00 | Nora sits in the control room, in view of a camera |
+| 23:18 | The water reaches Kiran. His watch stops |
+| 23:20 | The flood bursts into the harbour and carries him to the grille under Jetty 9 |
+| 23:40 | Nirmala closes the gate |
+| 23:45 to 02:00 | Nirmala sits in the control room, in view of a camera |
 | 23:50 | The real high water |
-| 04:05 to 04:20 | Nora lifts him to the pier with the tide gauge winch, and poses him |
-| 05:25 | Otto finds him, sees the camera and takes it, because he is in the picture |
-| 05:31 | Mina photographs the pier and catches Otto's lantern |
-| 05:40 | Walt ties up and finds Ilan |
-| 05:48 | Constable Lund arrives |
-| 05:55 | Captain Hale calls Rhea |
+| 04:05 to 04:20 | Nirmala lifts him to the jetty with the tide gauge winch, and poses him |
+| 05:25 | Paidi finds him, sees the camera and takes it, because he is in the picture |
+| 05:31 | Meena photographs the jetty and catches Paidi's lantern |
+| 05:40 | Simhadri ties up and finds Kiran |
+| 05:48 | Constable Naidu arrives |
+| 05:55 | Captain Rao calls Riya |
 
 **Why she posed him:** an accident makes the police ask **how** he drowned, and that leads to her gate. A madman makes them ask **who**, and nobody looks at the water.
 
@@ -56,11 +56,11 @@ Eight times this winter, on nights of heavy rain, Nora Strand kept the storm gat
 | She covers his eyes with a tide table that says high water was 00:30 | The killer is obsessed with the tide, and the time is real | Hears the real high water on the tide roll, at 23:50 |
 | She draws nine lines | Nine victims | Finds that the lines fit a tide staff |
 
-The yellow crayon she left in Otto's hut is gone. Otto looks guilty enough without it: he has the camera, he lied, and he ran.
+The yellow crayon she left in Paidi's hut is gone. Paidi looks guilty enough without it: he has the camera, he lied, and he ran.
 
 ### The mistake that catches her
 
-A person counting nine of something draws nine equal lines. Nora draws the **fifth line longer**, because every tide staff is marked that way. She has painted them for nineteen years. She did it without thinking.
+A person counting nine of something draws nine equal lines. Nirmala draws the **fifth line longer**, because every tide staff is marked that way. She has painted them for nineteen years. She did it without thinking.
 
 ---
 
@@ -73,22 +73,22 @@ A person counting nine of something draws nine equal lines. Nora draws the **fif
 | 3 | **Notebook** | Rubs a pencil over the empty page |
 | 4 | **The winch** | Turns the handle and watches the wet rope come up |
 | 5 | **The recorder** | Finds it by feeling along the lining of his coat |
-| 6 | **Mina's photograph** | Turns it over to find the time |
-| 7 | **Ilan's camera** | Zooms into the last picture |
+| 6 | **Meena's photograph** | Turns it over to find the time |
+| 7 | **Kiran's camera** | Zooms into the last picture |
 | 8 | **Tide roll** | Drags along the paper and listens to the night |
 | 9 | **Wristwatch** | Turns the hands |
 | 10 | **Storm gate record** | Turns the panel back through the night |
 
-Mina's words about the phone call are saved on the board by themselves. There is nothing to find.
+Meena's words about the phone call are saved on the board by themselves. There is nothing to find.
 
 **Cut, and where they went**
 
 | Gone | Now |
 |---|---|
-| Press card | Lund reads his name aloud |
-| Page of tide times | Still over his eyes, and Rhea reads it. It is not a clue to collect |
-| Walt's statement | He simply says it. The tide roll proves it later |
-| Patrol log | Otto says it himself: "I haven't left this hut since five" |
+| Press card | Naidu reads his name aloud |
+| Page of tide times | Still over his eyes, and Riya reads it. It is not a clue to collect |
+| Simhadri's statement | He simply says it. The tide roll proves it later |
+| Patrol log | Paidi says it himself: "I haven't left this hut since five" |
 | Yellow crayon | Cut |
 | Tide staff | Part of the harbour. The photo is held over it |
 
@@ -96,11 +96,11 @@ Mina's words about the phone call are saved on the board by themselves. There is
 
 ## Help that never feels like failing
 
-**When the player makes no progress for about 40 seconds**, Constable Lund speaks. The count starts again whenever they find or try something new.
+**When the player makes no progress for about 40 seconds**, Constable Naidu speaks. The count starts again whenever they find or try something new.
 
 1. **First, a nudge:** where to look.
 2. **40 seconds later, plainly:** what to do.
-3. **40 seconds after that:** a button, **Let Rhea do it.** The scene finishes by itself. Nothing is lost and nothing is said about it.
+3. **40 seconds after that:** a button, **Let Riya do it.** The scene finishes by itself. Nothing is lost and nothing is said about it.
 
 | Moment | Nudge | Plainly |
 |---|---|---|
@@ -110,7 +110,7 @@ Mina's words about the phone call are saved on the board by themselves. There is
 | Tide roll | "Aa pen eppudu kadulutune untundi, madam." *That pen never stops moving, ma'am.* | "Adi ekkada aagindo choodandi." *See where it stops.* |
 | Watch | "Mullu kinda inko needa undi." *There is another shadow under the hands.* | "Mullu ni aa needa meedaki tippandi." *Turn the hands onto that shadow.* |
 
-**In every hands-on scene:** close is good enough, and the last small distance snaps into place. Everything works with mouse, keyboard, gamepad and touch. No scene has a clock running, except Otto's chase, and that cannot be lost.
+**In every hands-on scene:** close is good enough, and the last small distance snaps into place. Everything works with mouse, keyboard, gamepad and touch. No scene has a clock running, except Paidi's chase, and that cannot be lost.
 
 ---
 
@@ -120,7 +120,7 @@ Spoken lines are shown to the player in Telugish. The English is for us.
 
 ## Scene 1: Sixty seconds
 
-**The player is Ilan.** Black. Breathing. Water dripping. A torch lights a round concrete tunnel. The player can walk and look, and nothing else.
+**The player is Kiran.** Black. Breathing. Water dripping. A torch lights a round concrete tunnel. The player can walk and look, and nothing else.
 
 An old intercom crackles. The voice is broken up and calm.
 
@@ -143,7 +143,7 @@ There are two ways to go: left, to a small warm light, or right, into the dark.
 > **ILAN:** ... Sare.
 > *... All right.*
 
-Ilan turns round by himself. *Later the player learns that this was the way out.*
+Kiran turns round by himself. *Later the player learns that this was the way out.*
 
 **At the light** there is only a lamp above a dead end. Far behind, something heavy opens. Wind comes first, then the sound. The torch goes out. The player presses the button to beat on the wall, three or four times.
 
@@ -153,10 +153,10 @@ Ilan turns round by himself. *Later the player learns that this was the way out.
 
 ## Scene 2: The drive
 
-**Objective:** Drive to Pier 9
+**Objective:** Drive to Jetty 9
 
-> **HALE:** Kade, Hale. Pier 9 ki vellu. Idi accident kaadu.
-> *Kade, Hale. Get to Pier 9. This one is no accident.*
+> **HALE:** Varma, Rao. Jetty 9 ki vellu. Idi accident kaadu.
+> *Varma, Rao. Get to Jetty 9. This one is no accident.*
 >
 > **RHEA:** Ela thelusu?
 > *How do you know?*
@@ -164,26 +164,26 @@ Ilan turns round by himself. *Later the player learns that this was the way out.
 > **HALE:** Endukante athanu mokaalla meeda kurchuni unnadu.
 > *Because he is on his knees.*
 >
-> **HALE:** Goda meeda thommidi geethalu unnayi, Rhea. Thommidi. Migatha enimidi mandi ekkada?
-> *There are nine lines on the wall, Rhea. Nine. Where are the other eight people?*
+> **HALE:** Goda meeda thommidi geethalu unnayi, Riya. Thommidi. Migatha enimidi mandi ekkada?
+> *There are nine lines on the wall, Riya. Nine. Where are the other eight people?*
 
 The headlights pass two white tide staffs. Every fifth mark is longer. Nobody mentions them.
 
 ## Scene 3: The kneeling man
 
-**Objective:** Walk to the end of the pier
+**Objective:** Walk to the end of the jetty
 
-The pier is long and dark, with one work light at the end. The music stops halfway.
+The jetty is long and dark, with one work light at the end. The music stops halfway.
 
 He is fully clothed, kneeling with his face to the sea. A wet page covers his eyes. There is no blood. Behind him are nine yellow lines, one above the other. **The fifth is longer.**
 
 > **LUND:** Nenu emi muttukoledu, madam. Athani vaipu choosthe... prarthana chesthunnattu undi.
 > *I haven't touched anything, ma'am. To look at him... it's as if he is praying.*
 >
-> **LUND:** Press card pakkane padi undi. Ilan Mercer. Verity Courier.
-> *His press card is lying beside him. Ilan Mercer. Verity Courier.*
+> **LUND:** Press card pakkane padi undi. Kiran Murthy. Vizag Courier.
+> *His press card is lying beside him. Kiran Murthy. Vizag Courier.*
 
-Rhea bends to the page over his eyes.
+Riya bends to the page over his eyes.
 
 > **RHEA:** Tide times. High water, 12:30.
 
@@ -191,7 +191,7 @@ Rhea bends to the page over his eyes.
 
 ### The nine lines
 
-The player raises Rhea's camera, fits all nine lines in the frame, and takes the picture.
+The player raises Riya's camera, fits all nine lines in the frame, and takes the picture.
 
 > **RHEA:** Thommidi. Antha sariga geesadu.
 > *Nine. Drawn so carefully.*
@@ -222,9 +222,9 @@ It lifts the float of the tide gauge. The player turns the handle. Dry rope come
 
 ### The recorder *(extra)*
 
-The player moves a hand slowly along the lining of his coat. The gamepad or phone shakes when it is close, and the picture brightens for everyone else. It is a voice recorder, wrapped in plastic. The battery is dead, and Lund takes it to the car to charge.
+The player moves a hand slowly along the lining of his coat. The gamepad or phone shakes when it is close, and the picture brightens for everyone else. It is a voice recorder, wrapped in plastic. The battery is dead, and Naidu takes it to the car to charge.
 
-*If the player misses it, Lund finds it herself. The case never depends on it.*
+*If the player misses it, Naidu finds it herself. The case never depends on it.*
 
 ### His watch *(only to look at, for now)*
 
@@ -239,7 +239,7 @@ It says 00:32. The glass is fogged from inside. The winder is pulled out.
 
 **Objective:** Work out how he got here
 
-The player presses **Q**. The rain stops in the air. The world turns grey. A pale figure stands on the pier, waiting for them.
+The player presses **Q**. The rain stops in the air. The world turns grey. A pale figure stands on the jetty, waiting for them.
 
 There are three questions. The player picks an answer, **and the ghost acts it out, right or wrong.** Wrong answers are worth watching.
 
@@ -247,7 +247,7 @@ There are three questions. The player picks an answer, **and the ghost acts it o
 
 | Answer | What the ghost does |
 |---|---|
-| From this pier | It falls in and sinks. It holds up its hands to Rhea. They are clean |
+| From this jetty | It falls in and sinks. It holds up its hands to Riya. They are clean |
 | Out at sea | It floats far out, in open water, reaching for something to hold. There is nothing |
 | **Behind concrete** | A wall rises out of nowhere. The ghost beats on it. Its hands turn dark |
 
@@ -281,14 +281,14 @@ There are three questions. The player picks an answer, **and the ghost acts it o
 
 **Objective:** Speak to the tide engineer at the hut
 
-Nora holds two paper cups. One is for Rhea.
+Nirmala holds two paper cups. One is for Riya.
 
 > **NORA:** Meeru raatrantha nidra poledu kada? Theesukondi. Vediga undi.
 > *You haven't slept all night, have you? Take it. It's hot.*
 
 She asks questions. **The player must answer, and the game remembers.**
 
-| Nora asks | Answers |
+| Nirmala asks | Answers |
 |---|---|
 | "Meeku nidra enduku pattadu?" *Why can't you sleep?* | The faces · The mistakes · I sleep fine |
 | "Okariki sahayam cheyaleka poyara eppudaina?" *Was there someone you couldn't help?* | Yes · Everyone has one · That's not your business |
@@ -308,12 +308,12 @@ In between, as if thinking aloud, she offers four ideas:
 > **NORA:** Ardharaatri 12:30 ki high water. Vaadu neeti kosam wait chesadu.
 > *High water at half past midnight. He waited for the water.*
 
-Rhea asks if she knew Ilan Mercer.
+Riya asks if she knew Kiran Murthy.
 
 > **NORA:** Ledu. Ee poddunne modati saari peru vinna.
 > *No. I heard his name for the first time this morning.*
 
-As Rhea leaves:
+As Riya leaves:
 
 > **NORA:** Thondara ledu, Detective.
 > *Take your time, Detective.*
@@ -322,7 +322,7 @@ As Rhea leaves:
 
 The board asks: **What kind of person did this?** The player picks four words, and can change them at any time. There is no right answer yet, and the game says so: *"Only a first idea."*
 
-| | Nora's idea | The truth |
+| | Nirmala's idea | The truth |
 |---|---|---|
 | Feeling | Hatred | Control |
 | Place | Outsider | Works here |
@@ -331,11 +331,11 @@ The board asks: **What kind of person did this?** The player picks four words, a
 
 ## Scene 6: Three witnesses
 
-Walt and Mina, in either order. Then Otto.
+Simhadri and Meena, in either order. Then Paidi.
 
 **In every talk:** a wrong card is never punished. The person answers it as a person would, and the question stays open.
 
-### Walt
+### Simhadri
 
 > **WALT:** Nenu athanni choosina kshanam nunchi kallu moosukolekapothunna.
 > *Since I saw him I can't close my eyes.*
@@ -358,14 +358,14 @@ If asked about the winch:
 > **WALT** *(reported)***:** Sare, madam. Nijam cheppadaniki oka dhara untundi.
 > *All right, ma'am. Telling the truth has a price.*
 
-### Mina
+### Meena
 
 Loud questions close her for a moment. **Silence opens her.** The button **Say nothing** glows softly. The screen holds on her face for six seconds.
 
 > **MINA:** ... Ardharaatri kalavali. Raaledu. Raatrantha vethika.
 > *... We were meant to meet at midnight. He didn't come. I searched all night.*
 
-**Gives:** her photograph, with a small yellow light at the end of the pier. The player turns it over. In pencil: **05:31**.
+**Gives:** her photograph, with a small yellow light at the end of the jetty. The player turns it over. In pencil: **05:31**.
 
 If shown the notebook:
 
@@ -376,19 +376,19 @@ If shown the notebook:
 
 When asked who knew about the story, she looks away and says nobody.
 
-### Otto
+### Paidi
 
 > **OTTO:** Aidu gantala nunchi naa hut lone unna. Bayataki raaledu.
 > *I've been in my hut since five o'clock. I haven't come out.*
 
-The player shows **Mina's photograph**. A light at the end of the pier, at 05:31.
+The player shows **Meena's photograph**. A light at the end of the jetty, at 05:31.
 
 > **OTTO:** Adi naa lantern kaadu.
 > *That isn't my lantern.*
 
 He looks at the lantern in his hand. **He runs.**
 
-| Wrong card | Otto says |
+| Wrong card | Paidi says |
 |---|---|
 | Notebook | "Nenu pusthakaalu chadavanu." *I don't read books.* |
 | The winch | "Adi tide vaalladi. Nenu muttukonu." *That belongs to the tide people. I don't touch it.* |
@@ -401,28 +401,28 @@ He looks at the lantern in his hand. **He runs.**
 On foot, in the rain, through the containers. He pulls down fish boxes. A door swings shut. About a minute. His lantern can always be seen, so the player cannot get lost.
 
 - **Caught:** he hands over the camera, shaking. One extra line: *"Aa geethalu appatike unnayi!"* (*The lines were already there!*)
-- **Lost:** he throws the camera to slow Rhea down, and Lund stops him at the gate.
+- **Lost:** he throws the camera to slow Riya down, and Naidu stops him at the gate.
 
 > **OTTO:** Nenu athanni champaledu! Nenu vachesariki ilaage unnadu!
 > *I didn't kill him! He was like this when I got there!*
 
-### Ilan's camera
+### Kiran's camera
 
-The last picture, 22:26: Otto in a dry tunnel, with a crate. The player can zoom in. Behind him somebody stands with their back to the lens. Closer still, on the coat: **a small water badge.** *Finding the badge is a bonus. The case does not wait for it.*
+The last picture, 22:26: Paidi in a dry tunnel, with a crate. The player can zoom in. Behind him somebody stands with their back to the lens. Closer still, on the coat: **a small water badge.** *Finding the badge is a bonus. The case does not wait for it.*
 
 ## Scene 7: Case closed
 
 > **HALE:** Athani camera watchman daggara undi. Abaddham cheppadu. Paripoyadu. Ardharaatri ekkada unnado cheppaleka pothunnadu.
 > *The watchman had his camera. He lied. He ran. And he can't say where he was at midnight.*
 >
-> **HALE:** Ayipoyindi, Rhea. Goppa pani. Intiki vellu, nidrapo.
-> *It's over, Rhea. Good work. Go home and sleep.*
+> **HALE:** Ayipoyindi, Riya. Goppa pani. Intiki vellu, nidrapo.
+> *It's over, Riya. Good work. Go home and sleep.*
 
-**Choice:** *Charge Otto Pell* or *Something is wrong.*
+**Choice:** *Charge Paidi Raju* or *Something is wrong.*
 
 ### If the player charges him
 
-The screen fades. **CASE CLOSED.** Music. The credits begin over the harbour at dawn. Otto is driven away, shouting. Nora, small in the distance, washes out two paper cups.
+The screen fades. **CASE CLOSED.** Music. The credits begin over the harbour at dawn. Paidi is driven away, shouting. Nirmala, small in the distance, washes out two paper cups.
 
 The camera drifts along the harbour wall and passes a white tide staff.
 
@@ -435,7 +435,7 @@ The credits stutter. A prompt appears: **E, Look again.** It stays for about twe
 
 ### If the player refuses
 
-Hale gives Rhea until the van comes.
+Rao gives Riya until the van comes.
 
 **TWIST 3.** *It must never be hinted at in the menu, the trailer or the store page.*
 
@@ -443,7 +443,7 @@ Hale gives Rhea until the van comes.
 
 **Objective:** Something is wrong. Look at the harbour again
 
-A white staff stands on the harbour wall. When Rhea is near, the player can hold up **the photograph of the nine lines**. It is half see-through, with the staff behind it.
+A white staff stands on the harbour wall. When Riya is near, the player can hold up **the photograph of the nine lines**. It is half see-through, with the staff behind it.
 
 **What the player does:** they slide the photo up and down, and make it larger or smaller. The marks are evenly spaced, so the lines nearly fit in many places. **Only the fifth stays wrong, every time.** Then it slides over the long mark, all nine lock together with a click, and the rain goes quiet.
 
@@ -464,17 +464,17 @@ It is inside the gauge box, behind the nine lines. A pen has drawn the height of
 
 **What the player does:** they drag along the line, and **hear** the night as they go. The higher the line, the louder the sea. Rain. Waves. The pen always trembles a little. They stop and tap where something sounds wrong.
 
-| Place | What they hear | Rhea |
+| Place | What they hear | Riya |
 |---|---|---|
 | 23:20 | A roar, all at once. The line jumps | "Idi ala kaadu. Idi varada." *That's no wave. That's a flood.* |
 | 23:50 | The sea at its loudest | "High water. 12:30 ki kaadu." *High water. Not at 12:30.* |
 | 04:05 to 04:20 | **Nothing. The pen stops trembling.** Then, very faint, a winch | "Ee pen ni evaro paiki etthesaru." *Somebody lifted this pen out of the sea.* |
 
-*If the player spoke to Walt about the winch, his line about ten past four plays softly here.*
+*If the player spoke to Simhadri about the winch, his line about ten past four plays softly here.*
 
 ### Turn back the watch
 
-Lund has dried it. The glass is clear. The hands say 00:32. Under them, in the fine mud on the dial, is the pale shadow of two hands in another place.
+Naidu has dried it. The glass is clear. The hands say 00:32. Under them, in the fine mud on the dial, is the pale shadow of two hands in another place.
 
 **What the player does:** they turn the winder, and the hands go backwards with the sound of the sea. When they cover their own shadow: **23:18.**
 
@@ -493,10 +493,10 @@ When all three are found, the board becomes a map of the harbour at night. The p
 
 **The gate opens, 23:10 → The watch stops, 23:18 → The flood reaches the harbour, 23:20**
 
-In the wrong order, the water sets off, stops, and runs back. In the right order it runs through the tunnel, past a small light, and out under Pier 9. **The light goes out as it passes.**
+In the wrong order, the water sets off, stops, and runs back. In the right order it runs through the tunnel, past a small light, and out under Jetty 9. **The light goes out as it passes.**
 
-> **RHEA:** Athanu pier daggara chanipoledu. Aa light daggara chanipoyadu.
-> *He didn't die at the pier. He died at that light.*
+> **RHEA:** Athanu jetty daggara chanipoledu. Aa light daggara chanipoyadu.
+> *He didn't die at the jetty. He died at that light.*
 
 ### The alibis flip
 
@@ -504,14 +504,14 @@ The clock on the board turns back from 00:30 to 23:10, and the cards change plac
 
 | | At 00:30 | At 23:10 |
 |---|---|---|
-| **Nora** | On camera. Safe | **Nobody saw her** |
-| **Mina** | Alone in the dark | At her desk. Safe |
-| **Walt** | On the harbour radio | On the harbour radio |
-| **Otto** | Alone | Alone, but he has no code |
+| **Nirmala** | On camera. Safe | **Nobody saw her** |
+| **Meena** | Alone in the dark | At her desk. Safe |
+| **Simhadri** | On the harbour radio | On the harbour radio |
+| **Paidi** | Alone | Alone, but he has no code |
 
-## Scene 10: Mina, again
+## Scene 10: Meena, again
 
-**Objective:** Somebody knew his name. Find out who Mina told
+**Objective:** Somebody knew his name. Find out who Meena told
 
 Say nothing, and wait.
 
@@ -526,7 +526,7 @@ Say nothing, and wait.
 
 **Choice:** *Tell her the truth* or *"No. It wasn't you."* It changes the last shot, not the case.
 
-**TWIST 4.** Nora had said she first heard his name this morning.
+**TWIST 4.** Nirmala had said she first heard his name this morning.
 
 *If the player presses her instead, she says "Konchem time ivvandi." (Give me a moment.) The button Say nothing glows, and the question stays open.*
 
@@ -544,45 +544,45 @@ Before the names, the first four words come back one at a time. Under each, the 
 >
 > **Half past midnight.** Who told you that? *"Ardharaatri 12:30 ki high water."*
 
-Same voice. Same paper cup. Rhea looks at the cup in her own hand.
+Same voice. Same paper cup. Riya looks at the cup in her own hand.
 
 **TWIST 5.** *If the player never believed one, it says: "You didn't believe this one. She noticed."*
 
-**If the player names the wrong person**, Lund asks one question, and they choose again.
+**If the player names the wrong person**, Naidu asks one question, and they choose again.
 
-| Named | Lund asks |
+| Named | Naidu asks |
 |---|---|
-| Walt | "Raatrantha radio lo unnaru, madam. Gate ela theristharu?" *He was on the radio all night, ma'am. How could he open the gate?* |
-| Mina | "23:10 ki desk daggara unnaru, madam. Editor choosaru." *She was at her desk at 23:10, ma'am. Her editor saw her.* |
-| Otto | "Athani daggara engineer code ledu, madam." *He doesn't have the engineer's code, ma'am.* |
+| Simhadri | "Raatrantha radio lo unnaru, madam. Gate ela theristharu?" *He was on the radio all night, ma'am. How could he open the gate?* |
+| Meena | "23:10 ki desk daggara unnaru, madam. Editor choosaru." *She was at her desk at 23:10, ma'am. Her editor saw her.* |
+| Paidi | "Athani daggara engineer code ledu, madam." *He doesn't have the engineer's code, ma'am.* |
 
 ## Scene 12: The face-off
 
-**Objective:** Face her at the end of the pier
+**Objective:** Face her at the end of the jetty
 
-The sea is rising under the boards. Nora is looking at the place where he knelt.
+The sea is rising under the boards. Nirmala is looking at the place where he knelt.
 
 She tells five lies. For the first four, the player picks **one of three cards**. The camera moves closer each time one breaks. A wrong card gets a cool answer, and the player tries again. *She enjoys it when they are wrong. That is the only cost.*
 
 **Lie 1.** *"I never heard his name before today."*
 
-| Card | Nora |
+| Card | Nirmala |
 |---|---|
-| **Mina's words** | "Aa ammayi. Paapam. Entha prema undo aa voice lo." *That girl. Poor thing. There was so much love in her voice.* |
+| **Meena's words** | "Aa ammayi. Paapam. Entha prema undo aa voice lo." *That girl. Poor thing. There was so much love in her voice.* |
 | Notebook | "Aa pusthakam lo naa peru undaa?" *Is my name in that book?* |
-| Ilan's camera | "Veepu choosi manushulani gurthu padathara?" *Do you know people by their backs?* |
+| Kiran's camera | "Veepu choosi manushulani gurthu padathara?" *Do you know people by their backs?* |
 
 **Lie 2.** *"He died at half past midnight. I was on camera."*
 
-| Card | Nora |
+| Card | Nirmala |
 |---|---|
 | **Tide roll** | "Aa gauge nene repair chesa. Naaku thappa evariki adi chadavadam raadu anukunna." *I mended that gauge myself. I thought nobody but me could read it.* |
 | The winch | "Adi ekkada ani cheppindi. Eppudu ani kaadu." *That tells you where. It doesn't tell you when.* |
-| Mina's photograph | "Adi thellavaru jhaamuna theesindi, Detective." *That was taken just before dawn, Detective.* |
+| Meena's photograph | "Adi thellavaru jhaamuna theesindi, Detective." *That was taken just before dawn, Detective.* |
 
 **Lie 3.** *"The gate opens by itself in the rain."*
 
-| Card | Nora |
+| Card | Nirmala |
 |---|---|
 | **Storm gate record** | "Meeru alasipoyaru, Detective. Alasipoyina vaallu lekkalo thappu chestharu." *You're tired, Detective. Tired people make mistakes when they count.* |
 | Notebook | "Varsham gurinchi raasadu. Gate gurinchi kaadu." *He wrote about rain. Not about a gate.* |
@@ -590,22 +590,22 @@ She tells five lies. For the first four, the player picks **one of three cards**
 
 **Here she uses the player's own answers:**
 
-| If the player said | Nora says |
+| If the player said | Nirmala says |
 |---|---|
 | The faces | "Ee rojutho inko mokham kalusthundi." *After today there will be one more face.* |
 | The mistakes | "Idi kooda oka thappe aithe?" *What if this is one of them?* |
 | I sleep fine | "Abaddham. Nenu cup ichinappude mee cheyyi vanikindi." *A lie. Your hand shook when I gave you the cup.* |
 | Yes, there was someone I couldn't help | "Anduke ithanni vadalaleka pothunnaru." *That is why you can't let this one go.* |
 
-*The player can argue or* ***Say nothing***. *If they argue, she smiles, and the choice comes back. Mina taught them the answer.*
+*The player can argue or* ***Say nothing***. *If they argue, she smiles, and the choice comes back. Meena taught them the answer.*
 
 **Lie 4.** *"A sick mind did this. Not somebody like me."*
 
-| Card | Nora |
+| Card | Nirmala |
 |---|---|
 | **The nine lines** | *See below* |
 | His hands | "Nenu athanni muttukoledu." *I never touched him.* |
-| Mina's photograph | "Adi Otto light. Naadi kaadu." *That's Otto's light. Not mine.* |
+| Meena's photograph | "Adi Paidi light. Naadi kaadu." *That's Paidi's light. Not mine.* |
 
 She looks at the wall. For the first time, she is quiet. Her finger moves in the air: one, two, three, four, *five*.
 
@@ -614,7 +614,7 @@ She looks at the wall. For the first time, she is quiet. Her finger moves in the
 
 **Lie 5.** *"I didn't know there was anyone in the tunnel."*
 
-No card this time. Lund walks up the pier with **the recorder**. It has charged. **The player presses play.**
+No card this time. Naidu walks up the jetty with **the recorder**. It has charged. **The player presses play.**
 
 > **VOICE:** Bhayapadakandi. Akkade undandi, evaro vasthunnaru.
 >
@@ -632,7 +632,7 @@ No card this time. Lund walks up the pier with **the recorder**. It has charged.
 > **NORA:** Bhayapadithe manushulu parigeduthaaru. Athanu parigedithe... bathikevadu.
 > *People run when they are frightened. If he had run... he would have lived.*
 
-She holds out her wrists, and looks past Rhea at the water.
+She holds out her wrists, and looks past Riya at the water.
 
 > **NORA:** High water, 12:15 ki. Ee saari nijam cheppa.
 > *High water at 12:15. This time I told the truth.*
@@ -643,12 +643,12 @@ She holds out her wrists, and looks past Rhea at the water.
 
 **Solved**
 
-> Nora Strand is charged with the murder of Ilan Mercer. In nineteen years she never once printed a wrong tide table, except the one she laid across his eyes.
+> Nirmala Devi is charged with the murder of Kiran Murthy. In nineteen years she never once printed a wrong tide table, except the one she laid across his eyes.
 >
-> Otto Pell tells the court whom he rang that night. The Courier prints Ilan's story. The picture is his.
+> Paidi Raju tells the court whom he rang that night. The Courier prints Kiran's story. The picture is his.
 
-*Last shot, if Rhea told Mina the truth:* Mina rubs out the nine lines with her sleeve.
-*Last shot, if Rhea lied to her:* Mina thanks Rhea. Rhea does not answer.
+*Last shot, if Riya told Meena the truth:* Meena rubs out the nine lines with her sleeve.
+*Last shot, if Riya lied to her:* Meena thanks Riya. Riya does not answer.
 
 **Wrong person** *(only by letting the credits finish)*
 
@@ -664,10 +664,10 @@ She holds out her wrists, and looks past Rhea at the water.
 |---|---|
 | Posed after death | His hands, the wet rope, the dry boards |
 | Nights, not victims | The words that rise under the pencil |
-| Otto is innocent | He says the lines frightened him. He has no code |
+| Paidi is innocent | He says the lines frightened him. He has no code |
 | The time is false | The winder is pulled out from the start |
-| Mina's call | She looks away when asked who knew |
-| Nora feeds the theory | All four ideas are in one conversation |
+| Meena's call | She looks away when asked who knew |
+| Nirmala feeds the theory | All four ideas are in one conversation |
 | The voice | "Thondara ledu" is said in Scenes 1, 5 and 12 |
 | The fifth line | On the wall in Scene 3, and in the player's own photo from then on |
 
@@ -679,18 +679,18 @@ No gore. He looks asleep. The fear comes from how tidy it is.
 
 | Order | Work | Size |
 |---|---|---|
-| 1 | Easier rules: fewer clues, no penalties, Lund's help, three cards in the face-off | Medium |
+| 1 | Easier rules: fewer clues, no penalties, Naidu's help, three cards in the face-off | Medium |
 | 2 | The nine lines: take the photo, fit it over the staff | Medium |
 | 3 | The watch: turn back the hands | Small |
 | 4 | Rebuild the night, with every wrong answer acted out | Large |
 | | **Stop here and test with a few players** | |
 | 5 | Notebook, winch, gate wheel and tide roll | Medium |
 | 6 | The path of the water | Medium |
-| 7 | Otto's chase | Medium |
+| 7 | Paidi's chase | Medium |
 | 8 | The tunnel opening | Medium: one new small place |
 
 - Each step leaves a complete, playable mission. Until its step is built, a clue works as it does today.
 - Watch for two things in the test: where players stop and wait, and whether they say "oh" at the fifth line.
 - Aim for 30 to 40 minutes. That is a goal, not a measurement.
 - Old saves of this mission will not fit the new clue list, so they need to restart it.
-- Voices matter most here. Twist 6 is much stronger if Nora's few lines are recorded by an actor.
+- Voices matter most here. Twist 6 is much stronger if Nirmala's few lines are recorded by an actor.

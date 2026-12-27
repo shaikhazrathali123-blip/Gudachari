@@ -21,7 +21,7 @@ const FILLS = 0.6;
 
 const corner = new Vector3();
 
-/** Rhea's camera. The picture is only worth taking when all nine lines are in the frame. */
+/** Riya's camera. The picture is only worth taking when all nine lines are in the frame. */
 export function PhotoPanel({ clue, onClose }: { clue: Clue; onClose: () => void }) {
   const dispatch = useCase((s) => s.dispatch);
   const taken = useCase((s) => s.state.clues.includes(clue.id));

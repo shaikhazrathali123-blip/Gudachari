@@ -2,7 +2,7 @@
   "id": "t02-training",
   "practice": true,
   "title": "Field training",
-  "intro": "Three drills with Constable Amir Holt. Follow him without being noticed, beat the clock to the top of the stairs, then get clear of the area.",
+  "intro": "Three drills with Constable Amir Hussain. Follow him without being noticed, beat the clock to the top of the stairs, then get clear of the area.",
   "zones": {
     "corner": { "x": -25, "z": 15, "radius": 4 },
     "stair-top": { "x": 4, "z": -11, "radius": 2.5, "minY": 1.8 },
@@ -13,9 +13,9 @@
   "characters": ["holt"],
   "suspects": [],
   "objectives": [
-    { "id": "tail", "type": "tail", "target": "holt", "min": 4, "max": 14, "grace": 4, "text": "Follow Holt. Stay between 4 and 14 metres behind him" },
-    { "id": "race", "type": "timer", "from": "corner", "target": "stair-top", "seconds": 25, "text": "From the corner where Holt stopped, reach the top of the stairs" },
+    { "id": "tail", "type": "tail", "target": "holt", "min": 4, "max": 14, "grace": 4, "text": "Follow Hussain. Stay between 4 and 14 metres behind him" },
+    { "id": "race", "type": "timer", "from": "corner", "target": "stair-top", "seconds": 25, "text": "From the corner where Hussain stopped, reach the top of the stairs" },
     { "id": "escape", "type": "escape", "zone": "search-area", "seconds": 5, "text": "Leave the search area and stay out of it" }
   ],
-  "ending": { "title": "Training complete", "text": "Holt closes his notebook. You can follow, run and disappear. The rest is thinking." }
+  "ending": { "title": "Training complete", "text": "Hussain closes his notebook. You can follow, run and disappear. The rest is thinking." }
 }
