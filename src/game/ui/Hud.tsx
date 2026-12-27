@@ -5,6 +5,7 @@ import { type Action, keyLabel } from '../core/bindings';
 import { useGame, useSettings } from '../core/store';
 import { useCase } from '../missions/caseStore';
 import { currentObjective, holds } from '../missions/engine';
+import { WorldHelp } from './Help';
 import { LifeHud } from './LifeHud';
 import { Minimap } from './Minimap';
 import { Radio } from './Radio';
@@ -61,6 +62,7 @@ export function Hud() {
           </p>
         )}
         <Radio />
+        <WorldHelp />
       </div>
       {!touch && (
         <div className="hints">

@@ -5,6 +5,7 @@ import { useEffect, useMemo } from 'react';
 import { AdditiveBlending, type BufferGeometry, InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { focus } from '../core/focus';
+import { night } from '../core/night';
 import { LAMP_HEADS, LAMP_LIGHT, dawn, mist } from './dawn';
 import { HASH } from './noise';
 import { CONTAINER, CONTAINERS, HUT, PIER, WATER_LEVEL } from './pier9';
@@ -260,7 +261,7 @@ export function Storm({ light }: { light: boolean }) {
 
   useFrame(({ gl, camera }, dt) => {
     // Kept small, because large numbers lose detail.
-    uniforms.uTime.value = (uniforms.uTime.value + dt) % 1200;
+    if (!night.on) uniforms.uTime.value = (uniforms.uTime.value + dt) % 1200;
     uniforms.uEye.value.copy(camera.position);
     uniforms.uDim.value = 1 - 0.6 * focus.amount;
     // Width of one pixel at a distance of one metre.

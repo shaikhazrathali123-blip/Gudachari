@@ -62,7 +62,7 @@ export function CreditsPanel() {
 
   const close = useCallback(async () => {
     setFailed(false);
-    if (!(await accuse(credits!.suspect))) setFailed(true);
+    if (!(await accuse(credits!.suspect, true)).ok) setFailed(true);
   }, [credits]);
   useEffect(() => {
     if (!over || torn || finished.current) return;

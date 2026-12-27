@@ -44,11 +44,21 @@ export const clueSchema = z.object({
   drawn: z.boolean().default(true),
   /** The clue is only in the world while these hold. */
   when: conditions,
-  /** A second fact, found by turning this side of the object towards the camera. */
+  /** What Rhea says when she has it. */
+  thought: z.string().optional(),
+  /** Has to be photographed, by getting all of it into the picture. */
+  photograph: z.boolean().default(false),
+  /** A second fact, found by turning this side of the object towards the camera, or with the hands. */
   detail: z
     .object({
-      facing: vec3,
+      facing: vec3.default([0, 0, 1]),
       text: z.string(),
+      /** Cannot be found before these hold. */
+      when: conditions,
+      /** Found by doing something instead of looking. `watch` is turning back its hands. */
+      puzzle: z.enum(['watch']).optional(),
+      /** What Rhea says when she finds it. */
+      thought: z.string().optional(),
       /** Too small to notice until the player looks this close. 1 is the normal distance. */
       zoom: z.number().max(2.4).default(0),
     })
@@ -59,10 +69,13 @@ export const deductionSchema = z.object({
   id,
   title: z.string(),
   text: z.string(),
-  links: z.array(id).min(2).max(3),
+  /** Empty when a spot proves it, not the board. */
+  links: z.array(id).max(3).refine((l) => l.length !== 1, 'One clue cannot be joined to nothing').default([]),
   /** Hidden details that must be found first. */
   details: z.array(id).default([]),
-  hint: z.string(),
+  hint: z.string().default(''),
+  /** What Rhea says when she proves it. Otherwise the title. */
+  thought: z.string().optional(),
 });
 
 const statementSchema = z.object({
@@ -88,7 +101,8 @@ export const interrogationSchema = z.object({
   unmoved: z.string(),
   wrongEvidence: z.string(),
   nothingMore: z.string(),
-  lawyer: z.object({ text: z.string(), effects }),
+  /** Without this, nothing the player does costs trust, and the person never stops talking. */
+  lawyer: z.object({ text: z.string(), effects }).optional(),
   /** Happens once, when pressure reaches `at`. */
   crack: z.object({ at: z.number().min(1).max(100), text: z.string(), effects }).optional(),
 });
@@ -169,6 +183,47 @@ export const objectiveSchema = z.discriminatedUnion('type', [
   z.object({ ...base, type: z.literal('roam') }),
 ]);
 
+/** A place where something is worked out with the hands. */
+const spotSchema = z.object({
+  id,
+  puzzle: z.enum(['night', 'match', 'watch']),
+  position: vec3,
+  /** The prompt, as in "Turn back the watch". */
+  action: z.string(),
+  when: conditions,
+  /** The deduction it proves. */
+  proves: id.optional(),
+  /** The clue that is worked on here. Rhea gets it now if she missed it. */
+  clue: id.optional(),
+  /** Holding Focus nearby also starts it. */
+  focus: z.boolean().default(false),
+});
+
+/** What a ghost acts out for each answer when the night is rebuilt. */
+export const GHOST_SCENES = ['fall', 'sea', 'wall', 'climb', 'boat', 'winch', 'run', 'slump', 'stay', 'whole'] as const;
+export type GhostScene = (typeof GHOST_SCENES)[number];
+
+const nightSchema = z.object({
+  questions: z
+    .array(
+      z.object({
+        id,
+        text: z.string(),
+        choices: z.array(z.object({ text: z.string(), scene: z.enum(GHOST_SCENES), right: z.boolean().default(false), /** Said after watching. */ after: lineSchema.optional() })).min(2),
+      }),
+    )
+    .min(1),
+  /** Said when the whole night has played. */
+  last: lineSchema,
+});
+
+/** Someone helps when the player gets nowhere: first where to look, then what to do. */
+const helpSchema = z.object({
+  /** Given inside this hands-on scene, not while walking about. */
+  in: z.enum(['photo', 'match', 'watch', 'night']).optional(),
+  speaker: z.string(), when: conditions, nudge: z.string(), plainly: z.string(),
+});
+
 /** Part of the profile: one thing about the kind of person who did this. */
 const profileSlotSchema = z.object({
   id,
@@ -222,10 +277,16 @@ export const missionSchema = z.object({
   objectives: z.array(objectiveSchema).min(1),
   /** Things worth doing that never block the mission. Shown while `when` holds, ticked off as `done` comes true. */
   extras: z.array(z.object({ text: z.string(), when: conditions, done: z.array(conditionSchema).min(1) })).default([]),
+  spots: z.array(spotSchema).default([]),
+  night: nightSchema.optional(),
+  /** The first one that holds is used. */
+  help: z.array(helpSchema).default([]),
+  /** Naming the wrong person is answered with a question, not the end. */
+  secondChances: z.boolean().default(false),
   /** Shown on the board while `when` holds, so the player always knows what is missing. */
   gaps: z.array(z.object({ text: z.string(), when: z.array(conditionSchema).min(1) })).default([]),
   /** The board asks what kind of person did this, from the moment `when` holds. */
-  profile: z.object({ question: z.string(), when: conditions, slots: z.array(profileSlotSchema).min(1), last: z.string() }).optional(),
+  profile: z.object({ question: z.string(), note: z.string().optional(), when: conditions, slots: z.array(profileSlotSchema).min(1), last: z.string() }).optional(),
   /** Where everyone was. The board shows `before`, and turns to `after` once `flips` holds. */
   alibis: z
     .object({
@@ -268,5 +329,7 @@ export type Statement = Interrogation['statements'][number];
 export type Dialogue = z.infer<typeof dialogueSchema>;
 export type Objective = z.infer<typeof objectiveSchema>;
 export type Mission = z.infer<typeof missionSchema>;
+export type Spot = z.infer<typeof spotSchema>;
+export type Help = z.infer<typeof helpSchema>;
 export type Zone = z.infer<typeof zoneSchema>;
 export type Line = z.infer<typeof lineSchema>;

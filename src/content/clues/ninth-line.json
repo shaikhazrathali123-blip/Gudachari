@@ -1,28 +1,5 @@
 [
   {
-    "id": "page",
-    "name": "Page of tide times",
-    "kind": "document",
-    "model": "page",
-    "position": [
-      0.2,
-      1.18,
-      -61.3
-    ],
-    "action": "Look at",
-    "stays": true,
-    "drawn": false,
-    "text": "Tide times for Pier 9, last night. High water 00:30. It was laid across his eyes.",
-    "detail": {
-      "facing": [
-        0,
-        0,
-        -1
-      ],
-      "text": "It has been lifted and put back. One corner is folded the wrong way."
-    }
-  },
-  {
     "id": "nine-lines",
     "name": "Nine lines",
     "kind": "physical",
@@ -32,19 +9,12 @@
       1.15,
       -59.4
     ],
-    "action": "Look at",
+    "action": "Photograph",
     "stays": true,
     "drawn": false,
-    "text": "Nine lines in yellow crayon, one above the other. The gaps are perfectly even.",
-    "detail": {
-      "facing": [
-        0,
-        0,
-        1
-      ],
-      "zoom": 1.5,
-      "text": "One line is longer than the rest. The fifth."
-    }
+    "text": "Nine lines in yellow crayon, one above the other. The gaps are perfectly even. I took a photograph.",
+    "photograph": true,
+    "thought": "Thommidi. Antha sariga geesadu."
   },
   {
     "id": "watch",
@@ -59,28 +29,18 @@
     "action": "Look closely at",
     "stays": true,
     "drawn": false,
-    "text": "Stopped at 00:32. There is water under the glass.",
+    "text": "Stopped at 00:32. The glass is fogged from inside, and the winder is pulled out. Constable Lund will dry it by the car heater.",
     "detail": {
-      "facing": [
-        0,
-        0,
-        1
+      "when": [
+        {
+          "type": "deduction",
+          "id": "engineer-drew"
+        }
       ],
-      "zoom": 1.5,
-      "text": "The winder is pulled out. In the silt on the dial is the pale shadow of two hands, at 23:18."
+      "puzzle": "watch",
+      "text": "The hands were moved. Their shadow in the silt says 23:18.",
+      "thought": "Evaro time ni maarchesaru."
     }
-  },
-  {
-    "id": "press-card",
-    "name": "Press card",
-    "kind": "document",
-    "model": "press-card",
-    "position": [
-      -1.1,
-      0.03,
-      -60.1
-    ],
-    "text": "Ilan Mercer, reporter, Verity Courier."
   },
   {
     "id": "notebook",
@@ -115,7 +75,7 @@
     "action": "Examine",
     "stays": true,
     "drawn": false,
-    "text": "The knuckles are scraped raw, and there is concrete dust under the nails."
+    "text": "The knuckles are scraped raw. The pale dust under the nails is concrete."
   },
   {
     "id": "recorder",
@@ -151,7 +111,7 @@
     "action": "Examine",
     "stays": true,
     "drawn": false,
-    "text": "The hand winch that lifts the tide gauge float. The rope is wet for most of its length.",
+    "text": "The hand winch that lifts the float of the tide gauge. The rope is dark and dripping for most of its length. It went very deep, and not long ago.",
     "detail": {
       "facing": [
         0,
@@ -160,13 +120,6 @@
       ],
       "text": "The cover was opened with a key. Nothing is forced."
     }
-  },
-  {
-    "id": "walt-statement",
-    "name": "Walt's statement",
-    "kind": "statement",
-    "model": "walt-statement",
-    "text": "Walt Dekker: \"Naalugu dhaati padi nimishalaki winch chappudu vinna. Neeti meeda sound dooram velthundi.\""
   },
   {
     "id": "mina-photo",
@@ -184,48 +137,6 @@
     }
   },
   {
-    "id": "patrol-log",
-    "name": "Patrol log",
-    "kind": "document",
-    "model": "patrol-log",
-    "position": [
-      18.36,
-      1.35,
-      3.7
-    ],
-    "action": "Take",
-    "text": "The watchman's log. 05:00, walked the pier, all quiet. 05:30, in the hut, all quiet.",
-    "detail": {
-      "facing": [
-        0,
-        0,
-        -1
-      ],
-      "text": "Overleaf, the 07:00 entry is already filled in. All quiet."
-    }
-  },
-  {
-    "id": "crayon",
-    "name": "Yellow crayon",
-    "kind": "physical",
-    "model": "crayon",
-    "position": [
-      18.46,
-      1.03,
-      2.9
-    ],
-    "action": "Take",
-    "text": "A marking crayon, the same yellow as the nine lines. It was in the watchman's drawer.",
-    "detail": {
-      "facing": [
-        0,
-        0,
-        -1
-      ],
-      "text": "Stamped on the side: City Water."
-    }
-  },
-  {
     "id": "camera",
     "name": "Ilan's camera",
     "kind": "physical",
@@ -239,27 +150,6 @@
       ],
       "text": "Someone stands with their back to the lens. On the coat is a small water badge."
     }
-  },
-  {
-    "id": "tide-staff",
-    "name": "Tide staff",
-    "kind": "physical",
-    "model": "tide-staff",
-    "position": [
-      14.4,
-      1.1,
-      0.1
-    ],
-    "action": "Look at",
-    "stays": true,
-    "drawn": false,
-    "when": [
-      {
-        "type": "flag",
-        "id": "looked-again"
-      }
-    ],
-    "text": "A white board on the harbour wall, marked in black so that the height of the water can be read from far away. Every fifth mark is longer."
   },
   {
     "id": "gauge-roll",
@@ -286,7 +176,7 @@
         0,
         -1
       ],
-      "text": "There is a jump at 23:20, and a flat line from 04:05 to 04:20."
+      "text": "The water jumps at 23:20. From 04:05 to 04:20 the pen drew a flat line: somebody had lifted its float out of the sea."
     }
   },
   {

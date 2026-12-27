@@ -2,8 +2,8 @@
 
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { forwardRef, type ReactNode, useImperativeHandle, useMemo } from 'react';
-import { type Bone, type Camera, Euler, type Mesh, type MeshStandardMaterial, type Object3D, Quaternion, type SkinnedMesh, Sphere, Vector3 } from 'three';
+import { forwardRef, type ReactNode, useEffect, useImperativeHandle, useMemo } from 'react';
+import { type Bone, type Camera, Euler, type Mesh, MeshBasicMaterial, type MeshStandardMaterial, type Object3D, Quaternion, type SkinnedMesh, Sphere, Vector3 } from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { PersonModel } from '@/content/schema';
 import { damp } from '../core/cameraRig';
@@ -283,6 +283,113 @@ export const RealPerson = forwardRef<PlayerModelHandle, { who: PersonModel }>(fu
       set('upperarm_r', p.armRight - m.run * 0.25, 0, out);
       set('lowerarm_l', p.elbowLeft, 0, 0);
       set('lowerarm_r', p.elbowRight, 0, 0);
+    },
+  }));
+
+  return <primitive object={person.root} />;
+});
+
+export type Pose = Pick<StillPose, 'joints'> & { /** Height of the hips above the feet. Standing, when left out. */ hips?: number };
+
+export interface GhostHandle {
+  /** `t` goes from the first pose to the second. */
+  pose: (from: Pose, to?: Pose, t?: number) => void;
+  /** Turns one joint further, after `pose`. */
+  set: (joint: string, x: number, y?: number, z?: number) => void;
+  /** 0 cannot be seen. */
+  fade: (amount: number) => void;
+  /** How dark the hands are, from 0 to 1. */
+  hands: (amount: number) => void;
+}
+
+const HAND_SIZE = 0.17;
+
+/** A figure made of pale light, or of shadow. It has no face: only a shape that somebody imagines. */
+export const GhostPerson = forwardRef<GhostHandle, { who: PersonModel; shadow?: boolean }>(function GhostPerson({ who, shadow = false }, ref) {
+  const { scene } = useGLTF(fileOf(who), false, false);
+  const { person, look, materials, block } = useMemo(() => {
+    const person = build(scene);
+    const hand = person.root.getObjectByName('hand_l')!.getWorldPosition(new Vector3());
+    const look = { uFade: { value: 0 }, uHands: { value: 0 }, uHand: { value: hand.setX(Math.abs(hand.x)) } };
+    // His coat hangs where his hands do, so only the skin is allowed to turn dark.
+    const make = (skin: boolean) => {
+      const material = new MeshBasicMaterial({ color: '#a9c4d6', transparent: true, depthWrite: false, fog: false });
+      material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, look, skin ? {} : { uHands: { value: 0 } });
+        shader.vertexShader = shader.vertexShader
+          .replace('void main() {', 'uniform vec3 uHand;\nvarying float vHand;\nvarying vec3 vFacing;\nvarying vec3 vSeen;\nvoid main() {')
+          .replace('#include <begin_vertex>', `#include <begin_vertex>\nvHand = 1.0 - smoothstep(${(HAND_SIZE * 0.6).toFixed(3)}, ${HAND_SIZE.toFixed(3)}, distance(vec3(abs(position.x), position.yz), uHand));`)
+          .replace(
+            '#include <project_vertex>',
+            `#include <project_vertex>
+            vec3 ghostNormal = normal;
+            #ifdef USE_SKINNING
+              mat4 ghostSkin = bindMatrixInverse * (skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW) * bindMatrix;
+              ghostNormal = (ghostSkin * vec4(normal, 0.0)).xyz;
+            #endif
+            vFacing = normalize(normalMatrix * ghostNormal);
+            vSeen = normalize(-mvPosition.xyz);`,
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace('void main() {', 'uniform float uFade;\nuniform float uHands;\nvarying float vHand;\nvarying vec3 vFacing;\nvarying vec3 vSeen;\nvoid main() {')
+          .replace(
+            '#include <opaque_fragment>',
+            `float edge = 1.0 - abs(dot(normalize(vFacing), normalize(vSeen)));
+            ${shadow ? 'outgoingLight *= 0.02 + 0.5 * edge * edge * edge * edge;\ndiffuseColor.a = uFade * 0.95;' : 'outgoingLight *= 0.35 + 0.95 * edge * edge;\ndiffuseColor.a = uFade * (0.5 + 0.45 * edge);\noutgoingLight = mix(outgoingLight, vec3(0.012, 0.01, 0.012), vHand * uHands);\ndiffuseColor.a = mix(diffuseColor.a, uFade, vHand * uHands);'}
+            #include <opaque_fragment>`,
+          );
+      };
+      material.customProgramCacheKey = () => `ghost-${shadow}`;
+      return material;
+    };
+    const materials = { skin: make(true), rest: make(false) };
+    // Drawn first, only into the depth, so that the far side of the body does not show through the near side.
+    const block = new MeshBasicMaterial({ colorWrite: false, transparent: true });
+    for (const mesh of [...person.shadows, ...person.small]) {
+      const part = (mesh.material as MeshStandardMaterial).name.split('_')[1];
+      mesh.castShadow = mesh.receiveShadow = false;
+      if (part === 'eyes' || part === 'lashes' || part === 'hair') {
+        mesh.visible = false;
+        continue;
+      }
+      mesh.material = part === 'skin' ? materials.skin : materials.rest;
+      mesh.renderOrder = 21;
+      mesh.frustumCulled = false;
+      const first = mesh.clone(false);
+      first.material = block;
+      first.renderOrder = 20;
+      first.onBeforeRender = mesh.onBeforeRender;
+      mesh.parent!.add(first);
+    }
+    return { person, look, materials, block };
+  }, [scene, shadow]);
+  useEffect(
+    () => () => {
+      materials.skin.dispose();
+      materials.rest.dispose();
+      block.dispose();
+    },
+    [materials, block],
+  );
+  useFrame(({ camera }) => void lookAt(person, camera));
+
+  useImperativeHandle(ref, () => ({
+    pose(from, to = from, t = 0) {
+      const hips = (from.hips ?? person.hipHeight) * (1 - t) + (to.hips ?? person.hipHeight) * t;
+      person.pelvis.position.copy(person.rest).addScaledVector(person.up, hips - person.hipHeight);
+      for (const name of new Set([...Object.keys(from.joints), ...Object.keys(to.joints)])) {
+        const [ax, ay = 0, az = 0] = from.joints[name] ?? [0];
+        const [bx, by = 0, bz = 0] = to.joints[name] ?? [0];
+        person.set(name, ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t);
+      }
+    },
+    set: person.set,
+    fade(amount) {
+      look.uFade.value = amount;
+      person.root.visible = amount > 0.01;
+    },
+    hands(amount) {
+      look.uHands.value = amount;
     },
   }));
 

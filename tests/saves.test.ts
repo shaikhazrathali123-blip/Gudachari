@@ -71,6 +71,9 @@ it('starts Low Water again when the save is from its shorter version, and keeps 
   expect(parseSave({ ...save(), version: 3 })).toEqual(save());
   expect(parseSave({ ...save(), version: 3, mission: 'm01-low-water' })).toBeNull();
   expect(parseSave({ ...save(), mission: 'm01-low-water' })).not.toBeNull();
+  // The Ninth Line got new steps in version 6.
+  expect(parseSave({ ...save(), version: 5, mission: 'm01-ninth-line' })).toBeNull();
+  expect(parseSave({ ...save(), version: 5 })).toEqual(save());
 });
 
 it('keeps keys chosen in Phase 1 when new actions are added', () => {

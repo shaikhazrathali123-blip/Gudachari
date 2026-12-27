@@ -41,7 +41,7 @@ export function startQuestions(c: CaseContent, s: CaseState, person: string): vo
   if (!data) return;
   const suspect = (s.suspects[person] = suspectOf(c, s, person));
   const first = data.statements.findIndex((st) => isOpen(s, character, suspect, st));
-  const over = suspect.lawyer ? data.lawyer.text : first < 0 ? data.nothingMore : null;
+  const over = suspect.lawyer && data.lawyer ? data.lawyer.text : first < 0 ? data.nothingMore : null;
   s.talk = { kind: 'question', person, statement: Math.max(0, first), reply: over, then: over ? 'end' : 'stay' };
 }
 
@@ -148,6 +148,7 @@ function raisePressure(s: CaseState, data: Interrogation, suspect: SuspectState,
 }
 
 function loseTrust(s: CaseState, data: Interrogation, suspect: SuspectState, amount: number): void {
+  if (!data.lawyer) return;
   suspect.trust = clamp(suspect.trust + amount);
   if (suspect.trust > 0) return;
   suspect.lawyer = true;

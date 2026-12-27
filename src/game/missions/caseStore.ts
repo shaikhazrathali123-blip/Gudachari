@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { CASES, type CaseContent } from '@/content';
-import type { LevelId } from '@/content/schema';
+import type { LevelId, Spot } from '@/content/schema';
 import { captureWorld, restoreWorld, session } from '../core/session';
 import { SAVE_VERSION, type Save, type WorldSnapshot, writeSave } from '../core/saves';
 import { LEVELS } from '../world/levels';
@@ -70,6 +70,12 @@ function goTo(level: LevelId): void {
 function openPanel(saved: boolean) {
   const { state, content } = useCase.getState();
   return waitingPanel() ?? (state.talk ? 'talk' : saved ? null : content?.mission.opening.length ? 'opening' : 'intro');
+}
+
+/** Opens the screen for something that is worked out with the hands. */
+export function openSpot(spot: Spot): void {
+  useCase.getState().dispatch({ type: 'open', spot: spot.id });
+  useGame.getState().set({ panel: spot.puzzle, inspecting: spot.clue ?? null, target: null });
 }
 
 /** A screen the player cannot walk away from, if there is one. */

@@ -64,26 +64,9 @@
     "interrogation": {
       "trust": 50,
       "pressure": 30,
-      "unmoved": "(Mokham pakkaki thippukuntundi.) Naa meeda aravakandi.",
+      "unmoved": "(Mokham pakkaki thippukuntundi.) Konchem time ivvandi.",
       "wrongEvidence": "Adento naaku theliyadu. Naaku enduku chupisthunnaru?",
       "nothingMore": "Anni cheppesa. Athanni ila chesindi evaro kanukkondi.",
-      "lawyer": {
-        "text": "Ika meetho matladanu. Ee photo theesukondi. Aa thedeelu manushulu kaadu, varsham padina raatrulu. Anthe. Nannu vadileyandi.",
-        "effects": [
-          {
-            "type": "giveClue",
-            "id": "mina-photo"
-          },
-          {
-            "type": "setFlag",
-            "id": "nine-nights"
-          },
-          {
-            "type": "setFlag",
-            "id": "mina-closed"
-          }
-        ]
-      },
       "statements": [
         {
           "id": "radio",
@@ -215,15 +198,6 @@
       "unmoved": "Kaavalante inka gattiga aravandi. Samadhanam ade.",
       "wrongEvidence": "Daani gurinchi nenu em cheppalo naaku theliyatledu.",
       "nothingMore": "Inka naa daggara nunchi emi raadu.",
-      "lawyer": {
-        "text": "Ika chaalu! Idigo, athani camera. Naaku vaddu. Inko prashna adagalante mundu naaku lawyer kaavali.",
-        "effects": [
-          {
-            "type": "giveClue",
-            "id": "camera"
-          }
-        ]
-      },
       "statements": [
         {
           "id": "in-hut",
@@ -235,7 +209,7 @@
           },
           "expose": {
             "with": [
-              "left-hut"
+              "mina-photo"
             ],
             "text": "Adi naa lantern kaadu. (Thana chethilo unna lantern vaipu choosthadu.) ... Nenu athanni champaledu! Nenu vachesariki ilaage unnadu! Camera lo naa photo undi, anduke theesa. Idigo, theesukondi!",
             "effects": [
@@ -246,35 +220,9 @@
             ]
           },
           "replies": {
-            "mina-photo": "Adi oka light. Light chaala mandi daggara untundi.",
-            "patrol-log": "Adi naa log. Nenu hut lo unna ane undi."
-          }
-        },
-        {
-          "id": "drawer",
-          "when": [
-            {
-              "type": "clue",
-              "id": "crayon"
-            }
-          ],
-          "text": "Aa drawer lo emi undo naaku theliyadu.",
-          "believe": "Nenu daanni eppudu theravanu.",
-          "press": {
-            "text": "",
-            "effects": []
-          },
-          "expose": {
-            "with": [
-              "crayon"
-            ],
-            "text": "Idi naadi kaadu! Ninna adi akkada ledu!",
-            "effects": [
-              {
-                "type": "setFlag",
-                "id": "otto-crayon"
-              }
-            ]
+            "notebook": "Nenu pusthakaalu chadavanu.",
+            "winch": "Adi tide vaalladi. Nenu muttukonu.",
+            "nine-lines": "Vaatini chusthe naake bhayam vesindi."
           }
         },
         {

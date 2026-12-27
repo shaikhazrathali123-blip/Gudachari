@@ -109,7 +109,7 @@ Ten missions tell the main story, and each one teaches or combines a skill. Miss
 
 ### Mission 1 in detail: Low Water
 
-**Replaced.** The first mission is now The Ninth Line, described in [scripts/m01-the-ninth-line.md](scripts/m01-the-ninth-line.md). What follows is the first plan, kept for reference.
+**Replaced.** The first mission is now The Ninth Line, described in [scripts/m01-the-ninth-line-v2.md](scripts/m01-the-ninth-line-v2.md). What follows is the first plan, kept for reference.
 
 1. **Opening:** 05:55, heavy rain. Rhea drives to Pier 9 while Hale briefs her by radio.
 2. **Talk:** the fisherman says he found the body at 05:40.

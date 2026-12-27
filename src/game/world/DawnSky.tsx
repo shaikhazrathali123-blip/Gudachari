@@ -5,12 +5,16 @@ import { useEffect, useMemo, useRef } from 'react';
 import { BackSide, Color, type DirectionalLight, Fog, type HemisphereLight, Mesh, type Object3D, PMREMGenerator, type PerspectiveCamera, type PointLight, Scene, ShaderMaterial, SphereGeometry, type SpotLight, Vector3 } from 'three';
 import { damp } from '../core/cameraRig';
 import { focus } from '../core/focus';
+import { night } from '../core/night';
 import { readout } from '../core/readout';
 import { DAWN_GLSL, dawn } from './dawn';
 import { LampCones } from './LampCones';
 import { GLOW_LAYER, glowTime, pulseAt } from './Glows';
 import { NOISE, getNoise } from './noise';
 import { FLOOD_AIM, LAMPS, POLICE_CARS, WORK_LIGHT } from './pier9';
+
+/** Rebuilding the night greys the world like Focus does, but the pier must stay easy to see. */
+const NIGHT_FOCUS = 0.5;
 
 const FOG = new Color('#4a5866');
 const FOCUS_FOG = new Color('#0d141b');
@@ -160,7 +164,7 @@ export function DawnSky({ light }: { light: boolean }) {
   }, [gl, scene, camera, dome]);
 
   useFrame((_, dt) => {
-    focus.amount = damp(focus.amount, focus.held ? 1 : 0, 9, dt);
+    focus.amount = damp(focus.amount, focus.held ? (night.on ? NIGHT_FOCUS : 1) : 0, 9, dt);
     const a = focus.amount;
     glowTime.value = (glowTime.value + dt) % 1400;
     dome.material.uniforms.uTime!.value = glowTime.value;

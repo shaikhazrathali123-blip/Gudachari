@@ -49,7 +49,7 @@ export function FaceoffPanel({ onClose }: { onClose: () => void }) {
   const answer = async (choice: string | number) => {
     setStatus('sending');
     const sent = await answerFaceoff(choice);
-    setStatus(sent ? 'idle' : 'failed');
+    setStatus(sent.ok ? 'idle' : 'failed');
   };
 
   if (line) {
@@ -68,16 +68,20 @@ export function FaceoffPanel({ onClose }: { onClose: () => void }) {
   const sending = status === 'sending';
   return (
     <div className="faceoff">
-      <Box name={content.characters[faceoff.person]!.name} role={role} text={now.text}>
+      <Box name={now.speaker ?? content.characters[faceoff.person]!.name} role={now.speaker ? '' : role} text={now.text}>
         {now.kind === 'reply' ? (
           now.replies.map((text, i) => (
             <button key={text} autoFocus={i === 0} disabled={sending} onClick={() => void answer(i)}>
               {text}
             </button>
           ))
+        ) : now.kind === 'play' ? (
+          <button className="primary" autoFocus disabled={sending} lang="en" onClick={() => void answer('play')}>
+            Press play
+          </button>
         ) : (
           <div className="proofs" lang="en">
-            {state.clues.map((id, i) => (
+            {now.cards.filter((id) => state.clues.includes(id)).map((id, i) => (
               <button key={id} autoFocus={i === 0} disabled={sending} onClick={() => void answer(id)}>
                 {photo(id) ? <img src={photo(id)} alt="" /> : <span className="blank" />}
                 {content.clues[id]!.name}

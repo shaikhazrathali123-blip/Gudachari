@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Line } from '@/content/schema';
 import type { Outcome } from '@/game/missions/caseState';
 
 /** The solutions. This folder is only used by backend routes, so none of it reaches the browser. */
@@ -14,14 +15,23 @@ interface Solution {
   culprit: string;
   /** Clues needed for a conviction. */
   proof: string[];
+  /** What somebody asks when the wrong person is named, so that the player can think again. Without one, the case ends. */
+  doubts?: Record<string, Line>;
   endings: Record<'solved' | 'weak' | 'wrong', Ending>;
 }
+
+const lund = (text: string): Line => ({ speaker: 'Constable Bea Lund', text });
 
 const SOLUTIONS: Record<string, Solution> = {
   'm01-ninth-line': {
     culprit: 'nora',
     // Who drew the lines, what the water did, whose code, and her voice.
     proof: ['nine-lines', 'gauge-roll', 'gate-record', 'recorder'],
+    doubts: {
+      walt: lund('Raatrantha radio lo unnaru, madam. Gate ela theristharu?'),
+      mina: lund('23:10 ki desk daggara unnaru, madam. Editor choosaru.'),
+      otto: lund('Athani daggara engineer code ledu, madam.'),
+    },
     endings: {
       solved: {
         title: 'Case closed',
@@ -70,15 +80,23 @@ export const accusationSchema = z.object({
   clues: z.array(z.string().max(64)).max(100),
   /** What the player chose along the way. It never decides the verdict. */
   flags: z.array(z.string().max(64)).max(200).default([]),
+  /** True when the charge has already been made, as at the end of the credits. Nobody questions it any more. */
+  final: z.boolean().default(false),
 });
 
 const solutionOf = (mission: string) => (Object.hasOwn(SOLUTIONS, mission) ? SOLUTIONS[mission] : undefined);
 
-export function endingOf(mission: string, verdict: keyof Solution['endings'], flags: string[]): Outcome {
+function endingOf(mission: string, verdict: keyof Solution['endings'], flags: string[]): Outcome {
   const { title, text, last } = solutionOf(mission)!.endings[verdict];
   const picture = last?.find((l) => flags.includes(l.flag));
   return { verdict, title, text: picture ? `${text}\n\n${picture.text}` : text };
 }
+
+/** What somebody asks before a wrong charge is made, if anybody does. */
+export const doubt = (mission: string, suspect: string): Line | null => {
+  const doubts = solutionOf(mission)?.doubts;
+  return doubts && Object.hasOwn(doubts, suspect) ? doubts[suspect]! : null;
+};
 
 /** Returns null when the mission has no solution. */
 export function judge({ mission, suspect, clues, flags = [] }: z.input<typeof accusationSchema>): Outcome | null {

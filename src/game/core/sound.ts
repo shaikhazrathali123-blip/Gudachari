@@ -249,6 +249,27 @@ export function tap(): void {
   shot('tap', 0.4);
 }
 
+/** Something that clicks into its place. */
+export function latch(): void {
+  shot('latch', 0.8, { echo: 0.2 });
+}
+
+/** The hand of a watch passing a mark, with a little of the sea behind it. */
+export function tick(): void {
+  shot('tap', 0.3, { rate: vary(1.7, 0.04) });
+  shot('slosh', 0.1, { rate: 0.55, far: 900, seconds: 0.5 });
+}
+
+/** What is heard while the night is rebuilt. It is far away, because it is only a thought. */
+export function nightSound(sound: 'water' | 'rope' | 'beat' | 'steps' | 'fall'): void {
+  const soft = { echo: 0.9, far: 1600 };
+  if (sound === 'water') shot('slosh', 0.7, { ...soft, rate: 0.75 });
+  else if (sound === 'rope') shot('pulley', 0.6, { ...soft, rate: 0.8 });
+  else if (sound === 'beat') shot('knock', 0.45, { ...soft, rate: vary(0.55, 0.05) });
+  else if (sound === 'steps') shot('boot', 0.6, soft);
+  else shot('fall', 0.6, soft);
+}
+
 /** Paper on a table: the board, the map, a page. */
 export function paper(): void {
   shot('paper', 0.6, { rate: vary(1, 0.05) });

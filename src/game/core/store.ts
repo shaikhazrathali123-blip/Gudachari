@@ -7,8 +7,8 @@ import { FASTEST_WALK, PLAYER } from '../player/playerSim';
 import { ACTIONS, type Action, type Bindings, DEFAULT_BINDINGS, completeBindings, rebind } from './bindings';
 
 export type Phase = 'loading' | 'ready' | 'playing' | 'paused';
-export type Panel = 'opening' | 'intro' | 'inspect' | 'talk' | 'board' | 'map' | 'choice' | 'credits' | 'faceoff' | 'ending' | 'failed';
-export type Target = { kind: 'clue' | 'person' | 'car'; id: string };
+export type Panel = 'opening' | 'intro' | 'inspect' | 'talk' | 'board' | 'map' | 'choice' | 'credits' | 'faceoff' | 'photo' | 'match' | 'watch' | 'night' | 'ending' | 'failed';
+export type Target = { kind: 'clue' | 'person' | 'car' | 'spot'; id: string };
 
 /** True on phones and tablets, where a finger is the main pointer. */
 const TOUCH_FIRST = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;

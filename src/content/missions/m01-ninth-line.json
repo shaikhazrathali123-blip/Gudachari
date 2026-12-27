@@ -76,13 +76,25 @@
       "inPerson": true
     },
     {
-      "speaker": "Rhea Kade",
-      "text": "Idi kopam kaadu. Idi... alankaram.",
+      "speaker": "Constable Bea Lund",
+      "text": "Press card pakkane padi undi. Ilan Mercer. Verity Courier.",
       "seconds": 5,
       "when": [
         {
-          "type": "deduction",
-          "id": "posed"
+          "type": "flag",
+          "id": "seen-him"
+        }
+      ],
+      "inPerson": true
+    },
+    {
+      "speaker": "Rhea Kade",
+      "text": "Aayana kalla meeda page... tide times. High water, 12:30.",
+      "seconds": 5,
+      "when": [
+        {
+          "type": "flag",
+          "id": "seen-him"
         }
       ],
       "inPerson": true
@@ -95,6 +107,28 @@
         {
           "type": "flag",
           "id": "looked-again"
+        }
+      ]
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "text": "Watch aaripoyindi, madam. Police car meeda pettanu.",
+      "seconds": 4.5,
+      "when": [
+        {
+          "type": "deduction",
+          "id": "engineer-drew"
+        }
+      ]
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "text": "Athani coat lining lo dorikina recorder charge avuthundi, madam.",
+      "seconds": 5,
+      "when": [
+        {
+          "type": "deduction",
+          "id": "gate-killed"
         }
       ]
     }
@@ -112,31 +146,22 @@
     }
   },
   "clues": [
-    "page",
     "nine-lines",
     "watch",
-    "press-card",
     "notebook",
     "hands",
     "recorder",
     "winch",
-    "walt-statement",
     "mina-photo",
-    "patrol-log",
-    "crayon",
     "camera",
-    "tide-staff",
     "gauge-roll",
     "gate-record",
     "mina-statement"
   ],
   "deductions": [
     "posed",
-    "not-here",
-    "left-hut",
     "engineer-drew",
     "time-lie",
-    "winch-0405",
     "gate-killed"
   ],
   "characters": [
@@ -213,19 +238,34 @@
       ]
     },
     {
-      "model": "hut-drawer",
-      "position": [
-        18.42,
-        0.92,
-        2.9
-      ]
-    },
-    {
       "model": "bucket",
       "position": [
         19.1,
         0,
         4.75
+      ]
+    },
+    {
+      "model": "press-card",
+      "position": [
+        -1.1,
+        0.03,
+        -60.1
+      ]
+    },
+    {
+      "model": "watch-tray",
+      "position": [
+        11.0,
+        0.98,
+        11.15
+      ],
+      "rotation": -1.05,
+      "when": [
+        {
+          "type": "deduction",
+          "id": "engineer-drew"
+        }
       ]
     }
   ],
@@ -252,24 +292,22 @@
       "id": "search",
       "type": "collect",
       "required": [
-        "page",
         "nine-lines",
-        "press-card",
+        "hands",
         "notebook",
         "winch"
       ],
       "optional": [
         "watch",
-        "hands",
         "recorder"
       ],
-      "text": "Search the end of the pier, and find out who he was"
+      "text": "Find out what happened to him. Look at the lines, his hands, the notebook and the winch"
     },
     {
       "id": "night",
       "type": "deduction",
       "target": "posed",
-      "text": "Work out how he got here. Open the evidence board and join two clues"
+      "text": "Work out how he got here. Stand beside him and use Focus"
     },
     {
       "id": "nora",
@@ -321,7 +359,7 @@
           "id": "camera"
         }
       ],
-      "text": "Question the night watchman beside the hut. Prove where he was"
+      "text": "Question the night watchman beside the hut. Something you have proves that he is lying"
     },
     {
       "id": "closed",
@@ -340,7 +378,7 @@
       "lines": [
         {
           "speaker": "Captain Hale",
-          "text": "Athani camera watchman daggara undi. Log antha abaddham. Ardharaatri ekkada unnado cheppaleka pothunnadu."
+          "text": "Athani camera watchman daggara undi. Abaddham cheppadu. Ardharaatri ekkada unnado cheppaleka pothunnadu."
         },
         {
           "speaker": "Captain Hale",
@@ -361,19 +399,25 @@
       "id": "staff",
       "type": "deduction",
       "target": "engineer-drew",
-      "text": "Something is wrong. Look at the harbour again, and at the nine lines"
+      "text": "Something is wrong. Look at the harbour again"
     },
     {
       "id": "water",
       "type": "deduction",
       "target": "time-lie",
-      "text": "Prove what the water really did"
+      "text": "Prove what the water really did. Open the tide gauge, turn back the watch, and join them on the board"
     },
     {
       "id": "gate",
       "type": "deduction",
       "target": "gate-killed",
-      "text": "Find out what let the water in"
+      "text": "Find out what let the water in",
+      "effects": [
+        {
+          "type": "giveClue",
+          "id": "recorder"
+        }
+      ]
     },
     {
       "id": "mina-again",
@@ -414,49 +458,7 @@
         },
         {
           "type": "clue",
-          "id": "hands"
-        },
-        {
-          "type": "clue",
           "id": "recorder"
-        }
-      ]
-    },
-    {
-      "text": "Read the watchman's log, on the side of the hut",
-      "when": [
-        {
-          "type": "flag",
-          "id": "profile-open"
-        }
-      ],
-      "done": [
-        {
-          "type": "clue",
-          "id": "patrol-log"
-        },
-        {
-          "type": "detail",
-          "id": "patrol-log"
-        }
-      ]
-    },
-    {
-      "text": "Compare the photograph with the log on the board",
-      "when": [
-        {
-          "type": "clue",
-          "id": "mina-photo"
-        },
-        {
-          "type": "clue",
-          "id": "patrol-log"
-        }
-      ],
-      "done": [
-        {
-          "type": "deduction",
-          "id": "left-hut"
         }
       ]
     },
@@ -470,27 +472,17 @@
         {
           "type": "clue",
           "id": "winch"
+        },
+        {
+          "type": "flag",
+          "id": "face-off",
+          "not": true
         }
       ],
       "done": [
         {
           "type": "flag",
           "id": "walt-heard"
-        }
-      ]
-    },
-    {
-      "text": "Explain the flat line on the tide gauge",
-      "when": [
-        {
-          "type": "detail",
-          "id": "gauge-roll"
-        }
-      ],
-      "done": [
-        {
-          "type": "deduction",
-          "id": "winch-0405"
         }
       ]
     }
@@ -506,11 +498,6 @@
         {
           "type": "clue",
           "id": "recorder",
-          "not": true
-        },
-        {
-          "type": "flag",
-          "id": "face-off",
           "not": true
         }
       ]
@@ -534,6 +521,20 @@
       ]
     },
     {
+      "text": "Somebody carried a light to him at 05:31. Otto says he never left his hut.",
+      "when": [
+        {
+          "type": "clue",
+          "id": "mina-photo"
+        },
+        {
+          "type": "clue",
+          "id": "camera",
+          "not": true
+        }
+      ]
+    },
+    {
       "text": "Eight dates in a notebook. Mina knew him well enough to read them.",
       "when": [
         {
@@ -552,48 +553,11 @@
       ]
     },
     {
-      "text": "Somebody carried a light to him at 05:31. The log does not mention it.",
-      "when": [
-        {
-          "type": "detail",
-          "id": "mina-photo"
-        },
-        {
-          "type": "deduction",
-          "id": "left-hut",
-          "not": true
-        }
-      ]
-    },
-    {
       "text": "Mina is hiding something.",
       "when": [
         {
           "type": "flag",
           "id": "nine-nights"
-        },
-        {
-          "type": "flag",
-          "id": "mina-closed",
-          "not": true
-        },
-        {
-          "type": "clue",
-          "id": "mina-statement",
-          "not": true
-        }
-      ]
-    },
-    {
-      "text": "Mina will not talk to me any more. She is talking to Constable Lund.",
-      "when": [
-        {
-          "type": "flag",
-          "id": "looked-again"
-        },
-        {
-          "type": "flag",
-          "id": "mina-closed"
         },
         {
           "type": "clue",
@@ -631,11 +595,11 @@
       ]
     },
     {
-      "text": "I have not looked closely enough at his watch.",
+      "text": "His watch is dry now. It is on the police car.",
       "when": [
         {
-          "type": "flag",
-          "id": "looked-again"
+          "type": "deduction",
+          "id": "engineer-drew"
         },
         {
           "type": "detail",
@@ -788,7 +752,8 @@
           "fact": "Half past midnight"
         }
       }
-    ]
+    ],
+    "note": "Only a first idea. You can change it at any time."
   },
   "alibis": {
     "when": [
@@ -840,10 +805,26 @@
     "suspect": "otto",
     "seconds": 49,
     "shot": {
-      "from": [-14, 5.5, -16],
-      "to": [13.3, 1.35, -1.9],
-      "lookFrom": [2, 1.5, 4],
-      "lookTo": [14.4, 1.05, -0.12]
+      "from": [
+        -14,
+        5.5,
+        -16
+      ],
+      "to": [
+        13.3,
+        1.35,
+        -1.9
+      ],
+      "lookFrom": [
+        2,
+        1.5,
+        4
+      ],
+      "lookTo": [
+        14.4,
+        1.05,
+        -0.12
+      ]
     },
     "lines": [
       {
@@ -934,5 +915,455 @@
       ],
       "facing": -0.86
     }
-  }
+  },
+  "secondChances": true,
+  "spots": [
+    {
+      "id": "night",
+      "puzzle": "night",
+      "position": [
+        -1.2,
+        1.1,
+        -60.4
+      ],
+      "action": "Rebuild the night",
+      "when": [
+        {
+          "type": "flag",
+          "id": "seen-him"
+        },
+        {
+          "type": "clue",
+          "id": "nine-lines"
+        },
+        {
+          "type": "clue",
+          "id": "hands"
+        },
+        {
+          "type": "clue",
+          "id": "notebook"
+        },
+        {
+          "type": "clue",
+          "id": "winch"
+        }
+      ],
+      "proves": "posed",
+      "focus": true
+    },
+    {
+      "id": "staff",
+      "puzzle": "match",
+      "position": [
+        14.4,
+        1.1,
+        0.1
+      ],
+      "action": "Hold up the photograph of the nine lines",
+      "when": [
+        {
+          "type": "flag",
+          "id": "looked-again"
+        }
+      ],
+      "proves": "engineer-drew"
+    },
+    {
+      "id": "watch",
+      "puzzle": "watch",
+      "position": [
+        11.4,
+        1.05,
+        10.9
+      ],
+      "action": "Turn back the watch",
+      "when": [
+        {
+          "type": "deduction",
+          "id": "engineer-drew"
+        }
+      ],
+      "clue": "watch"
+    }
+  ],
+  "night": {
+    "questions": [
+      {
+        "id": "where",
+        "text": "Where did he drown?",
+        "choices": [
+          {
+            "text": "From this pier",
+            "scene": "fall",
+            "after": {
+              "speaker": "Rhea Kade",
+              "text": "Chethulu shubhram ga unnayi. Mari deenni kottadu?"
+            }
+          },
+          {
+            "text": "Out at sea",
+            "scene": "sea",
+            "after": {
+              "speaker": "Rhea Kade",
+              "text": "Ikkada emi ledu. Mari deenni kottadu?"
+            }
+          },
+          {
+            "text": "Behind concrete",
+            "scene": "wall",
+            "right": true,
+            "after": {
+              "speaker": "Rhea Kade",
+              "text": "Concrete goda. Anduke chethulu ila ayyayi."
+            }
+          }
+        ]
+      },
+      {
+        "id": "how",
+        "text": "How did he get up here?",
+        "choices": [
+          {
+            "text": "He climbed",
+            "scene": "climb",
+            "after": {
+              "speaker": "Rhea Kade",
+              "text": "Thadi adugulu undali. Ikkada okkati kuda ledu."
+            }
+          },
+          {
+            "text": "The winch",
+            "scene": "winch",
+            "right": true,
+            "after": {
+              "speaker": "Rhea Kade",
+              "text": "Winch. Anduke rope antha thadi ga undi."
+            }
+          },
+          {
+            "text": "A boat brought him",
+            "scene": "boat",
+            "after": {
+              "speaker": "Rhea Kade",
+              "text": "Neellu chaala kinda unnayi. Chethulu andavu."
+            }
+          }
+        ]
+      },
+      {
+        "id": "when",
+        "text": "When was he put on his knees?",
+        "choices": [
+          {
+            "text": "Hours later",
+            "scene": "stay",
+            "right": true,
+            "after": {
+              "speaker": "Rhea Kade",
+              "text": "Konni gantala tarvatha. Appude ila kadalakunda untadu."
+            }
+          },
+          {
+            "text": "While he was alive",
+            "scene": "run",
+            "after": {
+              "speaker": "Rhea Kade",
+              "text": "Bathiki unte, parigettevadu."
+            }
+          },
+          {
+            "text": "Just after he drowned",
+            "scene": "slump",
+            "after": {
+              "speaker": "Rhea Kade",
+              "text": "Appude aithe, ila koorchodu. Padipothadu."
+            }
+          }
+        ]
+      }
+    ],
+    "last": {
+      "speaker": "Rhea Kade",
+      "text": "Idi kopam kaadu. Idi... alankaram."
+    }
+  },
+  "help": [
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "flag",
+          "id": "seen-him"
+        },
+        {
+          "type": "clue",
+          "id": "hands",
+          "not": true
+        }
+      ],
+      "nudge": "Athani chethulu choodandi, madam.",
+      "plainly": "Athani pakkana nilabadi, chethulu daggara nunchi choodandi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "flag",
+          "id": "seen-him"
+        },
+        {
+          "type": "clue",
+          "id": "nine-lines",
+          "not": true
+        }
+      ],
+      "nudge": "Aa pasupu geethalu choosara, madam?",
+      "plainly": "Geethala mundhu nilabadi photo theeyandi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "flag",
+          "id": "seen-him"
+        },
+        {
+          "type": "clue",
+          "id": "notebook",
+          "not": true
+        }
+      ],
+      "nudge": "Athani notebook kinda padi undi, madam.",
+      "plainly": "Notebook athani venaka, konchem edama vaipu undi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "flag",
+          "id": "seen-him"
+        },
+        {
+          "type": "clue",
+          "id": "winch",
+          "not": true
+        }
+      ],
+      "nudge": "Aa winch rope inka thadi ga undi, madam.",
+      "plainly": "Gauge box pakkana unna winch choodandi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "clue",
+          "id": "winch"
+        },
+        {
+          "type": "deduction",
+          "id": "posed",
+          "not": true
+        }
+      ],
+      "nudge": "Raatri em jarigindo okka sari oohinchandi, madam.",
+      "plainly": "Athani pakkana nilabadi, Focus vaadandi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "flag",
+          "id": "met-mina"
+        },
+        {
+          "type": "clue",
+          "id": "mina-photo",
+          "not": true
+        }
+      ],
+      "nudge": "Mina bhayapaduthundi, madam. Gattiga adagakandi.",
+      "plainly": "Emi matladakunda wait cheyandi. Thane chepthundi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "clue",
+          "id": "mina-photo"
+        },
+        {
+          "type": "flag",
+          "id": "nine-nights",
+          "not": true
+        }
+      ],
+      "nudge": "Aa enimidi thedeelu Mina ki thelusemo, madam.",
+      "plainly": "Mina ki notebook chupinchandi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "clue",
+          "id": "mina-photo"
+        },
+        {
+          "type": "flag",
+          "id": "nine-nights"
+        },
+        {
+          "type": "clue",
+          "id": "camera",
+          "not": true
+        }
+      ],
+      "nudge": "Mina photo lo aa light evaridi, madam?",
+      "plainly": "Otto ki Mina photo chupinchandi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "flag",
+          "id": "looked-again"
+        },
+        {
+          "type": "deduction",
+          "id": "engineer-drew",
+          "not": true
+        }
+      ],
+      "nudge": "Ilaanti geethalu ee harbour lo inkekkado choosa.",
+      "plainly": "Harbour goda meeda aa tella board choodandi. Mee photo daani mundhu pattukondi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "deduction",
+          "id": "engineer-drew"
+        },
+        {
+          "type": "clue",
+          "id": "gauge-roll",
+          "not": true
+        }
+      ],
+      "nudge": "Pier 9 ki sontha tide gauge undi, madam.",
+      "plainly": "Pasupu geethala venaka unna box teravandi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "clue",
+          "id": "gauge-roll"
+        },
+        {
+          "type": "detail",
+          "id": "watch",
+          "not": true
+        }
+      ],
+      "nudge": "Watch police car daggara undi, madam.",
+      "plainly": "Police car daggara, watch mullu venakki tippandi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "clue",
+          "id": "gauge-roll"
+        },
+        {
+          "type": "detail",
+          "id": "watch"
+        },
+        {
+          "type": "deduction",
+          "id": "time-lie",
+          "not": true
+        }
+      ],
+      "nudge": "Watch cheppe time, gauge cheppe time. Rendu polchandi, madam.",
+      "plainly": "Board lo watch ni tide roll tho kalapandi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "deduction",
+          "id": "time-lie"
+        },
+        {
+          "type": "clue",
+          "id": "gate-record",
+          "not": true
+        }
+      ],
+      "nudge": "Tunnel lopaliki neellu ela vachayi, madam?",
+      "plainly": "Harbour goda daggara storm gate panel choodandi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "deduction",
+          "id": "time-lie"
+        },
+        {
+          "type": "clue",
+          "id": "gate-record"
+        },
+        {
+          "type": "deduction",
+          "id": "gate-killed",
+          "not": true
+        }
+      ],
+      "nudge": "Gate terichinappudu athanu ekkada unnadu, madam?",
+      "plainly": "Gate record venaka vaipu choodandi. Board lo daanni athani chethulatho kalapandi."
+    },
+    {
+      "speaker": "Constable Bea Lund",
+      "when": [
+        {
+          "type": "deduction",
+          "id": "gate-killed"
+        },
+        {
+          "type": "clue",
+          "id": "mina-statement",
+          "not": true
+        }
+      ],
+      "nudge": "Athani peru evariki thelusu, madam?",
+      "plainly": "Mina tho malli matladandi. Emi anakunda wait cheyandi."
+    },
+    {
+      "in": "photo",
+      "speaker": "Constable Bea Lund",
+      "nudge": "Thommidi geethalu kanapadaali, madam.",
+      "plainly": "Konchem venakki randi. Geethalu madhyalo unchandi."
+    },
+    {
+      "in": "match",
+      "speaker": "Constable Bea Lund",
+      "nudge": "Podugu geetha choodandi, madam.",
+      "plainly": "Photo lo podugu geetha, board meeda podugu geetha. Rendu okate chota pettandi."
+    },
+    {
+      "in": "watch",
+      "speaker": "Constable Bea Lund",
+      "nudge": "Glass meeda matti lo oka needa undi, madam.",
+      "plainly": "Mullu venakki tippandi. Aa needa meeda aagevaraku."
+    },
+    {
+      "in": "night",
+      "speaker": "Constable Bea Lund",
+      "nudge": "Athani chethulu, aa rope. Rendu gurthu cheskondi, madam.",
+      "plainly": "Concrete. Winch. Chaala gantala tarvatha."
+    }
+  ]
 }

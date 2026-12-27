@@ -1,11 +1,14 @@
 'use client';
 
-import { Suspense } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Suspense, useRef } from 'react';
+import type { Group } from 'three';
+import { night } from '../core/night';
 import { type StillPose, StillPerson } from '../player/RealPerson';
 import { Page } from './pierClues';
 
 /** On his knees, sitting back a little, with his hands on his thighs and his head bowed. Nothing graphic: he looks asleep. */
-const POSE: StillPose = {
+export const KNEELING: StillPose = {
   hips: 0.44,
   eyesShut: true,
   joints: {
@@ -30,13 +33,18 @@ const POSE: StillPose = {
 
 /** Ilan Mercer, as he was left: facing the sea, with a page over his eyes. */
 export function KneelingMan() {
+  const body = useRef<Group>(null);
+  // While Rhea rebuilds the night, a ghost is in his place.
+  useFrame(() => void (body.current!.visible = !night.on));
   return (
-    <Suspense fallback={null}>
-      <StillPerson who="ilan" pose={POSE}>
-        <group position={[0, -0.03, -0.045]} rotation-y={Math.PI}>
-          <Page bend={0.1} />
-        </group>
-      </StillPerson>
-    </Suspense>
+    <group ref={body}>
+      <Suspense fallback={null}>
+        <StillPerson who="ilan" pose={KNEELING}>
+          <group position={[0, -0.03, -0.045]} rotation-y={Math.PI}>
+            <Page bend={0.1} />
+          </group>
+        </StillPerson>
+      </Suspense>
+    </group>
   );
 }

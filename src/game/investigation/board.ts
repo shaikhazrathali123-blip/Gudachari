@@ -27,7 +27,7 @@ export function link(c: CaseContent, s: CaseState, a: string, b: string): void {
     if (unseen) return think(s, `There is something here. I should look at ${name(c, unseen)} more closely.`);
     s.deductions.push(match.id);
     s.wrongLinks = 0;
-    return think(s, match.title + '.');
+    return think(s, match.thought ?? match.title + '.');
   }
 
   const partOf = deductions.some((d) => !s.deductions.includes(d.id) && group.every((id) => d.links.includes(id)));
@@ -44,11 +44,11 @@ export function link(c: CaseContent, s: CaseState, a: string, b: string): void {
 /** Only answers after three wrong tries, and only when asked. */
 export function askHint(c: CaseContent, s: CaseState): void {
   if (s.wrongLinks < TRIES_BEFORE_HINT) return;
-  const open = Object.values(c.deductions).filter((d) => !s.deductions.includes(d.id));
+  const open = Object.values(c.deductions).filter((d) => d.links.length > 0 && !s.deductions.includes(d.id));
   const ready = open.find((d) => d.links.every((id) => s.clues.includes(id)));
   if (!ready) return think(s, open.length ? 'I need more evidence before this makes sense.' : 'I have worked out all I can.');
   const unseen = ready.details.find((id) => !s.details.includes(id));
-  think(s, unseen ? `I should ${c.clues[unseen]!.detail!.zoom ? 'look closely at' : 'turn over'} ${name(c, unseen)}.` : ready.hint);
+  think(s, unseen ? `I should ${c.clues[unseen]!.detail!.zoom || c.clues[unseen]!.detail!.puzzle ? 'look closely at' : 'turn over'} ${name(c, unseen)}.` : ready.hint);
 }
 
 /** A clue inside a sentence: "the tide table", but "Ilan's camera". */

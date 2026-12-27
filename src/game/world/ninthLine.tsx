@@ -1,11 +1,11 @@
 'use client';
 
 import { useMemo } from 'react';
-import { BoxGeometry, CylinderGeometry } from 'three';
+import { CylinderGeometry } from 'three';
 import { type Draw, paper, useDrawing } from './drawing';
 import { Painted, block, painted } from './harbourClues';
 import { Parts } from './parts';
-import { TIDE_STAFFS } from './pier9';
+import { GAUGE_HOUSE, TIDE_STAFFS } from './pier9';
 import { weathered } from './weathered';
 
 /** Objects made for The Ninth Line. The marks on the wall and on the tide staffs follow the same rule: every fifth is longer. */
@@ -16,14 +16,17 @@ const isLong = (n: number) => n % 5 === 0;
 
 const YELLOW = [226, 178, 34] as const;
 /** Metres. The picture is this big on the wall. */
-const LINES = { width: 0.86, height: 1.06 } as const;
+export const LINES = { width: 0.86, height: 1.06, step: 0.11 } as const;
+/** From the gauge house to the middle of the lines. */
+const ON_DOOR = [-0.04, 1.17, 0.283] as const;
+export const LINES_PLACE = [GAUGE_HOUSE.x + ON_DOOR[0], ON_DOOR[1], GAUGE_HOUSE.z + ON_DOOR[2]] as const;
 
 const drawLines: Draw = (ctx, w, h) => {
   ctx.clearRect(0, 0, w, h);
   let s = 11;
   const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let n = 1; n <= 9; n++) {
-    const y = h * (0.06 + (n - 1) * 0.11);
+    const y = h * (0.06 + (n - 1) * LINES.step);
     const long = w * (isLong(n) ? 0.92 : 0.56);
     // Wax on rough paint: thousands of small grains, thicker in the middle of the stroke.
     for (let i = 0; i < long * 11; i++) {
@@ -43,6 +46,50 @@ function Marks({ z }: { z: number }) {
     </mesh>
   );
 }
+
+const pictures = new Map<string, string>();
+/** A drawing as a picture for the page. Drawn once. */
+function picture(key: string, w: number, h: number, draw: Draw): string {
+  let url = pictures.get(key);
+  if (!url) {
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    draw(canvas.getContext('2d')!, w, h);
+    pictures.set(key, (url = canvas.toDataURL()));
+  }
+  return url;
+}
+
+/** Rhea's photograph of the nine lines. Without the door it is see-through, to hold in front of something. */
+export const linesPicture = (door: boolean): string =>
+  picture(`lines ${door}`, 640, 790, (ctx, w, h) => {
+    const lit = ctx.createRadialGradient(w * 0.45, h * 0.4, 0, w / 2, h / 2, h * 0.75);
+    lit.addColorStop(0, '#7d9195');
+    lit.addColorStop(1, '#2c383b');
+    drawLines(ctx, w, h);
+    if (!door) return;
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = lit;
+    ctx.fillRect(0, 0, w, h);
+  });
+
+/** The tide staff on the harbour wall, `high` gaps high and `wide` gaps wide, close enough to measure. */
+export const staffCloseUp = (high: number, wide: number): string =>
+  picture(`staff ${high} ${wide}`, Math.round(60 * wide), 60 * high, (ctx, w, h) => {
+    paper(ctx, w, h, '#dfe2dc');
+    for (let n = 1; n < high; n++) {
+      ctx.fillStyle = '#14181a';
+      // As long as the lines in the photograph when both are the same size.
+      const long = (LINES.width / LINES.height / LINES.step) * (isLong(n) ? 0.92 : 0.56) * 60;
+      ctx.fillRect(w * 0.05, h - n * 60 - 8, long, 16);
+    }
+    for (let i = 0; i < 420; i++) {
+      const t = ((i * 71) % 97) / 97;
+      ctx.fillStyle = `rgba(70,84,58,${0.16 * (1 - t)})`;
+      ctx.fillRect((i * 53) % w, h * (1 - t * t * 0.6), 3 + (i % 11), 2 + (i % 7));
+    }
+  });
 
 const makeDoor = () => painted([[block(0.98, 1.16, 0.03, 0, 0, -0.016), '#64777a'], [block(0.03, 0.12, 0.03, 0.45, 0, 0.012), '#2b3133']]);
 
@@ -78,8 +125,8 @@ export function GaugeHouse() {
   return (
     <group>
       <mesh geometry={shape} material={material} castShadow receiveShadow />
-      <group position={[-0.04, 1.17, 0]}>
-        <Marks z={0.283} />
+      <group position={[ON_DOOR[0], ON_DOOR[1], 0]}>
+        <Marks z={ON_DOOR[2]} />
       </group>
     </group>
   );
@@ -176,9 +223,6 @@ function Staff({ metres }: { metres: number }) {
   );
 }
 
-/** Nine marks and a little more, for a closer look. */
-export const TideStaffPiece = () => <Staff metres={STAFF.step * 9.7} />;
-
 export const TideStaffs = () =>
   TIDE_STAFFS.map((s, i) => (
     <group key={i} position={[s.x, (s.low + s.high) / 2, s.z]} rotation-y={s.yaw}>
@@ -187,35 +231,6 @@ export const TideStaffs = () =>
   ));
 
 // ---------------------------------------------------------------- small things
-
-const drawStamp: Draw = (ctx, w, h) => {
-  paper(ctx, w, h, '#d9ab22');
-  ctx.fillStyle = 'rgba(60,40,0,0.85)';
-  ctx.font = '700 44px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('CITY WATER', w / 2, h / 2 + 2);
-};
-
-const makeCrayon = () =>
-  painted([
-    [new BoxGeometry(0.104, 0.017, 0.017), '#dcae24'],
-    [new CylinderGeometry(0.0035, 0.0088, 0.02, 14).rotateZ(-Math.PI / 2).translate(0.062, 0, 0), '#e8bd35'],
-    [block(0.004, 0.0176, 0.0176, -0.045, 0, 0), '#6a5210'],
-  ]);
-/** Square, like the ones used on timber and steel. */
-export function Crayon() {
-  const stamp = useDrawing(drawStamp, 400, 72);
-  return (
-    <group>
-      <Painted make={makeCrayon} roughness={0.6} />
-      <mesh position={[0.006, 0, -0.0087]} rotation-y={Math.PI}>
-        <planeGeometry args={[0.088, 0.0158]} />
-        <meshStandardMaterial map={stamp} roughness={0.6} />
-      </mesh>
-    </group>
-  );
-}
 
 const makeRecorder = () =>
   painted([
@@ -228,15 +243,3 @@ const makeRecorder = () =>
     [block(0.012, 0.008, 0.008, 0.014, 0.063, 0), '#8d9498'],
   ]);
 export const Recorder = () => <Painted make={makeRecorder} roughness={0.4} metalness={0.1} />;
-
-const makeDrawer = () =>
-  painted([
-    [block(0.24, 0.2, 0.42, 0, 0, 0), '#4c4336'],
-    [block(0.2, 0.012, 0.38, 0.09, 0.075, 0), '#2a241c'],
-    [block(0.012, 0.13, 0.4, 0.2, 0.03, 0), '#6b5a43'],
-    [block(0.2, 0.09, 0.012, 0.1, 0.04, 0.19), '#5d4e3a'],
-    [block(0.2, 0.09, 0.012, 0.1, 0.04, -0.19), '#5d4e3a'],
-    [block(0.02, 0.02, 0.08, 0.215, 0.04, 0), '#8d9498'],
-  ]);
-/** The watchman's drawer, on the outside wall of the hut and pulled open. */
-export const HutDrawer = () => <Painted make={makeDrawer} roughness={0.7} />;

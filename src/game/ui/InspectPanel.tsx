@@ -133,7 +133,7 @@ function Turntable({ clue, view, onNotice }: { clue: Clue; view: RefObject<View>
     g.quaternion.slerp(view.current.goal, 1 - Math.exp(-12 * dt));
     g.scale.setScalar(damp(g.scale.x, (view.current.zoom * 1.15) / size, 10, dt));
 
-    if (!clue.detail || seen.current.told) return;
+    if (!clue.detail || clue.detail.puzzle || seen.current.told) return;
     facing.set(...clue.detail.facing).applyQuaternion(g.quaternion);
     seen.current.seconds = facing.z > NOTICE_FACING && view.current.zoom >= clue.detail.zoom ? seen.current.seconds + dt : 0;
     if (seen.current.seconds < NOTICE_SECONDS) return;

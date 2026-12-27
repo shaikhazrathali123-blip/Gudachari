@@ -1,7 +1,7 @@
 import type { CaseContent } from '@/content';
 import { LEVELS } from '../world/levels';
 import { type CaseState, newCaseState } from './caseState';
-import { addTo, applyEffects, cluesInWorld, holds } from './engine';
+import { addTo, applyEffects, cluesInWorld, holds, nightFlag, spotsNow } from './engine';
 
 /**
  * Checks that a case can be finished. Collects everything the player could ever learn before each
@@ -36,6 +36,18 @@ export function findProblems(c: CaseContent): string[] {
     for (const st of p.interrogation?.statements ?? []) {
       if (st.silence?.next) known('node', st.silence.next, c.dialogues[p.dialogue ?? '']?.nodes ?? {}, `${p.id}, statement ${st.id}`);
     }
+  }
+  for (const d of Object.values(c.deductions)) {
+    if (d.links.length === 0 && !mission.spots.some((x) => x.proves === d.id)) problems.push(`deduction ${d.id}: nothing proves it`);
+  }
+  for (const x of mission.spots) {
+    if (x.proves) known('deduction', x.proves, c.deductions, `spot ${x.id}`);
+    if (x.clue) known('clue', x.clue, c.clues, `spot ${x.id}`);
+    if (x.puzzle === 'night' && !mission.night) problems.push(`spot ${x.id}: there is no night to rebuild`);
+    if (x.puzzle === 'watch' && !x.clue) problems.push(`spot ${x.id}: there is no watch`);
+  }
+  for (const q of mission.night?.questions ?? []) {
+    if (q.choices.filter((x) => x.right).length !== 1) problems.push(`night ${q.id}: needs one right answer`);
   }
   for (const a of mission.alibis?.people ?? []) known('character', a.person, c.characters, 'alibis');
   for (const slot of mission.profile?.slots ?? []) {
@@ -99,11 +111,12 @@ export function findProblems(c: CaseContent): string[] {
     if (!holds(s, e.when.filter((x) => !x.not))) problems.push(`extra "${e.text}" is never shown`);
   }
   // Some gaps are only for players whose suspects stopped talking.
-  for (const p of Object.values(c.characters)) applyEffects(s, p.interrogation?.lawyer.effects ?? []);
+  for (const p of Object.values(c.characters)) applyEffects(s, p.interrogation?.lawyer?.effects ?? []);
   for (const g of mission.gaps) {
     if (!holds(s, g.when.filter((x) => !x.not))) problems.push(`gap "${g.text}" is never shown`);
     if (g.when.every((x) => !x.not)) problems.push(`gap "${g.text}" can never be filled`);
   }
+  for (const h of mission.help) if (!holds(s, h.when.filter((x) => !x.not))) problems.push(`help "${h.nudge}" is never given`);
   for (const r of mission.radio) if (!holds(s, r.when.filter((x) => !x.not))) problems.push(`radio "${r.text}" is never heard`);
   if (!mission.ending && !mission.objectives.some((o) => o.type === 'accuse' || o.type === 'roam')) problems.push('the mission has no ending');
   return problems;
@@ -116,9 +129,17 @@ function learnEverything(c: CaseContent, s: CaseState): void {
   for (let before = -1; before !== size(); ) {
     before = size();
     for (const id of cluesInWorld(c, s)) addTo(s.clues, id);
-    for (const id of s.clues) if (c.clues[id]?.detail) addTo(s.details, id);
+    for (const spot of spotsNow(c, s)) if (spot.clue) addTo(s.clues, spot.clue);
+    for (const id of s.clues) {
+      const detail = c.clues[id]?.detail;
+      if (detail && possible(detail.when)) addTo(s.details, id);
+    }
+    for (const spot of spotsNow(c, s)) {
+      if (spot.puzzle === 'night') for (const q of c.mission.night!.questions) addTo(s.flags, nightFlag(q.id));
+      if (spot.proves) addTo(s.deductions, spot.proves);
+    }
     for (const d of Object.values(c.deductions)) {
-      if (d.links.every((x) => s.clues.includes(x)) && d.details.every((x) => s.details.includes(x))) addTo(s.deductions, d.id);
+      if (d.links.length > 0 && d.links.every((x) => s.clues.includes(x)) && d.details.every((x) => s.details.includes(x))) addTo(s.deductions, d.id);
     }
     for (const p of Object.values(c.characters)) {
       const talk = p.dialogue && c.dialogues[p.dialogue];

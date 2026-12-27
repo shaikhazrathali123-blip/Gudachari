@@ -27,6 +27,8 @@ export function TalkPanel({ onClose }: { onClose: () => void }) {
   const { content, state, dispatch } = useCase();
   const [choosing, setChoosing] = useState(false);
   /** The statement that Rhea is answering with silence. */
+  /** The statement that Rhea has pushed at, which did not work. */
+  const [pushed, setPushed] = useState<string | null>(null);
   const [silent, setSilent] = useState<string | null>(null);
   usePadNavigation(() => (choosing ? setChoosing(false) : onClose()));
   const { talk } = state;
@@ -51,7 +53,8 @@ export function TalkPanel({ onClose }: { onClose: () => void }) {
   const suspect = state.suspects[talk.person]!;
   const statement = person.interrogation!.statements[talk.statement]!;
   if (silent === statement.id && talk.reply === null) return <Silence person={person.id} name={person.name} />;
-  const meters = (
+  // Nobody runs out of patience in a case without a lawyer, so there is nothing to measure.
+  const meters = person.interrogation!.lawyer && (
     <div className="meters">
       <Meter label="Nammakam" value={suspect.trust} />
       <Meter label="Othidi" value={suspect.pressure} />
@@ -95,11 +98,11 @@ export function TalkPanel({ onClose }: { onClose: () => void }) {
           <button key="believe" autoFocus onClick={() => dispatch({ type: 'believe' })}>
             Nammu
           </button>
-          <button key="press" onClick={() => dispatch({ type: 'press' })}>
+          <button key="press" onClick={() => (setPushed(statement.id), dispatch({ type: 'press' }))}>
             Gattiga adugu
           </button>
           {statement.silence && (
-            <button key="wait" onClick={() => setSilent(statement.id)}>
+            <button key="wait" className={pushed === statement.id ? 'primary' : undefined} onClick={() => setSilent(statement.id)}>
               Emi matladaku
             </button>
           )}

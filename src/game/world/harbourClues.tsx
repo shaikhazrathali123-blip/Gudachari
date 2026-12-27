@@ -198,32 +198,6 @@ export const GatePanel = () => <Painted make={makePanel} metalness={0.2} />;
 
 // ---------------------------------------------------------------- the watchman's things
 
-const logPage = (heading: string, rows: string[][]): Draw => (ctx, w, h) => {
-  paper(ctx, w, h, '#e2dcc5');
-  ctx.fillStyle = 'rgba(70,90,120,0.3)';
-  for (let y = 110; y < h - 20; y += 46) ctx.fillRect(16, y, w - 32, 1.5);
-  ctx.fillStyle = '#2b2a26';
-  ctx.font = '600 26px system-ui, sans-serif';
-  ctx.fillText(heading, 24, 60);
-  ctx.fillStyle = INK;
-  ctx.font = HAND;
-  rows.forEach((row, i) => row.forEach((cell, k) => ctx.fillText(cell, k ? 118 : 24, 146 + i * 92)));
-  rows.forEach((_, i) => ctx.fillText('All quiet.', 118, 188 + i * 92));
-};
-const drawLog = logPage('PATROLS, PIER 9', [['05:00', 'Walked the pier.'], ['05:30', 'In the hut.'], ['06:00', 'In the hut.']]);
-const drawLogBack = logPage('PATROLS, PIER 9', [['07:00', 'Walked the pier.']]);
-export function PatrolLog() {
-  return (
-    <group>
-      <Sheet front={drawLog} back={drawLogBack} size={[0.17, 0.23]} pixels={[380, 514]} />
-      <mesh position={[0, 0.118, 0]}>
-        <boxGeometry args={[0.09, 0.022, 0.012]} />
-        <meshStandardMaterial color="#8d949a" roughness={0.3} metalness={0.8} />
-      </mesh>
-    </group>
-  );
-}
-
 const makeBucket = () =>
   painted([
     [new CylinderGeometry(0.17, 0.13, 0.32, 24, 1, true).translate(0, 0.16, 0), '#5d6366'],
@@ -364,7 +338,5 @@ const statement = (who: string, text: string[]): Draw => (ctx, w, h) => {
   lines(ctx, text, 28, 108, 44);
 };
 const blank: Draw = (ctx, w, h) => paper(ctx, w, h, '#e2ddcd');
-const waltSays = statement('W. DEKKER', ['Naalugu dhaati padi', 'nimishalaki winch', 'chappudu vinna.', 'Neeti meeda sound', 'dooram velthundi.']);
 const minaSays = statement('M. VOSS', ['Nenu water office ki', 'phone chesa. Aame', 'reporter peru', 'adigindi. Nenu', 'cheppesa.']);
-export const WaltStatement = () => <Sheet front={waltSays} back={blank} size={[0.18, 0.21]} pixels={[400, 467]} />;
 export const MinaStatement = () => <Sheet front={minaSays} back={blank} size={[0.18, 0.21]} pixels={[400, 467]} />;

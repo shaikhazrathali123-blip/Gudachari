@@ -21,6 +21,7 @@ export function useTargetLabel(): string | null {
     return driving ? 'Get out' : leaving ? 'Get in and leave' : `Get in the ${name}`;
   }
   if (target.kind === 'person') return `Talk to ${content.characters[target.id]?.name}`;
+  if (target.kind === 'spot') return content.mission.spots.find((s) => s.id === target.id)?.action ?? null;
   const clue = content.clues[target.id];
   return clue ? `${clue.action} ${inWords(clue.name)}` : null;
 }

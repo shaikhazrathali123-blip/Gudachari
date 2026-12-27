@@ -12,9 +12,10 @@ import { forwardRef, Suspense, useEffect, useImperativeHandle, useMemo, useRef }
 import { AdditiveBlending, CanvasTexture, type Group, type Sprite, Vector3 } from 'three';
 import { useShallow } from 'zustand/react/shallow';
 import type { CaseContent } from '@/content';
-import type { Character } from '@/content/schema';
+import type { Character, Spot } from '@/content/schema';
 import { damp } from '../core/cameraRig';
 import { focus } from '../core/focus';
+import { night } from '../core/night';
 import { readout } from '../core/readout';
 import { type PersonNow, session } from '../core/session';
 import { focusChime } from '../core/sound';
@@ -25,9 +26,10 @@ import { PlayerModel, type PlayerModelHandle, standingPerson } from '../player/P
 import { RealPerson } from '../player/RealPerson';
 import { PLAYER, TIME_STEP } from '../player/playerSim';
 import { ASSETS } from '../world/assets';
+import { NightGhost } from '../world/NightGhost';
 import { useModels } from '../world/models';
-import { useCase } from './caseStore';
-import { type TickWorld, cluesInWorld, currentObjective, holds, peopleNow } from './engine';
+import { openSpot, useCase } from './caseStore';
+import { type TickWorld, cluesInWorld, currentObjective, holds, peopleNow, spotsNow } from './engine';
 
 const CHEST = 1.1;
 const HEIGHT = PLAYER.standHalfHeight + PLAYER.radius;
@@ -46,6 +48,8 @@ function CaseThings({ content }: { content: CaseContent }) {
   const visible = useCase(useShallow((s) => cluesInWorld(content, s.state)));
   const examined = useCase(useShallow((s) => s.state.clues.filter((id) => content.clues[id]!.stays)));
   const props = useCase(useShallow((s) => content.mission.props.map((p) => holds(s.state, p.when))));
+  const spots = useCase(useShallow((s) => spotsNow(content, s.state)));
+  const rebuilding = useGame((s) => s.panel === 'night');
   // As text, so that this is only drawn again when somebody comes, goes or moves.
   const places = useCase((s) => JSON.stringify(peopleNow(content, s.state).map((p) => [p.id, p.position, p.facing])));
   const people = useMemo(
@@ -82,7 +86,17 @@ function CaseThings({ content }: { content: CaseContent }) {
       {people.map((c) => (
         <Person key={`${c.id} ${c.position}`} character={c} glow={glow} />
       ))}
-      <Director content={content} people={people} visible={visible} />
+      {spots.map((spot) => (
+        <group key={spot.id} position={spot.position}>
+          <Glow texture={glow} size={1.3} y={0} />
+        </group>
+      ))}
+      {rebuilding && (
+        <Suspense fallback={null}>
+          <NightGhost />
+        </Suspense>
+      )}
+      <Director content={content} people={people} visible={visible} spots={spots} />
     </>
   );
 }
@@ -115,7 +129,7 @@ function Glow({ texture, size, y = 0.1 }: { texture: CanvasTexture; size: number
     s.getWorldPosition(at);
     const distance = Math.hypot(at.x - readout.x, at.y - readout.y, at.z - readout.z);
     const near = Math.max(0, 1 - distance / FOCUS_RANGE);
-    const strength = near > 0 ? (bright ? 1 : 0.35 + 0.65 * near) : 0;
+    const strength = near > 0 && !night.on ? (bright ? 1 : 0.35 + 0.65 * near) : 0;
     s.material.opacity = focus.amount * strength;
     s.visible = s.material.opacity > 0.01;
   });
@@ -260,7 +274,7 @@ const CAR_REACH = 2.9;
 const CAR_STOPPED = 1.5;
 
 /** Runs the mission rules ten times a second, finds what can be interacted with, and plays the Focus chime. */
-function Director({ content, people, visible }: { content: CaseContent; people: Character[]; visible: string[] }) {
+function Director({ content, people, visible, spots }: { content: CaseContent; people: Character[]; visible: string[]; spots: Spot[] }) {
   const { world, rapier } = useRapier();
   const clock = useRef({ tick: 0, chime: 0 });
   const tools = useMemo(
@@ -277,11 +291,12 @@ function Director({ content, people, visible }: { content: CaseContent; people: 
         const [x, y, z] = content.clues[id]!.position!;
         return { kind: 'clue' as const, id, x, y, z };
       }),
+      ...spots.map(({ id, position: [x, y, z] }) => ({ kind: 'spot' as const, id, x, y, z })),
       ...people
         .filter((c) => c.dialogue)
         .map((c) => ({ kind: 'person' as const, id: c.id, x: c.position[0], y: CHEST, z: c.position[2] })),
     ],
-    [content, people, visible],
+    [content, people, visible, spots],
   );
 
   /** True when no wall stands between Rhea's chest and the thing. */
@@ -340,7 +355,8 @@ function Director({ content, people, visible }: { content: CaseContent; people: 
       // Prefer what the camera points at when several things are close together.
       const ahead = (dx * forward.x + dz * forward.z) / (flat * (ground || 1));
       const score = distance - ahead;
-      if (distance <= REACH && score < bestScore && canReach(t, distance)) {
+      // Spots are often on top of something solid, so nothing is checked in between.
+      if (distance <= REACH && score < bestScore && (t.kind === 'spot' || canReach(t, distance))) {
         best = t;
         bestScore = score;
       }
@@ -350,6 +366,10 @@ function Director({ content, people, visible }: { content: CaseContent; people: 
       c.chime = CHIME_SECONDS;
       focusChime(pan, 1 - nearest / FOCUS_RANGE);
     }
+
+    // Looking at the scene with Focus is enough to start thinking about it.
+    const near = !driving && focus.held && spots.find((x) => x.focus && Math.hypot(x.position[0] - readout.x, x.position[2] - readout.z) <= REACH);
+    if (near) return openSpot(near);
 
     const game = useGame.getState();
     const meter = readMeter(content);

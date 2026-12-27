@@ -14,6 +14,7 @@ import { type Group, type PerspectiveCamera, Vector3 } from 'three';
 import { CameraRig, damp } from '../core/cameraRig';
 import type { InputManager } from '../core/input';
 import { focus } from '../core/focus';
+import { night } from '../core/night';
 import { session } from '../core/session';
 import { shot } from '../core/shot';
 import { isLive, useGame, useSettings } from '../core/store';
@@ -89,7 +90,7 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
   useFrame((_, dt) => {
     const f = input.sample(dt);
     const { driving } = useGame.getState();
-    focus.held = f.focus && isLive() && !driving;
+    focus.held = night.on || (f.focus && isLive() && !driving);
     if (!isLive() || !rig.current) return;
     const { sensitivity, invertY, walkSpeed } = useSettings.getState();
     rig.current.turn(f.lookX * sensitivity, f.lookY * sensitivity * (invertY ? -1 : 1));

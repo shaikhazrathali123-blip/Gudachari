@@ -32,14 +32,18 @@ export const outcomeSchema = z.object({
   text: z.string(),
 });
 
-const lineSchema = z.object({ speaker: z.string(), text: z.string() });
+export const lineSchema = z.object({ speaker: z.string(), text: z.string() });
 
 /** One step of facing the killer. The server sends each step only when the one before is done. */
 export const faceoffStepSchema = z.object({
   /** Which step this is, for the answer. */
   step: z.number().int().min(0),
-  /** `proof` is a lie to break with one clue. `reply` is a choice of words. */
-  kind: z.enum(['proof', 'reply']),
+  /** `proof` is a lie to break with one clue. `reply` is a choice of words. `play` is a recording to start. */
+  kind: z.enum(['proof', 'reply', 'play']),
+  /** Who says the text, when it is not the person being faced. */
+  speaker: z.string().optional(),
+  /** The clues to choose from. */
+  cards: z.array(z.string()),
   text: z.string(),
   replies: z.array(z.string()),
   /** From 0 to 1: how close the camera stands. */

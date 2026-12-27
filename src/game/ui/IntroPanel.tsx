@@ -28,12 +28,24 @@ export function IntroPanel({ onClose }: { onClose: () => void }) {
 }
 
 export function EndingPanel({ onLeave, onRestart }: { onLeave: () => void; onRestart: () => void }) {
-  const { content, state } = useCase();
+  const { content, state, dispatch } = useCase();
   const { outcome } = state;
   usePadNavigation();
   if (!outcome || !content) return null;
   const { next, practice, clues } = content.mission;
   const found = clues.filter((id) => state.clues.includes(id)).length;
+  // The credits ran to the end. Nothing is lost: the player goes back to the moment before them.
+  if (outcome.verdict === 'wrong' && content.mission.credits) {
+    return (
+      <div className="overlay solid" role="dialog" aria-modal="true" aria-label={outcome.title}>
+        <h1>{outcome.title}</h1>
+        <p className="lead ending">{outcome.text}</p>
+        <button className="primary" autoFocus onClick={() => dispatch({ type: 'return' })}>
+          Go back to the harbour
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="overlay solid" role="dialog" aria-modal="true" aria-label={outcome.title}>
       <h1>{outcome.title}</h1>

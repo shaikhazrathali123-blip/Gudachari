@@ -35,6 +35,7 @@ export function Profile() {
   return (
     <section className="profile" ref={section}>
       <h3>{profile.question}</h3>
+      {profile.note && <p className="note">{profile.note}</p>}
       {profile.slots.map((slot) => {
         const words = profileWords(content!, state, slot.id);
         return (

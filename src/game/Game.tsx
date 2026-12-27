@@ -17,7 +17,7 @@ import { carDoor, unlockSound } from './core/sound';
 import type { Save } from './core/saves';
 import { isLive, useGame, useSettings } from './core/store';
 import { CaseWorld } from './missions/CaseWorld';
-import { enterWorld, leaveCase, saveNow, startAutosave, startCase, toTitle, useCase, waitingPanel } from './missions/caseStore';
+import { enterWorld, leaveCase, openSpot, saveNow, startAutosave, startCase, toTitle, useCase, waitingPanel } from './missions/caseStore';
 import { Player } from './player/Player';
 import { preloadPerson } from './player/RealPerson';
 import { TIME_STEP } from './player/playerSim';
@@ -33,12 +33,16 @@ import { EndingPanel, IntroPanel } from './ui/IntroPanel';
 import { LoadingScreen, Message } from './ui/LoadingScreen';
 import { loading } from './ui/loadingProgress';
 import { MapPanel } from './ui/MapPanel';
+import { MatchPanel } from './ui/MatchPanel';
+import { NightPanel } from './ui/NightPanel';
 import { OpeningPanel } from './ui/OpeningPanel';
 import { PauseMenu } from './ui/PauseMenu';
+import { PhotoPanel } from './ui/PhotoPanel';
 import { StartScreen } from './ui/StartScreen';
 import { TalkPanel } from './ui/TalkPanel';
 import { TouchControls } from './ui/TouchControls';
 import { TurnPhone } from './ui/TurnPhone';
+import { WatchPanel } from './ui/WatchPanel';
 import { Car } from './vehicles/Car';
 import { CityView } from './world/CityView';
 import { Lighting } from './world/Lighting';
@@ -170,7 +174,10 @@ export default function Game() {
     if (!target) return;
     const { dispatch } = useCase.getState();
     if (target.kind === 'car') toggleCar();
-    else if (target.kind === 'clue') {
+    else if (target.kind === 'spot') openSpot(useCase.getState().content!.mission.spots.find((s) => s.id === target.id)!);
+    else if (target.kind === 'clue' && useCase.getState().content!.clues[target.id]!.photograph) {
+      useGame.getState().set({ panel: 'photo', inspecting: target.id, target: null });
+    } else if (target.kind === 'clue') {
       dispatch({ type: 'collect', clue: target.id });
       useGame.getState().set({ panel: 'inspect', inspecting: target.id, target: null });
     } else if (useCase.getState().state.faceoff?.person === target.id) {
@@ -236,7 +243,9 @@ export default function Game() {
     });
     const stopCase = useCase.subscribe((now, before) => {
       const { panel: open } = useGame.getState();
-      if (now.state.outcome && !before.state.outcome) useGame.getState().set({ panel: 'ending' });
+      if (now.round !== before.round) return;
+      if (open === 'ending' && !now.state.outcome) useGame.getState().set({ panel: waitingPanel() });
+      else if (now.state.outcome && !before.state.outcome) useGame.getState().set({ panel: 'ending' });
       else if (now.state.credits && !before.state.credits) useGame.getState().set({ panel: 'credits' });
       else if (open === 'talk' && !now.state.talk) closePanel();
       else if (open === 'choice' && !waitingPanel()) closePanel();
@@ -331,6 +340,10 @@ export default function Game() {
       {phase === 'playing' && panel === 'inspect' && inspecting && content && (
         <InspectPanel key={inspecting} clue={content.clues[inspecting]!} onClose={closePanel} />
       )}
+      {phase === 'playing' && panel === 'photo' && inspecting && content && <PhotoPanel clue={content.clues[inspecting]!} onClose={closePanel} />}
+      {phase === 'playing' && panel === 'match' && <MatchPanel onClose={closePanel} />}
+      {phase === 'playing' && panel === 'watch' && inspecting && content && <WatchPanel clue={content.clues[inspecting]!} onClose={closePanel} />}
+      {phase === 'playing' && panel === 'night' && <NightPanel onClose={closePanel} />}
       {phase === 'playing' && panel === 'talk' && <TalkPanel onClose={closePanel} />}
       {phase === 'playing' && panel === 'board' && (
         <BoardPanel

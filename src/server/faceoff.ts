@@ -1,21 +1,22 @@
 import { z } from 'zod';
 import type { Line } from '@/content/schema';
 import type { Faceoff, FaceoffStep, Outcome } from '@/game/missions/caseState';
-import { endingOf, isCulprit, judge } from './accuse';
+import { isCulprit, judge } from './accuse';
 
 /**
  * Facing the killer, lie by lie. This says who did it and what proves it, so like the solutions it stays on the server.
  * The browser is sent one step at a time.
  */
 
-/** This many wrong choices end the conversation. */
-const TOO_MANY = 3;
-
 interface Step {
   kind: FaceoffStep['kind'];
   text: string;
-  /** Clues that break a lie. */
-  breaks?: string[];
+  /** Said by somebody else. */
+  speaker?: string;
+  /** The clue that breaks a lie. */
+  breaks?: string;
+  /** The clues to choose from, in the order shown, and what she says to each wrong one. */
+  cards?: Record<string, string | null>;
   /** Words to choose from. Only `right` keeps the pressure on. */
   replies?: string[];
   right?: number;
@@ -29,13 +30,12 @@ interface Confrontation {
   place: Pick<Faceoff, 'person' | 'objective' | 'position' | 'facing'>;
   opening: Line[];
   steps: Step[];
-  /** Said after a wrong choice. The last one ends it. */
-  mistakes: Line[];
+  /** Said after the wrong words, and after a clue that is not one of the cards. */
+  unmoved: Line;
 }
 
 const nora = (text: string): Line => ({ speaker: 'Nora Strand', text });
 const rhea = (text: string): Line => ({ speaker: 'Rhea Kade', text });
-const lund = (text: string): Line => ({ speaker: 'Constable Bea Lund', text });
 const voice = (text: string): Line => ({ speaker: 'Voice', text });
 
 const CONFRONTATIONS: Record<string, Confrontation> = {
@@ -46,19 +46,22 @@ const CONFRONTATIONS: Record<string, Confrontation> = {
       {
         kind: 'proof',
         text: 'Athani peru nenu ee roju varaku eppudu vinaledu.',
-        breaks: ['mina-statement'],
+        breaks: 'mina-statement',
+        cards: { notebook: 'Aa pusthakam lo naa peru undaa?', camera: 'Veepu choosi manushulani gurthu padathara?', 'mina-statement': null },
         after: [nora('Aa ammayi. Paapam. Entha prema undo aa voice lo.')],
       },
       {
         kind: 'proof',
         text: 'Athanu ardharaatri 12:30 ki chanipoyadu. Appudu nenu camera mundu unna.',
-        breaks: ['gauge-roll'],
+        breaks: 'gauge-roll',
+        cards: { winch: 'Adi ekkada ani cheppindi. Eppudu ani kaadu.', 'gauge-roll': null, 'mina-photo': 'Adi thellavaru jhaamuna theesindi, Detective.' },
         after: [nora('Aa gauge nene repair chesa. Naaku thappa evariki adi chadavadam raadu anukunna.')],
       },
       {
         kind: 'proof',
         text: 'Vaana lo aa gate thanantha thaane teruchukuntundi.',
-        breaks: ['gate-record'],
+        breaks: 'gate-record',
+        cards: { 'gate-record': null, notebook: 'Varsham gurinchi raasadu. Gate gurinchi kaadu.', hands: 'Paapam. Kaani gate ki chethulu levu.' },
         after: [nora('Meeru alasipoyaru, Detective. Alasipoyina vaallu lekkalo thappu chestharu.')],
       },
       {
@@ -77,15 +80,15 @@ const CONFRONTATIONS: Record<string, Confrontation> = {
       {
         kind: 'proof',
         text: 'Idi pichi vaadi pani. Naa laanti vaallu ilaa cheyaru.',
-        breaks: ['nine-lines'],
-        after: [nora('(Goda vaipu choosthundi. Aame velu gaali lo kadulthundi. Okati, rendu, moodu, naalugu, aidu.)'), nora('... Aidava geetha.')],
+        breaks: 'nine-lines',
+        cards: { hands: 'Nenu athanni muttukoledu.', 'nine-lines': null, 'mina-photo': 'Adi Otto light. Naadi kaadu.' },
+        after: [nora('(Goda vaipu choosthundi. Aame velu gaali lo kadulthundi. Okati, rendu, moodu, naalugu, aidu.)'), nora('... Aidava geetha.'), nora('... Kaani tunnel lo evaraina unnarani naaku theliyadu.')],
       },
       {
-        kind: 'proof',
-        text: 'Tunnel lo evaraina unnarani naaku theliyadu.',
-        breaks: ['recorder'],
+        kind: 'play',
+        speaker: 'Constable Bea Lund',
+        text: 'Recorder charge ayyindi, madam. Meeru idi vinali.',
         after: [
-          lund('Recorder charge ayyindi, madam. Meeru idi vinali.'),
           voice('Bhayapadakandi. Akkade undandi, evaro vasthunnaru.'),
           voice('Edama vaipu light kanipisthunda? Atu nadavandi. Thondara ledu.'),
           nora('...'),
@@ -95,11 +98,7 @@ const CONFRONTATIONS: Record<string, Confrontation> = {
         ],
       },
     ],
-    mistakes: [
-      nora('Idi deeniki sambandham ledu, Detective. Malli aalochinchandi.'),
-      nora('Meeru oohisthunnaru. Nidra lenappudu alaage avuthundi.'),
-      nora('Ika chaalu. Inka emi maatladanu. Naa cups naaku ivvandi.'),
-    ],
+    unmoved: nora('(Navvuthundi.) Thondara ledu, Detective. Malli aalochinchandi.'),
   },
 };
 
@@ -109,7 +108,7 @@ export const answerSchema = z.object({
   step: z.number().int().min(0).max(50),
   /** A clue, or the number of a reply. */
   answer: z.union([id, z.number().int().min(0).max(10)]),
-  wrong: z.number().int().min(0).max(TOO_MANY),
+  wrong: z.number().int().min(0).max(100_000),
   clues: z.array(id).max(100),
   flags: z.array(id).max(200),
 });
@@ -118,8 +117,8 @@ const confrontationOf = (mission: string) => (Object.hasOwn(CONFRONTATIONS, miss
 
 /** Only what the player may see. */
 function show(c: Confrontation, index: number): FaceoffStep {
-  const { kind, text, replies = [] } = c.steps[index]!;
-  return { step: index, kind, text, replies, close: index / (c.steps.length - 1) };
+  const { kind, speaker, text, replies = [], cards = {} } = c.steps[index]!;
+  return { step: index, kind, speaker, text, replies, cards: Object.keys(cards), close: index / (c.steps.length - 1) };
 }
 
 const linesBefore = (c: Confrontation, index: number, flags: string[]) =>
@@ -137,16 +136,13 @@ export function answerLie({ mission, step, answer, wrong, clues, flags }: z.infe
   const c = confrontationOf(mission);
   const now = c?.steps[step];
   if (!c || !now) return null;
-  const right = now.kind === 'reply' ? answer === now.right : now.breaks!.includes(String(answer)) && clues.includes(String(answer));
+  const right = now.kind === 'play' || (now.kind === 'reply' ? answer === now.right : answer === now.breaks && clues.includes(now.breaks));
   const result = (index: number, said: Line[], count: number, outcome: Outcome | null): Faceoff => ({ ...c.place, now: show(c, index), wrong: count, said, outcome });
 
   if (!right) {
-    const over = wrong + 1 >= TOO_MANY;
-    const said = [c.mistakes[Math.min(wrong, TOO_MANY - 1)]!];
-    if (over) return result(step, said, TOO_MANY, endingOf(mission, 'weak', flags));
-    // Words cannot be taken back, so a wrong reply still moves on.
-    if (now.kind === 'reply') return result(step + 1, [...said, ...linesBefore(c, step + 1, flags)], wrong + 1, null);
-    return result(step, said, wrong + 1, null);
+    // The question stays open for as long as it takes.
+    const own = now.cards && Object.hasOwn(now.cards, String(answer)) ? now.cards[String(answer)] : null;
+    return result(step, [own ? { ...c.unmoved, text: own } : c.unmoved], wrong + 1, null);
   }
   if (step + 1 < c.steps.length) return result(step + 1, [...now.after, ...linesBefore(c, step + 1, flags)], wrong, null);
   return result(step, now.after, wrong, judge({ mission, suspect: c.place.person, clues, flags }));

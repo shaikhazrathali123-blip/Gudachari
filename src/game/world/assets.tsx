@@ -5,11 +5,11 @@ import { type ComponentType, Suspense, useMemo } from 'react';
 import type { Material, Mesh } from 'three';
 import { type Draw, lines, paper, useDrawing } from './drawing';
 import {
-  AshBucket, GatePanel, GateRecord, GaugeRoll, IlanCamera, MinaPhoto, MinaStatement, PatrolLog, WaltStatement,
+  AshBucket, GatePanel, GateRecord, GaugeRoll, IlanCamera, MinaPhoto, MinaStatement, 
 } from './harbourClues';
-import { Crayon, GaugeHouse, HutDrawer, NineLines, Recorder, TideStaffPiece, Winch, WinchStand } from './ninthLine';
+import { GaugeHouse, NineLines, Recorder, Winch, WinchStand } from './ninthLine';
 import { KneelingMan } from './KneelingMan';
-import { Hand, Marker, Notebook, Page, PressCard, Watch } from './pierClues';
+import { Hand, Marker, Notebook, PressCard, Watch, WatchTray } from './pierClues';
 import { weathered } from './weathered';
 
 /**
@@ -227,24 +227,19 @@ export const ASSETS: Record<string, Asset> = {
   'press-card': { Model: PressCard, rest: FLAT, size: 0.104 },
   notebook: { Model: Notebook, rest: FLAT, size: 0.146 },
   hand: { Model: Hand, rest: [-Math.PI / 2, 0, Math.PI], size: 0.24 },
-  page: { Model: Page, rest: FLAT, size: 0.23 },
+  'watch-tray': { Model: WatchTray, rest: [0, 0, 0], size: 0.36 },
   'nine-lines': { Model: NineLines, rest: [0, 0, 0], size: 1.15 },
   recorder: { Model: Recorder, rest: FLAT, size: 0.13 },
   winch: { Model: Winch, rest: [0, 0, 0], size: 0.62 },
-  crayon: { Model: Crayon, rest: [-Math.PI / 2, 0, 0.4], size: 0.13 },
-  'tide-staff': { Model: TideStaffPiece, rest: [0, 0, 0], size: 1.05 },
   'kneeling-man': { Model: KneelingMan, rest: [0, 0, 0], size: 1.4 },
   'gauge-house': { Model: GaugeHouse, rest: [0, 0, 0], size: 2 },
   'winch-stand': { Model: WinchStand, rest: [0, 0, 0], size: 1.6 },
-  'hut-drawer': { Model: HutDrawer, rest: [0, 0, 0], size: 0.4 },
   marker: { Model: Marker, rest: [0, 0, 0], size: 0.2 },
   'mina-photo': { Model: MinaPhoto, rest: FLAT, size: 0.107 },
   // These three hang where they are found.
   'gauge-roll': { Model: GaugeRoll, rest: [0, 0, 0], size: 0.3 },
   'gate-record': { Model: GateRecord, rest: [0, 0, 0], size: 0.17 },
-  'patrol-log': { Model: PatrolLog, rest: [0, Math.PI / 2, 0], size: 0.23 },
   camera: { Model: IlanCamera, rest: [-0.5, 0.5, 0.5], size: 0.15 },
-  'walt-statement': { Model: WaltStatement, rest: FLAT, size: 0.21 },
   'mina-statement': { Model: MinaStatement, rest: FLAT, size: 0.21 },
   'gate-panel': { Model: GatePanel, rest: [0, 0, 0], size: 1.6 },
   bucket: { Model: AshBucket, rest: [0, 0, 0], size: 0.36 },

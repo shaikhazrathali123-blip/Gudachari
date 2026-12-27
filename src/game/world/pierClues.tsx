@@ -23,7 +23,7 @@ const drawDial: Draw = (ctx, w) => {
     ctx.stroke();
     if (i % 5 === 0) ctx.fillText(String(i / 5 || 12), Math.sin(a) * c * 0.67, -Math.cos(a) * c * 0.67);
   }
-  // Silt lies over the dial, except where the hands were when it settled: 23:18.
+  // Silt lies over the dial. What it hides is only seen once the glass has dried, in WatchPanel.
   let s = 7;
   const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 2600; i++) {
@@ -37,9 +37,12 @@ const drawDial: Draw = (ctx, w) => {
     ctx.fillRect(-width / 2, -length, width, length * 1.2);
     ctx.restore();
   };
-  ctx.fillStyle = 'rgba(247,245,236,0.95)';
-  hand((11 + 18 / 60) / 12, c * 0.44, 15);
-  hand(18 / 60, c * 0.68, 11);
+  // Fog on the inside of the glass.
+  const fog = ctx.createRadialGradient(0, 0, c * 0.2, 0, 0, c * 0.95);
+  fog.addColorStop(0, 'rgba(214,220,222,0.35)');
+  fog.addColorStop(1, 'rgba(214,220,222,0.75)');
+  ctx.fillStyle = fog;
+  ctx.fillRect(-c, -c, c * 2, c * 2);
   // Moved by hand to 00:32. A small window shows the 24-hour time, so it cannot be misread as noon.
   ctx.fillStyle = '#fff';
   ctx.fillRect(-46, 62, 92, 40);
@@ -96,6 +99,19 @@ export function Watch() {
     </group>
   );
 }
+
+/** The watch, drying on a cloth. */
+export const WatchTray = () => (
+  <group>
+    <mesh receiveShadow position-y={0.006}>
+      <boxGeometry args={[0.34, 0.012, 0.26]} />
+      <meshStandardMaterial color="#c9cdc8" roughness={0.95} />
+    </mesh>
+    <group position-y={0.02} rotation-x={-Math.PI / 2}>
+      <Watch />
+    </group>
+  </group>
+);
 
 const drawPress: Draw = (ctx, w, h) => {
   paper(ctx, w, h, '#e4e2da');

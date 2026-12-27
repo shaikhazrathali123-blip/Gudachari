@@ -3,15 +3,18 @@ import { CASES } from '@/content';
 import { POST as accusePost } from '@/app/api/accuse/route';
 import { POST as answerPost } from '@/app/api/faceoff/route';
 import { type CaseState, caseStateSchema, type Faceoff, newCaseState } from '@/game/missions/caseState';
-import { type CaseEvent, cluesInWorld, currentObjective, holds, peopleNow, profileWords, radioLine, reduce } from '@/game/missions/engine';
+import { type CaseEvent, cluesInWorld, currentObjective, holds, peopleNow, profileWords, radioLine, reduce, spotsNow } from '@/game/missions/engine';
 import { ASSETS } from '@/game/world/assets';
+import { HELP_SECONDS, helpLevel } from '@/game/ui/Help';
+import { START, lay, lineStates } from '@/game/ui/match';
+import { SET, STOPPED, clock, turnTo } from '@/game/ui/WatchPanel';
 import { judge } from '@/server/accuse';
 import { answerLie, confront } from '@/server/faceoff';
 
 const id = 'm01-ninth-line';
 const c = CASES[id]!;
 const PROOF = ['nine-lines', 'gauge-roll', 'gate-record', 'recorder'];
-const LIES = ['mina-statement', 'gauge-roll', 'gate-record', 2, 'nine-lines', 'recorder'];
+const LIES = ['mina-statement', 'gauge-roll', 'gate-record', 2, 'nine-lines', 'play'];
 
 const show = (evidence: string): CaseEvent => ({ type: 'show', evidence });
 const BELIEVE: CaseEvent = { type: 'believe' };
@@ -73,8 +76,16 @@ class Player {
   nora(sleep = 'Mokhalu', lost = 'Avunu.') {
     return this.talk('nora', 'Thanks.', sleep, 'Meeru athanni', lost, 'Antha nammakam', 'Eppudu', 'High water', 'Chanipoyindi');
   }
+  /** Answers a question about the night. */
+  rebuild(question: string, text: string) {
+    const choice = c.mission.night!.questions.find((q) => q.id === question)!.choices.findIndex((x) => x.text === text);
+    return this.do({ type: 'rebuild', question, choice });
+  }
+  night() {
+    return this.rebuild('where', 'Behind concrete').rebuild('how', 'The winch').rebuild('when', 'Hours later').do({ type: 'prove', spot: 'night' });
+  }
   scene() {
-    return this.go(0, 25).go(0, -57).take('page', 'nine-lines', 'press-card', 'notebook', 'winch').link('page', 'winch');
+    return this.go(0, 25).go(0, -57).take('nine-lines', 'hands', 'notebook', 'winch').night();
   }
   mina() {
     this.talk('mina', "I'm sorry", ASK);
@@ -84,8 +95,8 @@ class Player {
     return this;
   }
   otto() {
-    this.take('patrol-log').turn('patrol-log', 'mina-photo').link('mina-photo', 'patrol-log').talk('otto', OTTO);
-    this.answer(show('left-hut'));
+    this.talk('otto', OTTO);
+    this.answer(show('mina-photo'));
     return this;
   }
   firstHalf() {
@@ -94,8 +105,8 @@ class Player {
     return this;
   }
   secondHalf() {
-    this.take('hands', 'watch', 'tide-staff', 'gauge-roll', 'gate-record').turn('nine-lines', 'watch', 'gauge-roll', 'gate-record');
-    this.link('nine-lines', 'tide-staff').link('watch', 'gauge-roll').link('hands', 'gate-record');
+    this.do({ type: 'prove', spot: 'staff' }, { type: 'open', spot: 'watch' }).turn('watch');
+    this.take('gauge-roll', 'gate-record').turn('gauge-roll', 'gate-record').link('watch', 'gauge-roll').link('hands', 'gate-record');
     return this;
   }
   face() {
@@ -116,27 +127,26 @@ describe('The Ninth Line', () => {
     expect(p.now).toBe('drive');
     expect(p.go(0, 25).now).toBe('look');
     expect(p.go(0, -57).now).toBe('search');
-    p.take('page', 'nine-lines', 'press-card', 'notebook', 'winch', 'watch', 'hands', 'recorder');
-    p.turn('page', 'nine-lines', 'notebook', 'watch', 'winch');
+    p.take('nine-lines', 'notebook', 'winch', 'watch', 'hands', 'recorder').turn('notebook', 'winch');
     expect(p.now).toBe('night');
-    expect(p.link('page', 'winch').now).toBe('nora');
-    p.link('hands', 'notebook').nora().say('Thank you. Tea');
+    expect(p.night().now).toBe('nora');
+    p.nora().say('Thank you. Tea');
     expect(p.node!.text).toContain('Thondara ledu');
     expect(p.now).toBe('walt');
     p.talk('walt', 'Ee page', 'Ee winch', 'Mee peru');
-    expect(p.s.clues).toContain('walt-statement');
     expect(p.now).toBe('mina');
     p.mina();
     expect(p.now).toBe('otto');
-    p.take('crayon').turn('crayon').otto();
+    p.otto();
     expect(p.now).toBe('closed');
     p.do({ type: 'decide', option: 1 });
     expect(p.now).toBe('staff');
-    p.take('tide-staff', 'gauge-roll', 'gate-record').turn('camera', 'gauge-roll', 'gate-record');
-    expect(p.link('nine-lines', 'tide-staff').now).toBe('water');
+    p.take('gauge-roll', 'gate-record').turn('camera', 'gauge-roll', 'gate-record');
+    expect(p.do({ type: 'prove', spot: 'staff' }).now).toBe('water');
+    expect(p.turn('watch').s.thought.text).toBe('Evaro time ni maarchesaru.');
     expect(p.link('watch', 'gauge-roll').now).toBe('gate');
     expect(p.link('hands', 'gate-record').now).toBe('mina-again');
-    p.link('winch', 'gauge-roll').talk('mina', ASK);
+    p.talk('mina', ASK);
     expect(p.answer(WAIT)).toContain('water office');
     expect(p.node!.id).toBe('guilt');
     p.say('Ledu. Mee valla');
@@ -174,11 +184,24 @@ describe('The Ninth Line', () => {
     const p = new Player().firstHalf().do({ type: 'decide', option: 0 });
     const outcome = judge({ mission: id, suspect: c.mission.credits!.suspect, clues: p.s.clues })!;
     expect(p.do({ type: 'outcome', outcome }).s).toMatchObject({ credits: false, outcome: { verdict: 'wrong' } });
+    // Nothing is lost: it goes back to the captain's question.
+    expect(p.do({ type: 'return' }).s.outcome).toBeNull();
+    expect(p.now).toBe('closed');
+    expect(p.do({ type: 'decide', option: 1 }).now).toBe('staff');
+  });
+
+  it('never takes back the real ending', () => {
+    const p = new Player().firstHalf().do({ type: 'decide', option: 1 }).secondHalf().talk('mina', ASK);
+    p.answer(WAIT);
+    p.do({ type: 'outcome', outcome: judge({ mission: id, suspect: 'nora', clues: PROOF })! });
+    expect(p.do({ type: 'return' }).s.outcome).not.toBeNull();
   });
 
   it('never hints during the first half that the case is not over', () => {
     const p = new Player().firstHalf();
-    expect(cluesInWorld(c, p.s)).not.toEqual(expect.arrayContaining(['tide-staff']));
+    expect(spotsNow(c, p.s)).toEqual([]);
+    // The watch is fogged until later, so the real time cannot be seen yet.
+    expect(p.take('watch').turn('watch').s.details).not.toContain('watch');
     const seen = [...c.mission.gaps, ...c.mission.extras].filter((x) => holds(p.s, x.when)).map((x) => x.text);
     expect(seen.join('\n')).not.toMatch(/gauge|gate|marked|harbour's own|lines like/i);
   });
@@ -232,11 +255,85 @@ describe('the profile', () => {
   });
 });
 
+describe('working things out with the hands', () => {
+  it('needs all four clues before the night can be rebuilt', () => {
+    const p = new Player().go(0, 25).go(0, -57).take('nine-lines', 'hands', 'notebook');
+    expect(spotsNow(c, p.s)).toEqual([]);
+    expect(spotsNow(c, p.take('winch').s).map((x) => x.id)).toEqual(['night']);
+  });
+
+  it('costs nothing to answer wrongly about the night, and cannot be skipped', () => {
+    const p = new Player().go(0, 25).go(0, -57).take('nine-lines', 'hands', 'notebook', 'winch');
+    const before = p.s;
+    expect(p.rebuild('where', 'Out at sea').rebuild('how', 'He climbed').s).toBe(before);
+    expect(p.rebuild('where', 'Behind concrete').do({ type: 'prove', spot: 'night' }).now).toBe('night');
+    expect(p.night().now).toBe('nora');
+    expect(p.s.thought.text).toContain('alankaram');
+  });
+
+  it('every answer about the night has something to say', () => {
+    for (const q of c.mission.night!.questions) for (const x of q.choices) expect(x.after?.text, x.text).toBeTruthy();
+  });
+
+  it('gives Rhea the watch at the car if she never picked it up', () => {
+    const p = new Player().firstHalf().do({ type: 'decide', option: 1 }, { type: 'prove', spot: 'staff' });
+    expect(p.s.clues).not.toContain('watch');
+    expect(p.do({ type: 'open', spot: 'watch' }).turn('watch').s.details).toContain('watch');
+    expect(spotsNow(c, p.s)).toEqual([]);
+  });
+
+  it('the photograph fits only with its long line on a long mark', () => {
+    expect(lay(START).fits).toBe(false);
+    expect(lay({ at: 5.15, scale: 1.03 })).toEqual({ at: 5, scale: 1, fits: true });
+    expect(lay({ at: 10, scale: 1 }).fits).toBe(true);
+    // One mark too high, everything lies on a mark, and only the long lines are wrong.
+    expect(lay({ at: 6, scale: 1 }).fits).toBe(false);
+    expect(lineStates({ at: 6, scale: 1 }).filter((x) => x === 'off')).toEqual([]);
+    expect(lineStates({ at: 6, scale: 1 })[4]).toBe('wrong');
+    expect(lineStates({ at: 5, scale: 1 }).every((x) => x === 'on')).toBe(true);
+    // The buttons alone can reach it.
+    let l = { ...START, fits: false };
+    for (let i = 0; i < 40 && !l.fits; i++) l = lay({ at: l.at - (l.at > 5.1 ? 0.25 : 0), scale: l.scale + (l.scale < 0.99 ? 0.05 : 0) });
+    expect(l.fits).toBe(true);
+  });
+
+  it('the watch is pulled to 23:18, going back or forward', () => {
+    expect(clock(SET)).toBe('00:32');
+    expect(clock(STOPPED)).toBe('23:18');
+    expect(turnTo(STOPPED + 1.2)).toBe(STOPPED);
+    expect(turnTo(0)).toBe(0);
+    let m = SET;
+    for (let i = 0; i < 30 && m !== STOPPED; i++) m = turnTo(m - 5);
+    expect(m).toBe(STOPPED);
+  });
+});
+
+describe("Lund's help", () => {
+  const advice = (p: Player) => c.mission.help.find((h) => !h.in && holds(p.s, h.when))?.nudge;
+  it('comes in three steps', () => {
+    expect([0, HELP_SECONDS - 1, HELP_SECONDS, HELP_SECONDS * 2, HELP_SECONDS * 3, 9999].map(helpLevel)).toEqual([0, 0, 1, 2, 3, 3]);
+  });
+
+  it('is there in every hands-on scene, and follows the case', () => {
+    expect(c.mission.help.flatMap((h) => h.in ?? []).toSorted()).toEqual(['match', 'night', 'photo', 'watch']);
+    const p = new Player().go(0, 25).go(0, -57);
+    expect(advice(p)).toContain('chethulu');
+    expect(advice(p.take('hands'))).toContain('pasupu');
+    expect(advice(p.take('nine-lines', 'notebook', 'winch'))).toContain('oohinchandi');
+    p.night().nora().talk('walt');
+    p.mina();
+    expect(advice(p)).toContain('Mina photo');
+    p.otto();
+    expect(advice(p)).toBeUndefined();
+    expect(advice(p.do({ type: 'decide', option: 1 }))).toContain('Ilaanti geethalu');
+  });
+});
+
 describe('questioning', () => {
-  it('Mina closes when pressed and opens when nobody speaks', () => {
+  it('Mina is never lost by pressing, and opens when nobody speaks', () => {
     const p = new Player().scene().talk('mina', "I'm sorry", ASK);
-    p.answer({ type: 'press' });
-    expect(p.s.suspects.mina!.trust).toBe(40);
+    for (let i = 0; i < 20; i++) expect(p.answer({ type: 'press' })).toContain('Konchem time ivvandi');
+    expect(p.s.suspects.mina).toMatchObject({ trust: 50, lawyer: false });
     expect(p.s.clues).not.toContain('mina-photo');
     expect(p.answer(WAIT)).toContain('Ardharaatri kalavali');
     expect(p.s.clues).toContain('mina-photo');
@@ -248,35 +345,23 @@ describe('questioning', () => {
     expect(p.do(WAIT).s).toEqual(before);
   });
 
-  it('can still be solved when every suspect stops talking', () => {
-    const p = new Player().scene().take('recorder').nora().talk('walt');
-    const silence = (who: string) => {
-      for (let i = 0; i < 9 && !p.s.suspects[who]!.lawyer; i++) p.answer({ type: 'press' });
-      expect(p.s.suspects[who]!.lawyer, who).toBe(true);
-    };
-    p.talk('mina', "I'm sorry", ASK);
-    silence('mina');
-    p.talk('otto', OTTO);
-    silence('otto');
-    expect(p.now).toBe('closed');
-    p.do({ type: 'decide', option: 1 }).secondHalf();
-    expect(p.now).toBe('mina-again');
-    p.talk('lund', 'Mina meetho');
-    expect(p.now).toBe('accuse');
-    p.face();
-    for (const x of LIES) p.answerLie(x);
-    expect(p.s.faceoff!.outcome!.verdict).toBe('solved');
+  it('Otto has his own answer to each wrong card, and stays', () => {
+    const p = new Player().scene();
+    p.mina().talk('otto', OTTO);
+    for (let i = 0; i < 9; i++) expect(p.answer(show('notebook'))).toContain('pusthakaalu');
+    expect(p.answer(show('winch'))).toContain('tide vaalladi');
+    expect(p.answer(show('mina-photo'))).toContain('lantern');
+    expect(p.s.clues).toContain('camera');
   });
 
   it('reports Walt or protects him, and either way the case goes on', () => {
     const p = new Player().scene().talk('walt', 'Ee winch', 'Idi naa report');
-    expect(p.s.clues).not.toContain('walt-statement');
     expect(p.choices().some((x) => x.text.startsWith('Ee winch'))).toBe(false);
   });
 });
 
 describe('the face-off', () => {
-  const ready = () => new Player().firstHalf().take('recorder').do({ type: 'decide', option: 1 }).secondHalf();
+  const ready = () => new Player().firstHalf().do({ type: 'decide', option: 1 }).secondHalf();
   const facing = () => {
     const p = ready().talk('mina', ASK);
     p.answer(WAIT);
@@ -290,12 +375,28 @@ describe('the face-off', () => {
     expect(c.mission.props.filter((x) => holds(p.s, x.when)).some((x) => x.model === 'kneeling-man')).toBe(false);
   });
 
-  it('ends on the third wrong choice, and not before', () => {
+  it('never ends on a wrong choice, and she answers each wrong card in her own way', () => {
     const p = facing();
-    expect(p.answerLie('press-card')).toMatchObject({ wrong: 1, outcome: null, now: { step: 0 } });
-    p.answerLie('mina-statement');
-    expect(p.answerLie('press-card')).toMatchObject({ wrong: 2, outcome: null });
-    expect(p.answerLie('press-card').outcome).toMatchObject({ verdict: 'weak' });
+    for (let i = 1; i <= 12; i++) expect(p.answerLie('notebook')).toMatchObject({ wrong: i, outcome: null, now: { step: 0 } });
+    expect(p.s.faceoff!.said[0]!.text).toContain('pusthakam');
+    expect(p.answerLie('camera').said[0]!.text).toContain('Veepu');
+    // A clue that is not one of the cards gets only a smile.
+    expect(p.answerLie('winch').said[0]!.text).toContain('Navvuthundi');
+    expect(p.answerLie('mina-statement').now.step).toBe(1);
+  });
+
+  it('offers three cards for each lie, all of which the player has', () => {
+    const p = facing();
+    for (const x of LIES) {
+      const { now } = p.s.faceoff!;
+      if (now.kind === 'proof') {
+        expect(now.cards).toHaveLength(3);
+        expect(now.cards).toContain(x);
+        for (const card of now.cards) expect(p.s.clues, card).toContain(card);
+      }
+      p.answerLie(x);
+    }
+    expect(p.s.faceoff!.outcome!.verdict).toBe('solved');
   });
 
   it("uses the player's own answers, and only silence keeps the pressure on", () => {
@@ -305,7 +406,8 @@ describe('the face-off', () => {
     expect(said).toContain('inko mokham');
     expect(said).toContain('vadalaleka');
     expect(said).not.toContain('vanikindi');
-    expect(p.answerLie(0)).toMatchObject({ wrong: 1, now: { step: 4 } });
+    // Arguing makes her smile, and the choice comes back.
+    expect(p.answerLie(0)).toMatchObject({ wrong: 1, now: { step: 3 } });
   });
 
   it('cannot be won with a clue the player does not have', () => {
@@ -321,8 +423,15 @@ describe('the face-off', () => {
     };
     const [status, text] = await post(accusePost, { suspect: 'nora' });
     expect(status).toBe(200);
-    expect(text).not.toMatch(/breaks|right|mina-statement|gauge-roll|Aidava/);
-    expect(JSON.parse((await post(accusePost, { suspect: 'otto' }))[1])).toMatchObject({ verdict: 'wrong' });
+    // The three cards are shown, but not which one works, what she says to the others, or any later lie.
+    expect(text).not.toMatch(/breaks|right|unmoved|pusthakam|gauge-roll|Aidava/);
+    expect(Object.keys(JSON.parse(text).faceoff.now).toSorted()).toEqual(['cards', 'close', 'kind', 'replies', 'step', 'text']);
+    // Somebody asks a question before a wrong charge, unless it has already been made.
+    for (const [who, words] of [['otto', 'engineer code'], ['mina', 'Editor'], ['walt', 'radio']] as const) {
+      const asked = JSON.parse((await post(accusePost, { suspect: who }))[1]) as { doubt: { text: string } };
+      expect(asked.doubt.text).toContain(words);
+    }
+    expect(JSON.parse((await post(accusePost, { suspect: 'otto', final: true }))[1])).toMatchObject({ verdict: 'wrong' });
     expect((await post(answerPost, { step: 0, answer: 'page', wrong: 0 }))[0]).toBe(200);
     expect((await post(answerPost, { step: 40, answer: 'page', wrong: 0 }))[0]).toBe(404);
     expect((await post(answerPost, { step: 'x' }))[0]).toBe(400);

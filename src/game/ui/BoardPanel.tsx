@@ -7,6 +7,7 @@ import { FLAGS, currentObjective, holds } from '../missions/engine';
 import { accuse } from '../missions/verdict';
 import { Alibis, Profile, Recall } from './Theory';
 import { type Subject, useCasePhotos } from './CasePhotos';
+import type { Line } from '@/content/schema';
 import { usePadNavigation } from './usePadNavigation';
 
 interface Point {
@@ -282,13 +283,16 @@ function Portrait({ src }: { src: string | undefined }) {
 function Accuse({ photo }: { photo: (key: string) => string | undefined }) {
   const { content } = useCase();
   const [chosen, setChosen] = useState<string | null>(null);
+  const [doubt, setDoubt] = useState<Line | null>(null);
   const [status, setStatus] = useState<'idle' | 'sending' | 'failed'>('idle');
   if (!content) return null;
 
   const send = async () => {
     setStatus('sending');
-    // When it works, this screen closes.
-    if (!(await accuse(chosen!))) setStatus('failed');
+    // When it works, this screen closes, unless somebody has a question first.
+    const sent = await accuse(chosen!);
+    setDoubt(sent.doubt ?? null);
+    setStatus(sent.ok ? 'idle' : 'failed');
   };
 
   return (
@@ -296,7 +300,7 @@ function Accuse({ photo }: { photo: (key: string) => string | undefined }) {
       <h3>{content.mission.question}</h3>
       {content.mission.suspects.map((id) => (
         <label key={id}>
-          <input type="radio" name="suspect" checked={chosen === id} onChange={() => setChosen(id)} />
+          <input type="radio" name="suspect" checked={chosen === id} onChange={() => (setChosen(id), setDoubt(null))} />
           <Portrait src={photo(`person-${id}`)} />
           <span>
             {content.characters[id]!.name}
@@ -308,7 +312,12 @@ function Accuse({ photo }: { photo: (key: string) => string | undefined }) {
         {status === 'sending' ? 'Filing the charge' : 'Accuse'}
       </button>
       {status === 'failed' && <p role="alert">The charge could not be sent. Check your connection and try again.</p>}
-      <p>You cannot take this back.</p>
+      {doubt && (
+        <p className="radio" role="status" lang="te-Latn">
+          <strong>{doubt.speaker}</strong> {doubt.text}
+        </p>
+      )}
+      {!content.mission.secondChances && <p>You cannot take this back.</p>}
     </section>
   );
 }

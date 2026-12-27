@@ -1,5 +1,5 @@
 import type { CaseContent } from '@/content';
-import type { Character, Condition, Effect, Objective, Zone } from '@/content/schema';
+import type { Character, Condition, Effect, Objective, Spot, Zone } from '@/content/schema';
 import { askHint, link } from '../investigation/board';
 import { believe, carryOn, press, show, startQuestions, suspectOf, wait } from '../investigation/interrogation';
 import type { CaseState, Faceoff, Outcome } from './caseState';
@@ -15,11 +15,17 @@ export type CaseEvent =
   | { type: 'detail'; clue: string }
   | { type: 'talk'; person: string }
   | { type: 'choose'; choice: number }
-  | { type: 'believe' | 'press' | 'wait' | 'again' | 'recall' | 'continue' | 'leave' | 'hint' | 'depart' | 'radio' }
+  | { type: 'believe' | 'press' | 'wait' | 'again' | 'return' | 'recall' | 'continue' | 'leave' | 'hint' | 'depart' | 'radio' }
   | { type: 'show'; evidence: string }
   | { type: 'link'; a: string; b: string }
   | { type: 'moveCard'; clue: string; x: number; y: number }
   | { type: 'decide'; option: number }
+  /** Something was worked out at a spot. */
+  | { type: 'prove'; spot: string }
+  /** Goes to a spot's clue, and picks it up if it was missed. */
+  | { type: 'open'; spot: string }
+  /** An answer about the night. */
+  | { type: 'rebuild'; question: string; choice: number }
   | { type: 'profile'; slot: string; option: string }
   | { type: 'faceoff'; faceoff: Faceoff }
   | { type: 'outcome'; outcome: Outcome };
@@ -55,6 +61,14 @@ export function cluesInWorld(c: CaseContent, s: CaseState): string[] {
     .map((clue) => clue.id);
 }
 
+/** Places where something can be worked out right now. */
+export function spotsNow(c: CaseContent, s: CaseState): Spot[] {
+  return c.mission.spots.filter((spot) => holds(s, spot.when) && !(spot.proves && s.deductions.includes(spot.proves)) && !(spot.clue && s.details.includes(spot.clue)));
+}
+
+/** Set when a question about the night has its right answer. */
+export const nightFlag = (question: string) => `night-${question}`;
+
 /** Everyone who is here now, and where. The person being faced waits in a place of their own. */
 export function peopleNow(c: CaseContent, s: CaseState): Character[] {
   return Object.values(c.characters)
@@ -80,11 +94,36 @@ export function reduce(c: CaseContent, state: CaseState, event: CaseEvent): Case
     case 'collect':
       if (!cluesInWorld(c, state).includes(event.clue)) return state;
       s.clues.push(event.clue);
+      if (c.clues[event.clue]!.thought) think(s, c.clues[event.clue]!.thought!);
       break;
-    case 'detail':
-      if (!c.clues[event.clue]?.detail || !s.clues.includes(event.clue) || s.details.includes(event.clue)) return state;
+    case 'detail': {
+      const detail = c.clues[event.clue]?.detail;
+      if (!detail || !holds(s, detail.when) || !s.clues.includes(event.clue) || s.details.includes(event.clue)) return state;
       s.details.push(event.clue);
+      if (detail.thought) think(s, detail.thought);
       break;
+    }
+    case 'open': {
+      const clue = spotsNow(c, state).find((x) => x.id === event.spot)?.clue;
+      if (!clue || s.clues.includes(clue)) return state;
+      s.clues.push(clue);
+      break;
+    }
+    case 'rebuild': {
+      const question = c.mission.night?.questions.find((q) => q.id === event.question);
+      if (!question?.choices[event.choice]?.right) return state;
+      addTo(s.flags, nightFlag(question.id));
+      break;
+    }
+    case 'prove': {
+      const spot = spotsNow(c, state).find((x) => x.id === event.spot);
+      if (!spot?.proves) return state;
+      if (spot.puzzle === 'night' && !c.mission.night!.questions.every((q) => s.flags.includes(nightFlag(q.id)))) return state;
+      const deduction = c.deductions[spot.proves]!;
+      s.deductions.push(deduction.id);
+      think(s, deduction.thought ?? `${deduction.title}.`);
+      break;
+    }
     case 'talk':
       if (!startTalk(c, s, event.person)) return state;
       break;
@@ -117,6 +156,11 @@ export function reduce(c: CaseContent, state: CaseState, event: CaseEvent): Case
       s.credits = false;
       completeObjective(c, s);
       think(s, c.mission.credits!.back.text);
+      break;
+    case 'return':
+      // Only an ending that came from the credits can be taken back.
+      if (s.outcome?.verdict !== 'wrong' || currentObjective(c, s)?.type !== 'choice') return state;
+      s.outcome = null;
       break;
     case 'profile':
       if (!profileWords(c, s, event.slot).open.some((o) => o.id === event.option)) return state;
@@ -157,8 +201,9 @@ export function reduce(c: CaseContent, state: CaseState, event: CaseEvent): Case
     case 'outcome':
       if (currentObjective(c, s)?.type !== 'accuse' && !s.credits) return state;
       s.outcome = event.outcome;
-      s.credits = false;
-      completeObjective(c, s);
+      // After the credits the choice stays open, so that the player can come back to it.
+      if (s.credits) s.credits = false;
+      else completeObjective(c, s);
       break;
   }
   advance(c, s);

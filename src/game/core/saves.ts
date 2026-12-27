@@ -3,7 +3,7 @@ import { caseStateSchema } from '../missions/caseState';
 
 /** Saves live in the browser's IndexedDB. Cloud copies arrive in Phase 7. */
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 const num = z.number();
 export const worldSnapshotSchema = z.object({
@@ -54,6 +54,8 @@ const UPGRADES: Record<number, Upgrade> = {
   // Version 5 added the profile, credits and facing the killer. The Ninth Line took the place of Low Water.
   4: (old) =>
     old.mission === 'm01-low-water' ? null : { ...old, case: { profile: {}, believed: [], credits: false, faceoff: null, ...(old.case as object) } },
+  // The Ninth Line has fewer clues and different steps, so half-played older ones start again.
+  5: (old) => (old.mission === 'm01-ninth-line' ? null : old),
 };
 
 export function upgradeSave(raw: unknown, upgrades = UPGRADES, target: number = SAVE_VERSION): unknown {

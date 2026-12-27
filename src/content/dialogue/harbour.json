@@ -24,8 +24,8 @@
             "next": "page",
             "when": [
               {
-                "type": "detail",
-                "id": "page"
+                "type": "flag",
+                "id": "seen-him"
               }
             ]
           },
@@ -66,8 +66,8 @@
             "next": "page",
             "when": [
               {
-                "type": "detail",
-                "id": "page"
+                "type": "flag",
+                "id": "seen-him"
               }
             ]
           },
@@ -108,8 +108,8 @@
             "next": "page",
             "when": [
               {
-                "type": "detail",
-                "id": "page"
+                "type": "flag",
+                "id": "seen-him"
               }
             ]
           },
@@ -150,8 +150,8 @@
             "next": "page",
             "when": [
               {
-                "type": "detail",
-                "id": "page"
+                "type": "flag",
+                "id": "seen-him"
               }
             ]
           },
@@ -232,10 +232,6 @@
               {
                 "type": "setFlag",
                 "id": "walt-protected"
-              },
-              {
-                "type": "giveClue",
-                "id": "walt-statement"
               }
             ]
           },
@@ -257,7 +253,7 @@
       },
       "safe": {
         "speaker": "Walt Dekker",
-        "text": "Thank you, madam. Aithe raasi sign chestha. 4:10 ki winch chappudu, daggara daggara padihenu nimishalu.",
+        "text": "Thank you, madam. Aa abbayi kosam deepam pedatha.",
         "choices": [
           {
             "text": "Meeru em chusaro exact ga cheppandi.",
@@ -276,8 +272,8 @@
             "next": "page",
             "when": [
               {
-                "type": "detail",
-                "id": "page"
+                "type": "flag",
+                "id": "seen-him"
               }
             ]
           },
@@ -288,7 +284,7 @@
       },
       "reported": {
         "speaker": "Walt Dekker",
-        "text": "Aithe nenu emi cheppaledu. Emi vinaledu. Malli adagakandi.",
+        "text": "Sare, madam. Nijam cheppadaniki oka dhara untundi.",
         "choices": [
           {
             "text": "Meeru em chusaro exact ga cheppandi.",
@@ -307,8 +303,8 @@
             "next": "page",
             "when": [
               {
-                "type": "detail",
-                "id": "page"
+                "type": "flag",
+                "id": "seen-him"
               }
             ]
           },
@@ -332,8 +328,8 @@
             "next": "who",
             "when": [
               {
-                "type": "clue",
-                "id": "press-card",
+                "type": "flag",
+                "id": "seen-him",
                 "not": true
               }
             ]
@@ -370,25 +366,6 @@
               {
                 "type": "flag",
                 "id": "heard-walt"
-              }
-            ]
-          },
-          {
-            "text": "Mina meetho emaina cheppinda?",
-            "next": "mina",
-            "when": [
-              {
-                "type": "flag",
-                "id": "mina-closed"
-              },
-              {
-                "type": "flag",
-                "id": "looked-again"
-              },
-              {
-                "type": "clue",
-                "id": "mina-statement",
-                "not": true
               }
             ]
           },
@@ -447,25 +424,6 @@
             ]
           },
           {
-            "text": "Mina meetho emaina cheppinda?",
-            "next": "mina",
-            "when": [
-              {
-                "type": "flag",
-                "id": "mina-closed"
-              },
-              {
-                "type": "flag",
-                "id": "looked-again"
-              },
-              {
-                "type": "clue",
-                "id": "mina-statement",
-                "not": true
-              }
-            ]
-          },
-          {
             "text": "23:10 ki evaru ekkada unnaru?",
             "next": "alibi",
             "when": [
@@ -489,8 +447,8 @@
             "next": "who",
             "when": [
               {
-                "type": "clue",
-                "id": "press-card",
+                "type": "flag",
+                "id": "seen-him",
                 "not": true
               }
             ]
@@ -523,25 +481,6 @@
               {
                 "type": "flag",
                 "id": "heard-walt"
-              }
-            ]
-          },
-          {
-            "text": "Mina meetho emaina cheppinda?",
-            "next": "mina",
-            "when": [
-              {
-                "type": "flag",
-                "id": "mina-closed"
-              },
-              {
-                "type": "flag",
-                "id": "looked-again"
-              },
-              {
-                "type": "clue",
-                "id": "mina-statement",
-                "not": true
               }
             ]
           },
@@ -569,8 +508,8 @@
             "next": "who",
             "when": [
               {
-                "type": "clue",
-                "id": "press-card",
+                "type": "flag",
+                "id": "seen-him",
                 "not": true
               }
             ]
@@ -596,25 +535,6 @@
               {
                 "type": "flag",
                 "id": "heard-walt"
-              }
-            ]
-          },
-          {
-            "text": "Mina meetho emaina cheppinda?",
-            "next": "mina",
-            "when": [
-              {
-                "type": "flag",
-                "id": "mina-closed"
-              },
-              {
-                "type": "flag",
-                "id": "looked-again"
-              },
-              {
-                "type": "clue",
-                "id": "mina-statement",
-                "not": true
               }
             ]
           },
@@ -642,8 +562,8 @@
             "next": "who",
             "when": [
               {
-                "type": "clue",
-                "id": "press-card",
+                "type": "flag",
+                "id": "seen-him",
                 "not": true
               }
             ]
@@ -670,25 +590,6 @@
               {
                 "type": "flag",
                 "id": "heard-walt"
-              }
-            ]
-          },
-          {
-            "text": "Mina meetho emaina cheppinda?",
-            "next": "mina",
-            "when": [
-              {
-                "type": "flag",
-                "id": "mina-closed"
-              },
-              {
-                "type": "flag",
-                "id": "looked-again"
-              },
-              {
-                "type": "clue",
-                "id": "mina-statement",
-                "not": true
               }
             ]
           },
@@ -716,8 +617,8 @@
             "next": "who",
             "when": [
               {
-                "type": "clue",
-                "id": "press-card",
+                "type": "flag",
+                "id": "seen-him",
                 "not": true
               }
             ]
@@ -744,96 +645,6 @@
               {
                 "type": "clue",
                 "id": "recorder"
-              }
-            ]
-          },
-          {
-            "text": "Mina meetho emaina cheppinda?",
-            "next": "mina",
-            "when": [
-              {
-                "type": "flag",
-                "id": "mina-closed"
-              },
-              {
-                "type": "flag",
-                "id": "looked-again"
-              },
-              {
-                "type": "clue",
-                "id": "mina-statement",
-                "not": true
-              }
-            ]
-          },
-          {
-            "text": "23:10 ki evaru ekkada unnaru?",
-            "next": "alibi",
-            "when": [
-              {
-                "type": "deduction",
-                "id": "time-lie"
-              }
-            ]
-          },
-          {
-            "text": "Thanks, Constable."
-          }
-        ]
-      },
-      "mina": {
-        "speaker": "Constable Bea Lund",
-        "text": "Cheppindi. Ninna madhyahnam water office ki phone chesindata. Akkada oka aame reporter peru adigindi. Mina cheppesindi.",
-        "effects": [
-          {
-            "type": "giveClue",
-            "id": "mina-statement"
-          }
-        ],
-        "choices": [
-          {
-            "text": "Athanu evaro emaina telusa?",
-            "next": "who",
-            "when": [
-              {
-                "type": "clue",
-                "id": "press-card",
-                "not": true
-              }
-            ]
-          },
-          {
-            "text": "Migatha enimidi mandi gurinchi emaina telisinda?",
-            "next": "nine"
-          },
-          {
-            "text": "Inka emaina gamaninchara?",
-            "next": "lining",
-            "when": [
-              {
-                "type": "clue",
-                "id": "recorder",
-                "not": true
-              }
-            ]
-          },
-          {
-            "text": "Recorder charge avuthunda?",
-            "next": "charge",
-            "when": [
-              {
-                "type": "clue",
-                "id": "recorder"
-              }
-            ]
-          },
-          {
-            "text": "Aa fisherman sangathi enti?",
-            "next": "walt",
-            "when": [
-              {
-                "type": "flag",
-                "id": "heard-walt"
               }
             ]
           },
@@ -861,8 +672,8 @@
             "next": "who",
             "when": [
               {
-                "type": "clue",
-                "id": "press-card",
+                "type": "flag",
+                "id": "seen-him",
                 "not": true
               }
             ]
@@ -899,25 +710,6 @@
               {
                 "type": "flag",
                 "id": "heard-walt"
-              }
-            ]
-          },
-          {
-            "text": "Mina meetho emaina cheppinda?",
-            "next": "mina",
-            "when": [
-              {
-                "type": "flag",
-                "id": "mina-closed"
-              },
-              {
-                "type": "flag",
-                "id": "looked-again"
-              },
-              {
-                "type": "clue",
-                "id": "mina-statement",
-                "not": true
               }
             ]
           },
@@ -957,8 +749,8 @@
             "next": "sorry",
             "when": [
               {
-                "type": "clue",
-                "id": "press-card"
+                "type": "flag",
+                "id": "seen-him"
               },
               {
                 "type": "flag",
@@ -981,8 +773,8 @@
             "text": "Inka theliyadu. Ikkade undandi, nenu kanukkuntanu.",
             "when": [
               {
-                "type": "clue",
-                "id": "press-card",
+                "type": "flag",
+                "id": "seen-him",
                 "not": true
               }
             ]
@@ -991,8 +783,8 @@
             "text": "Malli vasthanu.",
             "when": [
               {
-                "type": "clue",
-                "id": "press-card"
+                "type": "flag",
+                "id": "seen-him"
               }
             ]
           }
@@ -1323,8 +1115,8 @@
             "next": "name",
             "when": [
               {
-                "type": "clue",
-                "id": "press-card"
+                "type": "flag",
+                "id": "seen-him"
               }
             ]
           },
@@ -1332,8 +1124,8 @@
             "text": "Athani peru kanukkuni vastha.",
             "when": [
               {
-                "type": "clue",
-                "id": "press-card",
+                "type": "flag",
+                "id": "seen-him",
                 "not": true
               }
             ]
@@ -1577,7 +1369,7 @@
       },
       "work": {
         "speaker": "Otto Pell",
-        "text": "Nadavadam. Raasukovadam. Log aa hook ki undi, chadavandi.",
+        "text": "Nadavadam. Raasukovadam. Anthe.",
         "choices": [
           {
             "text": "Modati nunchi sarigga matladukundam.",
@@ -1590,7 +1382,7 @@
       },
       "work-easy": {
         "speaker": "Otto Pell",
-        "text": "Atu nadavadam. Itu nadavadam. Log aa hook ki undi. Nijam cheppala? Aa log ni evaru chadavaru. Mundhe raasesina evaru adagaru.",
+        "text": "Atu nadavadam. Itu nadavadam. Nijam cheppala? Ekkuva hut lone untanu. Evaru adagaru.",
         "choices": [
           {
             "text": "Modati nunchi sarigga matladukundam.",
