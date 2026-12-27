@@ -20,6 +20,7 @@ import { shot } from '../core/shot';
 import { isLive, useGame, useSettings } from '../core/store';
 import type { Level } from '../world/levels';
 import type { PlayerModelHandle } from './PlayerModel';
+import { type Heading, steer, toTurn } from './gait';
 import { RealPerson } from './RealPerson';
 import { PLAYER, type PlayerInput, PlayerSim } from './playerSim';
 import { readout } from '../core/readout';
@@ -33,6 +34,8 @@ const feet = new Vector3();
 /** Seconds after looking around before the camera drifts back behind the car. */
 const LOOK_PAUSE = 1.2;
 const AWAY = -60;
+/** Metres that one frame may rise without it being a kerb or a stair, for each metre forwards. */
+const SLOPE = 1.3;
 const NOBODY: PlayerInput = { x: 0, z: 0, sprint: false, crouch: false };
 
 export function Player({ input, level }: { input: InputManager; level: Level }) {
@@ -47,7 +50,16 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
   const sinceLook = useRef(0);
   const move = useRef<PlayerInput>({ x: 0, z: 0, sprint: false, crouch: false });
 
+  const heading = useRef<Heading>({ angle: 0, rate: 0, target: 0 });
+  const turning = useRef({ rate: 0, ahead: 0 });
+  /** Where the feet were in the last frame, and how far the picture is still behind a stair. */
+  const last = useRef({ x: 0, y: 0, z: 0, behind: 0 });
+
   useEffect(() => {
+    const face = (angle: number) => {
+      Object.assign(heading.current, { angle, rate: 0, target: angle });
+      facing.current!.rotation.y = angle;
+    };
     const player = new PlayerSim(rapier, world, body.current!, collider.current!, level.spawn);
     sim.current = player;
     rig.current = new CameraRig(rapier, world, body.current!);
@@ -65,7 +77,7 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
         move.current.crouch = p.crouch;
         view.yaw = p.yaw;
         view.pitch = p.pitch;
-        facing.current!.rotation.y = p.facing;
+        face(p.facing);
         // Physics may be paused, so move the picture and the camera straight away.
         anchor.current!.parent!.position.set(p.x, p.y, p.z);
         const car = useGame.getState().driving ? session.car : null;
@@ -74,7 +86,7 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
       },
       stand: (p, turn) => {
         player.teleport(p.x, p.y, p.z);
-        facing.current!.rotation.y = turn;
+        face(turn);
         anchor.current!.parent!.position.set(p.x, p.y, p.z);
       },
     };
@@ -128,6 +140,17 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
     // The anchor has the position smoothed between physics steps.
     if (car) feet.copy(car.drawn as Vector3);
     else anchor.current!.getWorldPosition(feet);
+    // Physics climbs a kerb or a stair in one jump. The picture follows over a few frames.
+    const l = last.current;
+    const rise = feet.y - l.y;
+    const jump = Math.abs(rise) - Math.hypot(feet.x - l.x, feet.z - l.z) * SLOPE - 0.01;
+    l.behind = car ? 0 : damp(l.behind, 0, 12, dt);
+    if (!car && s.grounded && jump > 0 && Math.abs(rise) < PLAYER.stepHeight + 0.05) l.behind -= Math.sign(rise) * jump;
+    l.x = feet.x;
+    l.y = feet.y;
+    l.z = feet.z;
+    facing.current!.position.y = l.behind;
+    feet.y += l.behind;
     r.follow(car?.body ?? null, car?.kind, car?.speed);
     if (playing && car) {
       if (sinceLook.current > LOOK_PAUSE && Math.abs(car.speed) > 1.5) {
@@ -137,12 +160,13 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
     } else if (playing) {
       r.update(feet, s.crouching, dt);
       const m = move.current;
-      if (m.x !== 0 || m.z !== 0) {
-        const turn = Math.atan2(-m.x, -m.z) - facing.current!.rotation.y;
-        const shortest = Math.atan2(Math.sin(turn), Math.cos(turn));
-        facing.current!.rotation.y += shortest - damp(shortest, 0, 14, dt);
-      }
-      model.current!.animate(s.speed, s.crouching, dt);
+      const h = heading.current;
+      if (m.x !== 0 || m.z !== 0) h.target = Math.atan2(-m.x, -m.z);
+      steer(h, dt);
+      facing.current!.rotation.y = h.angle;
+      turning.current.rate = h.rate;
+      turning.current.ahead = toTurn(h);
+      model.current!.animate(s.speed, s.crouching, dt, turning.current);
     } else if (phase === 'ready') {
       r.update(feet, false, dt);
       model.current!.animate(0, false, dt);
@@ -160,7 +184,7 @@ export function Player({ input, level }: { input: InputManager; level: Level }) 
     }
 
     readout.x = feet.x;
-    readout.y = feet.y;
+    readout.y = l.y;
     readout.z = feet.z;
     readout.speed = car ? car.speed : s.speed;
     readout.yaw = r.yaw;

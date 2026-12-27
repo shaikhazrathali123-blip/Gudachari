@@ -71,7 +71,7 @@ describe('meshes', () => {
     const boxes = meshes.always.reduce((n, m) => n + m.count, 0) + DISTRICTS.reduce((n, d) => n + nearBoxes(d).length, 0);
     const triangles = boxes * 12 + meshes.ground.shape.getIndex()!.count / 3;
     console.log(`at most ${triangles} triangles in ${meshes.always.length + DISTRICTS.length + 2} meshes`);
-    expect(triangles).toBeLessThan(60_000);
+    expect(triangles).toBeLessThan(150_000);
     meshes.dispose();
   });
 

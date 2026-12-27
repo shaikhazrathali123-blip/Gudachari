@@ -1,7 +1,7 @@
 import { type BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, Matrix4, PlaneGeometry, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-/** One big picture that holds every window, sign, poster and number in the docks. All names are invented. */
+/** One big picture that holds every window, sign and poster in the docks. All names are invented. */
 
 type Ctx = CanvasRenderingContext2D;
 type Draw = (ctx: Ctx, w: number, h: number, random: () => number) => void;
@@ -276,14 +276,8 @@ const line = (name: string, mark: number): Draw => (ctx, w, h) => {
   ctx.fillText(name, h * 1.12, h * 0.53, w - h * 1.15);
 };
 
-const code = (text: string, size: string): Draw => (ctx, w, h) => {
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `700 ${h * 0.4}px ${SANS}`;
-  ctx.textAlign = 'right';
-  ctx.fillText(text, w - 6, h * 0.4, w - 12);
-  ctx.font = `700 ${h * 0.34}px ${SANS}`;
-  ctx.fillText(size, w - 6, h * 0.86);
-};
+/** A badge without a word: all that most containers carry. */
+const badge = (mark: number): Draw => (ctx, w, h) => line('', mark)(ctx, w, h, Math.random);
 
 const poster = (back: string, ink: string, big: string, small: readonly string[]): Draw => (ctx, w, h, r) => {
   ctx.fillStyle = back;
@@ -297,21 +291,6 @@ const poster = (back: string, ink: string, big: string, small: readonly string[]
   small.forEach((t, i) => ctx.fillText(t, w / 2, h * (0.74 + i * 0.085)));
   ctx.fillStyle = 'rgba(50,42,30,0.35)';
   for (let i = 0; i < 9; i++) ctx.fillRect(r() * w, 0, 2 + r() * 5, h * r());
-};
-
-const notice = (back: string, ink: string, lines: readonly string[]): Draw => (ctx, w, h) => {
-  ctx.fillStyle = back;
-  ctx.fillRect(2, 2, w - 4, h - 4);
-  ctx.strokeStyle = ink;
-  ctx.lineWidth = 5;
-  ctx.strokeRect(9, 9, w - 18, h - 18);
-  ctx.fillStyle = ink;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const longest = Math.max(...lines.map((l) => l.length));
-  const size = Math.min((h * 0.78) / lines.length, (w * 1.55) / longest);
-  ctx.font = `700 ${size}px ${SANS}`;
-  lines.forEach((t, i) => ctx.fillText(t, w / 2, h / 2 + (i - (lines.length - 1) / 2) * size * 1.1));
 };
 
 /** The largest letters that still fit. Capitals are about 0.74 as wide as they are high, and narrow ones 0.62. */
@@ -349,9 +328,10 @@ const streaks: Draw = (ctx, w, h, r) => {
   }
 };
 
-export const COMPANIES = ['lakshmi', 'coldstore', 'bheemili', 'araku', 'gangamma', 'kota'] as const;
-export const LINES = ['visakha', 'samudra', 'godavari', 'kalinga', 'krishna', 'vamsadhara'] as const;
-const codes = ['VSKU 482 913 6', 'SMDU 207 554 1', 'GDVU 731 068 4', 'KLGU 664 120 9', 'KRSU 918 377 2', 'VMDU 350 846 7'] as const;
+/** Only these two buildings have a name on the front. The rest are plain, so that a name means something. */
+export const NAMED = ['lakshmi', 'coldstore'] as const;
+export const LINES = ['visakha', 'samudra', 'godavari'] as const;
+export const BADGES = ['badge0', 'badge1', 'badge2', 'badge3'] as const;
 
 /** Rows of pictures: height of the row, then name, width and how to draw it. */
 const ROWS: readonly (readonly [number, readonly (readonly [string, number, Draw])[]])[] = [
@@ -360,31 +340,13 @@ const ROWS: readonly (readonly [number, readonly (readonly [string, number, Draw
     ['bay', 640, wide.bay!], ['helm', 512, wide.helm!],
     ['fish', 180, poster('#b9ad8c', '#3a2a22', 'చేపల/సంత', ['FISH MARKET', 'EVERY DAY 5 AM'])],
     ['dance', 180, poster('#8c3d30', '#f0d060', 'సినిమా/ఈ రోజు', ['TODAY', '4 SHOWS'])],
-    ['missing', 180, poster('#d2cdbd', '#22211f', 'కుక్క/పోయింది', ['LOST DOG', '"BUJJI"'])],
-    ['union', 180, poster('#a02a22', '#f0e6c8', 'కార్మిక/సంఘం', ['DOCK WORKERS', 'MEETING SUNDAY'])],
     ['hazard', 40, stripes],
   ]],
   [128, [['lakshmi', 1020, company('SRI LAKSHMI & SONS', 'SHIP CHANDLERS · EST. 1887')], ['coldstore', 1020, company('VIZAG COLD STORES', 'ICE · FISH · PROVISIONS', '#d8dfe0')]]],
-  [128, [['bheemili', 1020, company('BHEEMILI ROPE CO.', 'CORDAGE & CANVAS', '#e3d3a6')], ['araku', 1020, company('ARAKU TIMBER', 'TEAK, SAL & BAMBOO')]]],
-  [128, [['gangamma', 1020, company('GANGAMMA & DAUGHTERS', 'NET MAKERS SINCE 1911', '#e0d9c4')], ['kota', 1020, company('KOTA VEEDHI', 'BONDED WAREHOUSE No. 4', '#d9b98c')]]],
-  [112, LINES.slice(0, 3).map((name, i) => [name, 660, line(name.toUpperCase(), i)] as const)],
-  [112, LINES.slice(3).map((name, i) => [name, 660, line(name.toUpperCase(), (i + 3) % 4)] as const)],
-  [96, codes.map((text, i) => [`code${i}`, 336, code(text, '22G1')] as const)],
-  [128, [
-    ...['1', '2', '3', '4', '5', '6'].map((n) => [`n${n}`, 100, plain(n, WHITE, 'Georgia, serif')] as const),
-    ['smoking', 220, notice('#a8281e', '#efe9dd', ['పొగ త్రాగరాదు', 'धूम्रपान निषेध', 'NO SMOKING'])],
-    ['clear', 260, notice('#c79a22', '#17130c', ['అడ్డు పెట్టరాదు', 'रास्ता खाली रखें', 'KEEP CLEAR'])],
-    ['load', 260, notice('#d9d6cb', '#26251f', ['SAFE LOAD', '40 TONNES'])],
-    ['danger', 300, notice('#c79a22', '#17130c', ['ప్రమాదం', 'खतरा', 'DANGER · CRANE'])],
-    ['deep', 260, notice('#d9d6cb', '#8f2119', ['లోతైన నీరు', 'गहरा पानी', 'DEEP WATER'])],
-  ]],
+  [112, LINES.map((name, i) => [name, 660, line(name.toUpperCase(), i)] as const)],
+  [112, BADGES.map((name, i) => [name, 112, badge(i)] as const)],
   [96, [
-    ['boat', 560, plain('SAGARA RANI', '#e8e4d4', 'Georgia, serif')], ['boatnumber', 340, plain('VSP 218')],
-    ['port', 460, plain('VISAKHAPATNAM', '#e8e4d4', 'Georgia, serif')], ['harbour', 640, plain('VISAKHAPATNAM HARBOUR', '#efe6cc')],
-  ]],
-  [96, [
-    ...LINES.map((_, i) => [`plate${i}`, 150, notice('#c9c6ba', '#23231f', [`VSP ${311 + i * 7}`])] as const),
-    ['maxi', 330, notice('#d8d5ca', '#2a2822', ['MAX. GROSS 30 480 KG', 'TARE 2 230 KG'])],
+    ['boat', 560, plain('SAGARA RANI', '#e8e4d4', 'Georgia, serif')],
     ['tag', 430, (ctx, w, h) => {
       ctx.strokeStyle = 'rgba(190,196,196,0.85)';
       ctx.lineWidth = 6;

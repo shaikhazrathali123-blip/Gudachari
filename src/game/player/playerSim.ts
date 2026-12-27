@@ -12,8 +12,9 @@ export const PLAYER = {
   walkSpeed: 1.9,
   sprintSpeed: 5.2,
   crouchSpeed: 1.2,
-  acceleration: 22,
-  braking: 30,
+  /** Low enough that a person's weight shows, and high enough that the controls answer at once. */
+  acceleration: 10,
+  braking: 12,
   gravity: 20,
   maxFallSpeed: 40,
   maxSlope: (50 * Math.PI) / 180,

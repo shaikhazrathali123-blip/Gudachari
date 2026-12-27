@@ -50,8 +50,8 @@ describe('walking in the city', () => {
 
   it('goes up and over the hill, touching the ground all the way', () => {
     g.place(-190, 0.05, 480);
-    // Up the road, across the grass to the foot of the mast, and down the far side.
-    const log = walk([[-190, 640], [HILL.x + 12, 641.5], [HILL.x + 12, 687], [-380, 687], [-380, 500]]);
+    // Up the road and past the lamp, across the grass to the foot of the mast, and down the far side.
+    const log = walk([[-190, 640], [HILL.x + 12, 643], [HILL.x + 12, 687], [-380, 687], [-380, 500]]);
     expect(log.top).toBeGreaterThan(HILL.height - 1.5);
     expect(log.bottom).toBeGreaterThan(-0.1);
     expect(log.air).toBeLessThan(6);

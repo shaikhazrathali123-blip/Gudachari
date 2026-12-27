@@ -57,4 +57,4 @@ Ids in the code keep their first form (`nora`, `pier-9`), so saved games still l
 | pier-9 | Jetty 9 |
 | docklands, civic, heights | Gajuwaka, Siripuram, Kailasagiri |
 
-The companies on warehouses and containers are made up.
+The few companies named on warehouses and containers are made up. Most buildings and containers carry no name on purpose, so do not add more.

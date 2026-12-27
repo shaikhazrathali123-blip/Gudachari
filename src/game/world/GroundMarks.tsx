@@ -51,14 +51,6 @@ const DRAW: Record<string, (ctx: Ctx, random: () => number) => void> = {
     ctx.restore();
     wear(ctx, random, 1500);
   },
-  words(ctx, random) {
-    ctx.fillStyle = 'rgba(214,212,200,0.85)';
-    ctx.textAlign = 'center';
-    ctx.font = '700 150px "Arial Narrow", Arial, sans-serif';
-    ctx.fillText('KEEP', CELL / 2, 225, 440);
-    ctx.fillText('CLEAR', CELL / 2, 390, 440);
-    wear(ctx, random, 1500);
-  },
   oil(ctx, random) {
     for (let i = 0; i < 26; i++) {
       const [x, y, r] = [CELL / 2 + (random() - 0.5) * 240, CELL / 2 + (random() - 0.5) * 240, 20 + random() * 105];
@@ -147,13 +139,6 @@ const DRAW: Record<string, (ctx: Ctx, random: () => number) => void> = {
       ctx.restore();
     }
   },
-  numberNine(ctx, random) {
-    ctx.fillStyle = 'rgba(214,212,200,0.8)';
-    ctx.textAlign = 'center';
-    ctx.font = '700 430px Arial, sans-serif';
-    ctx.fillText('9', CELL / 2, 410);
-    wear(ctx, random, 1900);
-  },
 };
 const KINDS = Object.keys(DRAW);
 
@@ -168,8 +153,6 @@ interface Mark {
 const MARKS: Mark[] = [
   // The way on to the pier.
   { kind: 'keepClear', x: 0, z: 4.2, size: [10, 5] },
-  { kind: 'words', x: 0, z: 9.2, size: 3.6 },
-  { kind: 'numberNine', x: 0, z: 15, size: 4.2 },
   // Old berths along the quay.
   ...[-26, -18.5, 21.5, 28].map((x) => ({ kind: 'keepClear', x, z: 6.8, size: [4.5, 5.4] as [number, number] })),
   { kind: 'oil', x: -8.4, z: 9.6, size: 3.2 },
@@ -188,6 +171,16 @@ const MARKS: Mark[] = [
   { kind: 'cracks', x: 27, z: 27, size: 6 },
   { kind: 'cracks', x: -27, z: 14, size: 5.5, turn: 4 },
   { kind: 'cracks', x: 2.5, z: 23, size: 4.6, turn: 5.1 },
+  { kind: 'oil', x: 25, z: 9.5, size: 4 },
+  { kind: 'oil', x: -28, z: 9, size: 4.6 },
+  { kind: 'oil', x: 1.5, z: -34, size: 1.6 },
+  { kind: 'patch', x: -23, z: 12, size: 3.8, turn: 0.5 },
+  { kind: 'cracks', x: 17, z: 31, size: 5, turn: 3.3 },
+  { kind: 'cracks', x: -16, z: 6, size: 4.2, turn: 0.4 },
+  { kind: 'tracks', x: 18, z: 14, size: [3.2, 13], turn: 1.1 },
+  { kind: 'tracks', x: -20, z: 27, size: [3.2, 11], turn: -0.9 },
+  { kind: 'litter', x: 9, z: 33.6, size: 3.4, turn: 0.7 },
+  { kind: 'litter', x: -13, z: 34, size: 3, turn: 2.2 },
   { kind: 'litter', x: -30, z: 4, size: 3.6 },
   { kind: 'litter', x: 14.4, z: 2, size: 2.6, turn: 2 },
   { kind: 'litter', x: 30, z: 33, size: 4, turn: 1 },

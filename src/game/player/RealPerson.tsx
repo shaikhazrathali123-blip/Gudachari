@@ -10,7 +10,7 @@ import { damp } from '../core/cameraRig';
 import { readout } from '../core/readout';
 import type { PlayerModelHandle } from './PlayerModel';
 import { PLAYER } from './playerSim';
-import { type Legs, type Mix, blink, glance, headTurn, lean, pace, pose } from './gait';
+import { type Legs, type Mix, blink, finish, glance, headTurn, lean, pace, pose, strideAt } from './gait';
 import { type Versions, dressUp, joinVersions } from './personLook';
 
 /** People made by blender/people. Every one has the same skeleton, so all of them can move this way. */
@@ -131,7 +131,10 @@ function build(scene: Object3D) {
     shin: knee.distanceTo(ankle),
     ankle: ankle.y,
     heel: 0.055,
-    toe: Math.abs(ball.z - ankle.z) + 0.05,
+    ball: Math.abs(ball.z - ankle.z),
+    ballHeight: ball.y,
+    toes: 0.06,
+    side: Math.abs(hip.x),
   };
   const pelvis = joints.get('pelvis')!.bone;
   const before = joints.get('pelvis')!.before;
@@ -207,7 +210,7 @@ export const RealPerson = forwardRef<PlayerModelHandle, { who: PersonModel }>(fu
   const { scene } = useGLTF(fileOf(who), false, false);
   const person = useMemo(() => build(scene), [scene]);
   // Each person starts at a different moment, so a group does not breathe as one.
-  const state = useMemo(() => ({ phase: 0, face: true, time: [...who].reduce((n, c) => n + c.charCodeAt(0) * 1.7, 0) % 60, look: 0, mix: { move: 0, run: 0, crouch: 0 } as Mix }), [who]);
+  const state = useMemo(() => ({ phase: 0, face: true, time: [...who].reduce((n, c) => n + c.charCodeAt(0) * 1.7, 0) % 60, look: 0, bank: 0, mix: { move: 0, run: 0, crouch: 0, stride: 1 } as Mix }), [who]);
 
   useFrame(({ camera }) => {
     state.face = lookAt(person, camera) < FACE_SEEN;
@@ -219,13 +222,15 @@ export const RealPerson = forwardRef<PlayerModelHandle, { who: PersonModel }>(fu
       for (const m of person.shadows) m.castShadow = !far;
       for (const m of person.small) m.visible = !far;
     },
-    animate(speed, crouching, dt) {
+    animate(speed, crouching, dt, turning) {
       const { mix: m, ...s } = state;
       const { legs, set } = person;
-      m.move = damp(m.move, clamp01(speed / 1.1), 9, dt);
+      m.move = damp(m.move, clamp01(speed / 0.6), speed > 0.05 ? 12 : 8, dt);
       m.run = damp(m.run, clamp01((speed - WALK) / (RUN - WALK)), 7, dt);
       m.crouch = damp(m.crouch, crouching ? 1 : 0, 11, dt);
-      const phase = s.phase + pace(speed, m) * dt;
+      // The last step keeps its length while she comes to rest.
+      if (speed > 0.05) m.stride = damp(m.stride, strideAt(speed, m.crouch > 0.5 ? PLAYER.crouchSpeed : WALK), 10, dt);
+      const phase = s.phase + (speed > 0.05 ? pace(speed, m) * dt : finish(s.phase, m, dt));
       // A heel lands at 0 and at half way round.
       if (who === 'rhea' && Math.floor(phase / Math.PI) !== Math.floor(s.phase / Math.PI)) readout.steps++;
       state.phase = phase % (Math.PI * 2);
@@ -248,6 +253,12 @@ export const RealPerson = forwardRef<PlayerModelHandle, { who: PersonModel }>(fu
         const angle = Math.atan2(-(dx * e[0]! + dz * e[2]!), -(dx * e[8]! + dz * e[10]!));
         state.look = damp(state.look, headTurn(angle, Math.hypot(dx, dz)), 3.2, dt);
       }
+      if (turning) {
+        // The eyes go to the new direction first, and the body leans into the curve.
+        state.look = damp(state.look, Math.min(0.6, Math.max(-0.6, turning.ahead * 0.6)), 9, dt);
+        state.bank = damp(state.bank, Math.min(0.09, Math.max(-0.09, turning.rate * speed * 0.011)), 8, dt);
+        person.root.rotation.z = state.bank;
+      }
       const look = state.look;
 
       person.pelvis.position.copy(person.rest).addScaledVector(person.up, p.hips - person.hipHeight).addScaledVector(person.side, over);
@@ -262,6 +273,7 @@ export const RealPerson = forwardRef<PlayerModelHandle, { who: PersonModel }>(fu
         set(`thigh_${side}`, l.hip - p.lean * 0.25 + ease, -p.twist, -p.sway - tilt + splay + inwards);
         set(`calf_${side}`, l.knee - ease * 2);
         set(`foot_${side}`, l.ankle + ease, 0, -splay - inwards);
+        set(`ball_${side}`, l.toes);
       }
       set('spine_01', p.lean * 0.25, -p.twist * 0.6, -p.sway * 0.8 - tilt * 1.3);
       set('spine_02', p.lean * 0.25 + breath * 0.5, -p.twist * 0.6 + look * 0.06);

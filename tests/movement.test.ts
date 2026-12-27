@@ -21,7 +21,7 @@ describe('walking', () => {
   it('stops quickly when the key is released', () => {
     const g = createGame();
     g.run(1, { ...north, sprint: true });
-    g.run(0.3, STILL);
+    g.run(0.5, STILL);
     expect(g.sim.speed).toBeLessThan(0.01);
   });
 });

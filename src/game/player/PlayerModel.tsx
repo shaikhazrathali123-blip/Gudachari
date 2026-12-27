@@ -7,7 +7,8 @@ import { damp } from '../core/cameraRig';
 import { type Nodes, at, bake, useModels } from '../world/models';
 
 export interface PlayerModelHandle {
-  animate: (speed: number, crouching: boolean, dt: number) => void;
+  /** `turning` is for someone who steers: radians a second, and radians still to go. */
+  animate: (speed: number, crouching: boolean, dt: number, turning?: { rate: number; ahead: number }) => void;
   /** Leaves out what cannot be seen from far away. */
   simplify?: (far: boolean) => void;
   /** Height of the eyes above the ground. */

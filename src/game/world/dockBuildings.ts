@@ -176,6 +176,13 @@ export function warehouse(k: Kit, style: Style, fine: boolean, open: boolean) {
     k.bar([x, 0.14, FRONT - 0.12], [x, 0.04, FRONT - 0.32], 0.06, '#23292b', 6);
     if (fine) for (const y of [0.9, 2.3, 3.7]) k.box([0.22, 0.05, 0.16], [x, y, FRONT - 0.07], '#23292b');
   }
+  // Slatted vents in a row under the roof, and a strip light over the open bay.
+  if (solid) for (const x of [-5.4, -3.2, 3.2, 5.4]) {
+    k.box([0.9, 0.5, 0.05], [x, 5.98, FRONT - 0.02], '#2b3032');
+    for (let i = 0; i < 4; i++) k.box([0.86, 0.045, 0.07], [x, 5.81 + i * 0.115, FRONT - 0.05], '#7d8587', [0.5, 0, 0]);
+  }
+  k.box([1.5, 0.08, 0.16], [0, 3.92, FRONT - 0.12], '#3a4144');
+  k.with('glow', () => k.box([1.36, 0.03, 0.08], [0, 3.865, FRONT - 0.12], open ? '#c89a52' : '#1a1e20'));
   if (!fine) return;
 
   // Pipes, boxes and sagging cables across the front.
@@ -205,8 +212,8 @@ export function warehouse(k: Kit, style: Style, fine: boolean, open: boolean) {
   }
 }
 
-/** Rooms behind the windows, painted names, numbers and posters for one warehouse. `luck` picks among them. */
-export function warehousePictures(glass: Pictures, paint: Pictures, frame: Matrix4, style: Style, name: string, luck: number, open: boolean) {
+/** Rooms behind the windows, and the few things painted or stuck on one warehouse. `luck` picks among them. Most have no `name`. */
+export function warehousePictures(glass: Pictures, paint: Pictures, frame: Matrix4, style: Style, name: string | null, luck: number, open: boolean) {
   const rooms = ['office', 'dark', 'store', 'broken', 'boarded', 'cold', 'dark'] as const;
   WINDOWS.forEach((h, i) => {
     const room = rooms[(luck * 3 + i * 2) % rooms.length]!;
@@ -217,26 +224,23 @@ export function warehousePictures(glass: Pictures, paint: Pictures, frame: Matri
   const solid = style === 'plaster';
   const tall = solid ? 1.36 : 0.98;
   const face = FRONT - 0.014;
-  paint.put(name, tall * cellShape(name), tall, northFace(frame, solid ? 0 : 1.4, solid ? 5.42 : 4.68, face), { age: 0.42 + (luck % 3) * 0.12 });
+  if (name) paint.put(name, tall * cellShape(name), tall, northFace(frame, solid ? 0 : 1.4, solid ? 5.42 : 4.68, face), { age: 0.42 + (luck % 3) * 0.12 });
   for (const [i, bay] of BAYS.entries()) {
-    paint.put(`n${((luck + i) % 6) + 1}`, 0.9, 1.1, northFace(frame, (bay.left + bay.right) / 2, 3.02, FRONT + 0.246), { age: 0.34 });
+    // Rust and soot that run down the doors.
+    paint.put('streaks', 3.1, 1.5 + ((luck + i) % 3) * 0.4, northFace(frame, (bay.left + bay.right) / 2, 2.8, FRONT + 0.246), { age: 0.1 });
     for (const x of [bay.left + 0.05, bay.right - 0.05]) paint.put('hazard', 0.11, 1.1, northFace(frame, x, bay.low + 0.56, FRONT + 0.14), { age: 0.35 });
   }
   for (const [x, y, w, h] of [[-8.85, 0.85, 1.9, 1.7], [-3, 0.85, 1.9, 1.7], [3, 0.85, 1.9, 1.7]] as const) {
     if (solid) paint.put('streaks', w, h, northFace(frame, x, y, face - 0.002), { age: 0.05 });
   }
-  // An advertisement nobody has painted over since the last century, on both end walls.
-  if (solid) for (const s of [-1, 1]) {
+  // Long stains below the roof on both end walls.
+  for (const s of [-1, 1]) {
     const end = frame.clone().multiply(new Matrix4().makeRotationY((-s * Math.PI) / 2));
-    paint.put(name, 8.6, 8.6 / cellShape(name), northFace(end, 0, 4.42, -10.014), { age: 0.62 });
+    for (const x of [-3.6, 0.4, 3.9]) paint.put('streaks', 2.6, 2.2, northFace(end, x, 4, -10.014), { age: 0.15 });
   }
-  const notes = ['fish', 'dance', 'missing', 'union'] as const;
-  for (let i = 0; i < 3; i++) {
-    const note = notes[(luck + i) % 4]!;
-    paint.put(note, 0.5, 0.71, northFace(frame, 7.95 - (i % 2) * 0.55 - (i > 1 ? 5.9 : 0), 1.72 + ((i * 5 + luck) % 3) * 0.12, face - 0.004 - i * 0.002, ((luck * 7 + i * 5) % 5 - 2) * 0.012), { age: 0.12 + ((luck + i) % 3) * 0.12 });
-  }
-  paint.put('smoking', 0.6, 0.35, northFace(frame, 8.85, 1.78, FRONT + 0.165), { age: 0.2 });
-  paint.put('clear', 0.9, 0.44, northFace(frame, 2.35, 3.1, face - 0.004), { age: 0.25 });
+  for (const x of [-7.2, -1.6, 4.6]) paint.put('streaks', 2.4, 1.5, northFace(frame, x, solid ? 4.75 : 4.3, face - 0.003), { age: 0.2 });
+  // One old film poster or market bill, on every third building.
+  if (luck % 3 === 0) paint.put(luck % 2 ? 'fish' : 'dance', 0.5, 0.71, northFace(frame, 7.95, 1.78, face - 0.004, 0.02), { age: 0.3 });
   if (luck % 2) paint.put('tag', 2.1, 0.47, northFace(frame, -8.7, 1.2, face - 0.004), { age: 0.15 });
 }
 
@@ -312,12 +316,12 @@ export function container(k: Kit, fine: boolean) {
   }
 }
 
-/** Shipping line, code and plates. On near containers the letters follow the folds of the steel. */
-export function containerPictures(paint: Pictures, frame: Matrix4, luck: number, name: string, fine: boolean) {
+/** Rust, and on some a badge or a shipping line. On near containers the paint follows the folds of the steel. */
+export function containerPictures(paint: Pictures, frame: Matrix4, luck: number, name: string | null, badge: string | null, fine: boolean) {
   const age = 0.3 + (luck % 4) * 0.13;
   for (const s of [-1, 1]) {
     const face = frame.clone().multiply(new Matrix4().makeRotationY((-s * Math.PI) / 2));
-    const put = (picture: string, first: number, ribs: number, y: number, tall: number) => {
+    const put = (picture: string, first: number, ribs: number, y: number, tall: number, worn = age) => {
       const w = ribs * PITCH;
       const left = -LONG / 2 + 0.12 + first * PITCH;
       const bend = (x: number, up: number) => {
@@ -325,16 +329,12 @@ export function containerPictures(paint: Pictures, frame: Matrix4, luck: number,
         const part = i % 4;
         return [w / 2 - (Math.floor(i / 4) + FOLDS_AT[part]!) * PITCH, up, part > 1 ? -FOLD : 0] as const;
       };
-      paint.put(picture, w, tall, northFace(face, left + w / 2, y, -WIDE / 2 + (fine ? 0.006 : 0.002)), { age, ...(fine ? { pieces: ribs * 4, bend } : {}) });
+      paint.put(picture, w, tall, northFace(face, left + w / 2, y, -WIDE / 2 + (fine ? 0.006 : 0.002)), { age: worn, ...(fine ? { pieces: ribs * 4, bend } : {}) });
     };
     // First ribs are on the right, as seen by someone facing the wall.
-    put(name, 3 + (luck % 3), 15, 1.42, (15 * PITCH) / cellShape(name));
-    put(`code${luck % 6}`, 1, 4, 2.2, (4 * PITCH) / cellShape('code0'));
+    if (fine || luck % 2) for (const [first, ribs] of [[0, 8], [12, 9]] as const) put('streaks', first, ribs, 1.72, 1.45, 0.12);
+    if (name) put(name, 3 + (luck % 3), 15, 1.42, (15 * PITCH) / cellShape(name));
+    else if (badge) put(badge, 15, 4, 1.85, 4 * PITCH);
   }
-  const z = -LONG / 2 + 0.085;
-  const at = (x: number, y: number, back = 0.034) => northFace(frame, x, y, z - back);
-  paint.put(`code${luck % 6}`, 0.62, 0.177, at(-0.5, 2.22), { age: age * 0.6 });
-  paint.put('maxi', 0.6, 0.175, at(-0.5, 1.72), { age: age * 0.6 });
-  paint.put(name, 0.95, 0.95 / cellShape(name), at(0.5, 2.21), { age: age * 0.7 });
-  if (fine) paint.put('clear', 0.3, 0.147, at(0.5, 1.7), { age: 0.2 });
+  paint.put('streaks', 1.9, 1.3, northFace(frame, 0, 1.7, -LONG / 2 + 0.05), { age: 0.15 });
 }

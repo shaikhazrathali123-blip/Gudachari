@@ -3,19 +3,25 @@
  * Turning a joint by a positive angle swings what hangs from it forwards. A phase of 0 is a heel touching the ground.
  */
 
-/** Hip to knee, knee to ankle, and the sole around the ankle, in metres. */
+/** Hip to knee, knee to ankle, and the foot around the ankle, in metres. */
 export interface Legs {
   thigh: number;
   shin: number;
   ankle: number;
   heel: number;
-  toe: number;
+  /** The joint where the toes bend: how far in front of the ankle, how high, and how much foot is beyond it. */
+  ball: number;
+  ballHeight: number;
+  toes: number;
+  /** From the middle of the body to each hip. */
+  side: number;
 }
 
 export interface LegPose {
   hip: number;
   knee: number;
   ankle: number;
+  toes: number;
 }
 
 export interface Pose {
@@ -40,7 +46,12 @@ export interface Mix {
   move: number;
   run: number;
   crouch: number;
+  /** Length of each step, where 1 is a step at the usual speed. */
+  stride: number;
 }
+
+/** People take shorter steps when they go slowly, and not only fewer. `usual` is the speed at which a step is full. */
+export const strideAt = (speed: number, usual: number) => Math.min(1, Math.max(0.45, Math.sqrt(speed / usual)));
 
 const TURN = Math.PI * 2;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -74,7 +85,7 @@ interface Style {
   elbow: number;
 }
 
-const WALK: Style = { step: 0.77, stance: 0.57, land: 0.31, toesUp: 0.3, heelUp: 1.12, carry: 0.035, height: 0.98, bob: 0.014, lean: 0.045, twist: 0.09, sway: 0.045, shift: 0.022, narrow: 0.045, arm: 0.36, elbow: 0.26 };
+const WALK: Style = { step: 0.77, stance: 0.56, land: 0.32, toesUp: 0.3, heelUp: 1.1, carry: 0.045, height: 0.972, bob: 0.019, lean: 0.045, twist: 0.09, sway: 0.055, shift: 0.022, narrow: 0.045, arm: 0.36, elbow: 0.26 };
 const RUN: Style = { step: 1.7, stance: 0.24, land: 0.25, toesUp: 0.06, heelUp: 1.2, carry: 0.24, height: 0.945, bob: -0.035, lean: 0.17, twist: 0.15, sway: 0.03, shift: 0.01, narrow: 0.06, arm: 0.66, elbow: 1.4 };
 const CROUCH: Style = { step: 0.56, stance: 0.62, land: 0.32, toesUp: 0.12, heelUp: 0.5, carry: 0.05, height: 0.62, bob: 0.008, lean: 0.55, twist: 0.06, sway: 0.03, shift: 0.02, narrow: 0, arm: 0.13, elbow: 0.45 };
 const KEYS = Object.keys(WALK) as (keyof Style)[];
@@ -83,32 +94,51 @@ const blended = { ...WALK };
 /** The style for this mix. The same object every time, so nothing is thrown away each frame. */
 function styleOf(m: Mix): Style {
   for (const k of KEYS) blended[k] = mix(mix(WALK[k], RUN[k], m.run), CROUCH[k], m.crouch);
+  const { stride } = m;
+  blended.step *= stride;
+  blended.land *= stride;
+  blended.toesUp *= stride;
+  blended.heelUp *= mix(0.4, 1, stride);
+  blended.bob *= stride;
+  blended.twist *= stride;
+  blended.arm *= stride;
   return blended;
 }
 
-/** How far the lowest part of a tilted foot is below its ankle. */
-const depth = (l: Legs, tilt: number) => Math.max(l.ankle * Math.cos(tilt) - l.toe * Math.sin(tilt), l.ankle * Math.cos(tilt) + l.heel * Math.sin(tilt));
+/** Shoes do not let toes bend further than this. */
+const TOES_BEND = 0.85;
+
+/** How far the lowest part of a tilted foot is below its ankle. `toes` is how far they are bent up. */
+function depth(l: Legs, tilt: number, toes: number): number {
+  const ball = (l.ankle - l.ballHeight) * Math.cos(tilt) - l.ball * Math.sin(tilt) + l.ballHeight;
+  const tip = ball + l.toes * Math.sin(Math.max(0, -tilt - toes));
+  return Math.max(tip, l.ankle * Math.cos(tilt) + l.heel * Math.sin(tilt));
+}
 
 interface Foot {
   /** Ankle, in front of the hips and above the ground. */
   x: number;
   y: number;
   tilt: number;
+  toes: number;
 }
 
 /** Where the ankle is while the foot is on the ground. `u` goes from 0 on landing to 1 on leaving. */
 function planted(u: number, s: Style, l: Legs, out: Foot): void {
   const tilt = u < 0.18 ? s.toesUp * (1 - smooth(u / 0.18)) : u > 0.45 ? -s.heelUp * ((u - 0.45) / 0.55) ** 1.8 : 0;
-  // The foot rolls over whichever end touches: the heel first, then the toes. That end does not move over the ground.
-  const end = tilt < 0 ? l.toe : -l.heel;
+  // The foot rolls over whichever part touches: the heel first, then the ball, with the toes still flat. That part does
+  // not move over the ground.
+  const end = tilt < 0 ? l.ball : -l.heel;
+  const above = tilt < 0 ? l.ankle - l.ballHeight : l.ankle;
   const flat = s.land - u * s.stance * 2 * s.step;
-  out.x = flat + end - (end * Math.cos(tilt) + l.ankle * Math.sin(tilt));
-  out.y = depth(l, tilt);
+  out.x = flat + end - (end * Math.cos(tilt) + above * Math.sin(tilt));
   out.tilt = tilt;
+  out.toes = Math.min(TOES_BEND, Math.max(0, -tilt));
+  out.y = depth(l, tilt, out.toes);
 }
 
-const from: Foot = { x: 0, y: 0, tilt: 0 };
-const to: Foot = { x: 0, y: 0, tilt: 0 };
+const from: Foot = { x: 0, y: 0, tilt: 0, toes: 0 };
+const to: Foot = { x: 0, y: 0, tilt: 0, toes: 0 };
 
 /** Where the ankle is at any moment. `cycle` goes from 0 to 1, and 0 is the heel landing. */
 function footAt(cycle: number, s: Style, l: Legs, out: Foot): void {
@@ -122,7 +152,8 @@ function footAt(cycle: number, s: Style, l: Legs, out: Foot): void {
   const v3 = v2 * v;
   out.x = (2 * v3 - 3 * v2 + 1) * from.x + (v3 - 2 * v2 + v) * ground * 0.25 + (3 * v2 - 2 * v3) * to.x + (v3 - v2) * ground * 0.45;
   out.tilt = from.tilt * (1 - smooth(unit(v / 0.62))) + to.tilt * smooth(unit((v - 0.5) / 0.5));
-  out.y = depth(l, out.tilt) + s.carry * Math.sin(Math.PI * v ** 0.85) ** 2;
+  out.toes = from.toes * (1 - smooth(unit(v / 0.45)));
+  out.y = depth(l, out.tilt, out.toes) + s.carry * Math.sin(Math.PI * v ** 0.85) ** 2;
 }
 
 const STRAIGHT = 0.9985;
@@ -135,19 +166,19 @@ function bend(foot: Foot, hips: number, l: Legs): LegPose {
   const knee = -(Math.PI - Math.acos(Math.max(-1, Math.min(1, inside))));
   const above = Math.acos(Math.max(-1, Math.min(1, (l.thigh ** 2 + far ** 2 - l.shin ** 2) / (2 * l.thigh * far))));
   const hip = Math.atan2(foot.x, down) + above;
-  return { hip, knee, ankle: foot.tilt - hip - knee };
+  return { hip, knee, ankle: foot.tilt - hip - knee, toes: foot.toes };
 }
 
 /** How far the lowest part of the foot is below the hip. */
 export function reach(l: Legs, p: LegPose): number {
-  return l.thigh * Math.cos(p.hip) + l.shin * Math.cos(p.hip + p.knee) + depth(l, p.hip + p.knee + p.ankle);
+  return l.thigh * Math.cos(p.hip) + l.shin * Math.cos(p.hip + p.knee) + depth(l, p.hip + p.knee + p.ankle, p.toes);
 }
 
 /** The highest the hips can be with the ankle still where it should be. */
 const highest = (foot: Foot, l: Legs) => foot.y + Math.sqrt(Math.max(0.01, ((l.thigh + l.shin) * STRAIGHT) ** 2 - foot.x ** 2));
 
-const footL: Foot = { x: 0, y: 0, tilt: 0 };
-const footR: Foot = { x: 0, y: 0, tilt: 0 };
+const footL: Foot = { x: 0, y: 0, tilt: 0, toes: 0 };
+const footR: Foot = { x: 0, y: 0, tilt: 0, toes: 0 };
 
 export function pose(phase: number, m: Mix, l: Legs): Pose {
   const s = styleOf(m);
@@ -158,46 +189,89 @@ export function pose(phase: number, m: Mix, l: Legs): Pose {
   for (const f of [footL, footR]) {
     f.x = mix(m.crouch * 0.06, f.x, m.move);
     f.tilt *= m.move;
+    f.toes *= m.move;
     f.y = mix(l.ankle, f.y, m.move);
-    f.y = Math.max(f.y, depth(l, f.tilt));
+    f.y = Math.max(f.y, depth(l, f.tilt, f.toes));
   }
+  const beat = Math.cos(phase);
+  // From one standing leg to the other: 1 on the left, -1 on the right.
+  const over = Math.sin(phase - 0.25);
+  // The left hip goes forwards with the left leg. The right side of the hips drops soon after the left leg takes the weight.
+  const twist = -m.move * s.twist * beat;
+  const sway = -m.move * s.sway * Math.sin(phase + 0.35);
+  // The hips turn and tip, so each leg hangs from a slightly different place. Without this the feet would slide.
+  const ahead = l.side * Math.sin(twist);
+  const up = l.side * Math.sin(sway);
+  footL.x += ahead;
+  footR.x -= ahead;
   const straight = l.thigh + l.shin;
   // Highest over the standing leg in a walk. In a run that is the lowest moment, and the highest is in the air.
   const middle = s.stance * 0.5;
   const wanted = l.ankle + straight * mix(mix(0.9985, 0.62, m.crouch), s.height, m.move) + m.move * s.bob * Math.cos(2 * TURN * (cycle - middle));
   // A smooth "lowest of three", so the hips never change direction suddenly.
-  const soft = 70;
-  const limits = [wanted, highest(footL, l), highest(footR, l)];
+  const soft = mix(130, 70, Math.max(m.run, m.crouch));
+  const limits = [wanted, highest(footL, l) + up, highest(footR, l) - up];
   const hips = m.move < 0.001 ? Math.min(...limits) : Math.min(...limits, -Math.log(limits.reduce((sum, h) => sum + Math.exp(-soft * h), 0)) / soft);
 
-  const beat = Math.cos(phase);
-  // From one standing leg to the other: 1 on the left, -1 on the right.
-  const over = Math.sin(phase - 0.25);
   const arms = Math.cos(phase - 0.2);
+  // The forearm follows a little behind the upper arm, like a rope.
+  const late = Math.cos(phase - 0.55);
   const arm = m.move * s.arm;
   const still = m.crouch * 0.45;
   return {
-    left: bend(footL, hips, l),
-    right: bend(footR, hips, l),
+    left: bend(footL, hips - up, l),
+    right: bend(footR, hips + up, l),
     hips,
     lean: -(m.move * s.lean + (1 - m.move) * m.crouch * 0.5),
-    // The left hip goes forwards with the left leg. The right side of the hips drops while the left leg stands.
-    twist: -m.move * s.twist * beat,
-    sway: -m.move * s.sway * over,
+    twist,
+    sway,
     shift: -m.move * s.shift * over,
     narrow: m.move * s.narrow,
     armLeft: arm * (0.12 - arms) + still,
     armRight: arm * (0.12 + arms) + still,
     // An arm bends as it comes forwards, and hangs straighter behind.
-    elbowLeft: mix(0.1 + still, s.elbow * (1 - 0.4 * arms), m.move),
-    elbowRight: mix(0.1 + still, s.elbow * (1 + 0.4 * arms), m.move),
+    elbowLeft: mix(0.1 + still, s.elbow * (1 - 0.4 * late), m.move),
+    elbowRight: mix(0.1 + still, s.elbow * (1 + 0.4 * late), m.move),
   };
 }
 
 /** Radians of phase for one second at this speed, so a foot on the ground stays where it is. */
 export function pace(speed: number, m: Mix): number {
-  // While setting off the steps are still short, so they are not hurried.
   return Math.min(TURN * 1.9, (Math.PI * speed) / styleOf(m).step);
+}
+
+/**
+ * Radians of phase to finish the last step after stopping. It ends where one foot is under the body and the other is
+ * passing it, which is where both come down side by side.
+ */
+export function finish(phase: number, m: Mix, dt: number): number {
+  const half = (((phase - Math.PI * styleOf(m).stance) % Math.PI) + Math.PI) % Math.PI;
+  // A foot that has only just gone past does not need another whole step.
+  return half < Math.PI * 0.2 || half > Math.PI - 1e-4 ? 0 : (Math.PI - half) * (1 - Math.exp(-9 * dt));
+}
+
+/** Which way someone faces, in radians, and how fast that is changing. */
+export interface Heading {
+  angle: number;
+  rate: number;
+  target: number;
+}
+
+const QUICK = 11;
+/** Large turns are held to the speed that this many radians would give, so nobody spins round. */
+const WIDEST = 1.5;
+
+/** Radians still to turn, the short way round. */
+export const toTurn = (h: Heading) => Math.atan2(Math.sin(h.target - h.angle), Math.cos(h.target - h.angle));
+
+/** Turns towards the target, starting and ending gently. The same at every frame rate for turns below WIDEST. */
+export function steer(h: Heading, dt: number): void {
+  const left = toTurn(h);
+  const gap = -Math.min(WIDEST, Math.max(-WIDEST, left));
+  const c = (h.rate + QUICK * gap) * dt;
+  const fade = Math.exp(-QUICK * dt);
+  h.angle += (gap + c) * fade - gap;
+  h.rate = (h.rate - QUICK * c) * fade;
 }
 
 /** The small things people do without thinking. `seconds` is each person's own time, so no two do them together. */

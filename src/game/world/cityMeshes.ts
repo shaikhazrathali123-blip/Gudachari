@@ -50,8 +50,16 @@ export function nearBoxes(id: DistrictId): DrawnBox[] {
       colour: '#30363b',
     },
   ]);
-  return [...bigBoxes(id), ...posts, ...BUILDINGS.filter((b) => b.district === id).flatMap(buildingDetail)];
+  // Parts that cast shadows come first, so the shadow pass can stop before the rest.
+  const details = BUILDINGS.filter((b) => b.district === id).flatMap(buildingDetail);
+  return [...bigBoxes(id), ...posts, ...details.filter(castsShadow), ...details.filter((b) => !castsShadow(b))];
 }
+
+/** Whether a part is big enough for its shadow to be noticed. */
+export const castsShadow = (b: DrawnBox): boolean => {
+  const [small, middle] = [...b.size].sort((p, q) => p - q) as [number, number, number];
+  return small * middle > 0.25;
+};
 
 const KIND_COLOURS: Partial<Record<BoxKind, string>> = { ground: '#54585a', ramp: '#565a5c', wall: '#6a6f70', solid: '#7a7466', barrier: '#5d6163' };
 const LAND = 1600;
@@ -194,6 +202,9 @@ const ROADS = /* glsl */ `
     return c.x < 0 || c.y < 0 ? vec4(0.0) : texelFetch(tBlocks, ivec2(c.x, c.y + 1), 0);
   }
   // Keeps the nearest road: distance from its middle, and the size of a pixel measured the same way.
+  /** How much standing water covers this place. Set by cityGround. */
+  float puddle = 0.0;
+  uniform float uWet;
   void nearer(inout vec2 road, float a, float b, vec2 pixel) {
     float d = max(a, b);
     if (d < road.x) road = vec2(d, a > b ? pixel.x : pixel.y);
@@ -202,10 +213,17 @@ const ROADS = /* glsl */ `
     return clamp((edge - road.x) / road.y + 0.5, 0.0, 1.0);
   }
   float dashes(float side, float along, float pixelSide, float pixelAlong) {
-    if (along < ${num(PAVEMENT + 1)}) return 0.0;
+    if (along < ${num(PAVEMENT + 5)}) return 0.0;
     float line = clamp((0.08 - side) / pixelSide + 0.5, 0.0, 1.0) * min(1.0, 0.16 / pixelSide);
     float gap = abs(fract(along / 6.0) - 0.5) * 6.0;
     return line * clamp((1.5 - gap) / max(pixelAlong, 0.01) + 0.5, 0.0, 1.0);
+  }
+  // White bars to walk over and a line to stop at, on one arm of a crossing.
+  float zebra(float side, float along, float pixelSide, float pixelAlong) {
+    float bars = clamp((0.27 - abs(fract(side / 1.1) - 0.5) * 1.1) / pixelSide + 0.5, 0.0, 1.0);
+    float across = clamp((1.4 - abs(along - ${num(PAVEMENT + 1.8)})) / pixelAlong + 0.5, 0.0, 1.0);
+    float stop = clamp((0.17 - abs(along - ${num(PAVEMENT + 4.2)})) / pixelAlong + 0.5, 0.0, 1.0) * step(0.15, side);
+    return max(mix(bars, 0.5, smoothstep(0.3, 1.0, pixelSide)) * across, stop);
   }
   vec3 cityGround(vec2 at) {
     vec2 pixel = max(fwidth(at), vec2(0.002));
@@ -236,16 +254,64 @@ ${PORTALS.map((p) => {
     if (p.y > 0.0 ? south : north) lines = dashes(abs(p.x), abs(p.y), pixel.x, pixel.y);
     if (p.x > 0.0 ? east : west) lines = max(lines, dashes(abs(p.y), abs(p.x), pixel.y, pixel.x));
 
+    if (float(south) + float(north) + float(east) + float(west) > 2.5) {
+      if (p.y > 0.0 ? south : north) lines = max(lines, zebra(abs(p.x), abs(p.y), pixel.x, pixel.y) * step(abs(p.x), ${num(ROAD_HALF)}));
+      if (p.x > 0.0 ? east : west) lines = max(lines, zebra(abs(p.y), abs(p.x), pixel.y, pixel.x) * step(abs(p.y), ${num(ROAD_HALF)}));
+    }
+
     ivec2 b = ivec2(clamp(floor(grid), vec2(0.0, -1.0), ${vec2(XS.length - 2, ZS.length - 2)}));
     int district = int(texelFetch(tBlocks, ivec2(b.x, b.y + 1), 0).b * 255.0 + 0.5);
     vec3 colour = ${DISTRICTS.slice(0, -1).map((d, i) => `district == ${i} ? ${rgb(TINTS[d])} : `).join('')}${rgb(TINTS.tunnels)};
-    colour = mix(colour, ${rgb('#808587')}, within(road, ${num(PAVEMENT)}));
-    colour = mix(colour, ${rgb('#a3a7a6')}, within(road, ${num(ROAD_HALF + 0.22)}));
+    float size = max(pixel.x, pixel.y);
+    float grain = fbm(at * 5.0);
+    float broad = fbm(at * 0.23 + 7.0);
+    float cloud = fbm(at * 0.6);
+    // Yards and verges: bare earth in patches, and grit.
+    colour = mix(colour, colour * vec3(1.12, 0.94, 0.74), smoothstep(0.42, 0.56, cloud));
+    // Pavement slabs, each a little different, with a row of raised yellow ones for blind people.
+    float near = 1.0 - smoothstep(0.08, 0.35, size);
+    vec2 slab = at / 0.62;
+    vec2 seam = (0.5 - abs(fract(slab) - 0.5)) * 0.62;
+    vec3 paving = ${rgb('#808587')} * (1.0 + 0.32 * near * (hash21(floor(slab)) - 0.5));
+    float middle = road.x - ${num((ROAD_HALF + PAVEMENT) / 2)};
+    vec2 studs = fract(at / 0.155) - 0.5;
+    vec3 yellow = ${rgb('#8d7434')} * (0.85 + 0.4 * (1.0 - smoothstep(0.25, 0.35, length(studs))) * (1.0 - smoothstep(0.02, 0.08, size)));
+    paving = mix(paving, yellow, 0.5 * clamp((0.31 - abs(middle)) / road.y + 0.5, 0.0, 1.0));
+    paving *= 1.0 - 0.5 * near * (1.0 - smoothstep(0.012, 0.03 + size, min(seam.x, seam.y)));
+    colour = mix(colour, paving, within(road, ${num(PAVEMENT)}));
+    // Kerb stones, painted black and white in turn.
+    float turn = (at.x + at.y) / 2.4;
+    float stone = clamp((abs(fract(turn) - 0.5) - 0.25) * 2.4 / size + 0.5, 0.0, 1.0);
+    vec3 kerb = mix(${rgb('#a3a7a6')}, mix(${rgb('#34383a')}, ${rgb('#b9bab2')}, stone), 1.0 - smoothstep(0.3, 1.2, size));
+    colour = mix(colour, kerb, within(road, ${num(ROAD_HALF + 0.22)}));
     float tar = within(road, ${num(ROAD_HALF)});
-    colour = mix(colour, ${rgb('#43484c')}, tar);
-    colour = mix(colour, ${rgb('#c9cac0')}, tar * lines);
+    // Tar: worn wheel tracks, square repairs, cracks and iron covers.
+    vec3 black = ${rgb('#43484c')} * (0.86 + 0.28 * grain);
+    float track = 1.0 - smoothstep(0.25, 0.6, abs(abs(road.x - ${num(ROAD_HALF / 2)}) - 0.8));
+    black *= 1.0 - 0.13 * track;
+    vec2 plot = at / vec2(9.0, 7.0);
+    vec2 inside = abs(fract(plot) - 0.5) * vec2(9.0, 7.0);
+    float luck = hash21(floor(plot) + 11.0);
+    vec2 reach = vec2(0.8 + luck * 9.0, 0.6 + fract(luck * 37.0) * 1.6);
+    float repair = step(luck, 0.24) * clamp((reach.x - inside.x) / size + 0.5, 0.0, 1.0) * clamp((reach.y - inside.y) / size + 0.5, 0.0, 1.0);
+    black = mix(black, black * 0.68, repair);
+    float crack = abs(cloud - 0.47);
+    black *= 1.0 - 0.24 * (1.0 - smoothstep(0.002, 0.006 + size * 0.04, crack)) * near * (1.0 - repair);
+    vec2 cell = at / 19.0;
+    float r = length((fract(cell) - 0.5 - (vec2(hash21(floor(cell)), hash21(floor(cell) + 5.0)) - 0.5) * 0.7) * 19.0);
+    float iron = clamp((0.36 - r) / size + 0.5, 0.0, 1.0);
+    vec2 cross = abs(fract(at / 0.12) - 0.5);
+    black = mix(black, vec3(0.05, 0.052, 0.055) * (0.8 + 0.7 * step(0.3, max(cross.x, cross.y)) * near), iron);
+    black *= 1.0 - 0.5 * near * clamp((0.035 - abs(r - 0.4)) / size + 0.5, 0.0, 1.0);
+    colour = mix(colour, black, tar);
+    // Paint has rubbed off in places.
+    colour = mix(colour, ${rgb('#c9cac0')}, tar * lines * (0.5 + 0.5 * smoothstep(0.32, 0.5, grain)) * (1.0 - iron));
+    // Water stands in the hollows, mostly along the kerb.
+    float gutter = 1.0 - smoothstep(0.0, 1.3, abs(road.x - ${num(ROAD_HALF - 0.5)}));
+    puddle = smoothstep(0.56, 0.6, broad + 0.09 * gutter + 0.05 * (grain - 0.5)) * uWet * (1.0 - 0.6 * smoothstep(0.0, 0.4, within(road, ${num(PAVEMENT)}) - tar));
+    colour *= 1.0 - 0.5 * puddle;
     // Uneven patches, so that speed can be felt.
-    return colour * (0.72 + 0.56 * fbm(at * 0.6));
+    return colour * (0.72 + 0.56 * cloud);
   }
 `;
 
@@ -253,6 +319,8 @@ ${PORTALS.map((p) => {
 export const cityUniforms = {
   /** Brightness of the lamps. Goes down in Focus. */
   uLamps: { value: 1 },
+  /** 0 on a dry night and 1 in full rain. */
+  uWet: { value: 0 },
 };
 
 /**
@@ -287,7 +355,7 @@ export function cityMaterial(kind: 'ground' | 'solid' | 'landmark', lamps: DataT
         uniform float uLamps;
         ${GROUND_GLSL}
         ${NOISE}
-        ${kind === 'ground' ? ROADS : HASH + FACADE_FRAGMENT}`,
+        ${kind === 'ground' ? HASH + ROADS : HASH + FACADE_FRAGMENT}`,
       )
       .replace(
         '#include <emissivemap_fragment>',
@@ -297,15 +365,20 @@ export function cityMaterial(kind: 'ground' | 'solid' | 'landmark', lamps: DataT
           float above = vCity.y - hillAt(vCity.xz);
           float street = pools.r * exp(-max(0.0, above) * 0.2) * smoothstep(-1.5, -0.2, above);
           float tunnel = pools.g * (1.0 - smoothstep(-3.0, -1.0, vCity.y));
+          ${kind === 'ground' ? 'street *= 1.0 - 0.6 * puddle;' : ''}
           totalEmissiveRadiance += diffuseColor.rgb * uLamps * (street * vec3(1.5, 0.86, 0.4) + tunnel * vec3(0.72, 0.95, 0.8));
-          ${kind === 'ground' ? '' : 'totalEmissiveRadiance += windowGlow * uLamps;'}
+          ${kind === 'ground' ? `
+          // Puddles mirror the night sky, most when seen from low down, and stretch the light of the lamps.
+          float low = 1.0 - clamp(dot(normalize(vViewPosition), viewMatrix[1].xyz), 0.0, 1.0);
+          float mirror = puddle * (0.06 + 0.94 * pow(low, 4.0));
+          totalEmissiveRadiance += mirror * (vec3(0.03, 0.05, 0.075) + uLamps * pools.r * vec3(0.22, 0.12, 0.05));` : 'totalEmissiveRadiance += windowGlow * uLamps;'}
         }`,
       );
     if (kind === 'ground') {
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <color_fragment>',
         '#include <color_fragment>\ndiffuseColor.rgb *= cityGround(vCity.xz);',
-      );
+      ).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.36, puddle);');
     } else {
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <color_fragment>',
@@ -388,6 +461,9 @@ export function createCityMeshes() {
       const boxes = near[id];
       const mesh = new InstancedMesh(styledBox(box, boxes), solid, boxes.length);
       mesh.castShadow = mesh.receiveShadow = true;
+      const casting = boxes.findLastIndex(castsShadow) + 1;
+      mesh.onBeforeShadow = () => void (mesh.count = casting);
+      mesh.onAfterShadow = () => void (mesh.count = boxes.length);
       for (let i = 0; i < boxes.length; i++) {
         setBox(mesh, i, boxes[i]!);
         if (i % BATCH === BATCH - 1) yield;
@@ -415,6 +491,7 @@ export function createCityMeshes() {
     loader,
     /** Wet ground is darker and shinier. */
     wet(rain: number) {
+      cityUniforms.uWet.value = rain;
       ground.color.setScalar(1 - 0.32 * rain);
       ground.roughness = 0.92 - 0.5 * rain;
       solid.roughness = landmark.roughness = 0.9 - 0.3 * rain;

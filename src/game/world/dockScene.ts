@@ -3,7 +3,7 @@ import { LANDMARKS, STACK_LIGHTS, background, backgroundWindows, palms, trees } 
 import { LAMPS_ON_WALL, type Style, container, containerPictures, warehouse, warehousePictures } from './dockBuildings';
 import { Kit } from './dockKit';
 import { bollard, streetLamp } from './dockMachines';
-import { COMPANIES, LINES, Pictures, cellShape, northFace, pictureTexture } from './dockPictures';
+import { BADGES, LINES, NAMED, Pictures, cellShape, northFace, pictureTexture } from './dockPictures';
 import { type WallLamp, dockMaterial, pictureMaterial } from './dockSurfaces';
 import type { GlowPoint } from './Glows';
 import { BOAT, BOLLARDS, CONTAINER, CONTAINERS, CRANES, FIBRE_BOATS, FLEET, GATEWAY, LAMPS, LORRIES, type Placed, WAREHOUSES, WATER_LEVEL } from './pier9';
@@ -80,7 +80,7 @@ export function makeDockside(nodes: VizagNodes) {
     copies(build((k) => warehouse(k, style, false, isOpen(mine[0]!.i))), lamplit, mine.map((m) => m.frame), mine.map((m) => tints[m.i % tints.length]!));
   }
   houses.forEach((frame, i) => {
-    warehousePictures(glass, paint, frame, styleOf(i), COMPANIES[(i * 5 + 1) % COMPANIES.length]!, i, isOpen(i));
+    warehousePictures(glass, paint, frame, styleOf(i), NAMED[[1, 4].indexOf(i)] ?? null, i, isOpen(i));
     for (const l of LAMPS_ON_WALL) glows.push({ at: inWorld({ ...l, at: [l.at[0], l.at[1] - 0.02, l.at[2] - 0.03] }, frame).at, size: 1.5, colour: '#ffb765' });
   });
 
@@ -90,17 +90,20 @@ export function makeDockside(nodes: VizagNodes) {
     const mine = boxes.filter((c) => c.solid === near);
     copies(build((k) => container(k, near)), plain, mine.map((c) => c.frame), mine.map((c) => c.colour), { shadow: near, mirror: near });
   }
-  boxes.forEach((c, i) => containerPictures(paint, c.frame, i, LINES[(i * 5 + 2) % LINES.length]!, c.solid));
+  boxes.forEach((c, i) => {
+    // About one in eight has a name, and one in three only a badge.
+    const name = i % 8 === 0 ? LINES[(i / 8) % LINES.length]! : null;
+    containerPictures(paint, c.frame, i, name, i % 3 === 1 ? BADGES[i % BADGES.length]! : null, c.solid);
+  });
 
   // The two cranes beside the yard.
   const models = (name: VizagModel, places: readonly Matrix4[], colours?: readonly string[], options?: { shadow?: boolean; mirror?: boolean }) =>
     copies(vizagShape(nodes, name), plain, places, colours, options);
   const cranes = CRANES.map((c) => placed(c));
   models('quay-crane', cranes);
-  cranes.forEach((frame, i) => {
+  cranes.forEach((frame) => {
     for (const [z, turn] of [[-5.58, 0], [5.58, Math.PI]] as const) {
-      for (const x of [-6, 6]) paint.put(`n${i + 2}`, 0.8, 1.2, northFace(frame, x, 5.4, z, turn), { age: 0.2, tint: '#e8e2d0' });
-      paint.put('danger', 2.2, 0.94, northFace(frame, 0, 9, z * 0.985, turn), { age: 0.2 });
+      for (const x of [-6, 6]) paint.put('hazard', 0.5, 2.6, northFace(frame, x, 2.2, z, turn), { age: 0.3 });
       for (const x of [-4, 4]) glows.push({ at: new Vector3(x, 31.4, z).applyMatrix4(frame).toArray(), size: 3.6, colour: '#ffc27a' });
     }
     glows.push({ at: new Vector3(3.4, 32.1, -2.5).applyMatrix4(frame).toArray(), size: 2.2, colour: '#ffbf72' });
@@ -109,13 +112,6 @@ export function makeDockside(nodes: VizagNodes) {
   // Street lamps and bollards.
   copies(build(streetLamp), plain, LAMPS.map((l) => placed(l)), undefined, { shadow: true });
   copies(build(bollard), plain, BOLLARDS.map((b) => placed(b)), undefined, { shadow: true });
-  LAMPS.forEach((l, i) => {
-    const frame = placed(l);
-    // The number faces the light; a small notice is on the other side of a few posts.
-    paint.put(`plate${i % 6}`, 0.15, 0.1, northFace(frame, 0, 1.75, -0.07), { age: 0.1 });
-    if (i % 3 === 1) paint.put(i % 2 ? 'deep' : 'smoking', 0.42, 0.24, northFace(frame, 0, 2.38, -0.082), { age: 0.12 });
-  });
-
   // The trawler beside the pier, and the rest of the fleet.
   const boat = placed(BOAT, WATER_LEVEL);
   const wet = keep(dockMaterial({ roughness: 0.5, lamps: DECK_LAMPS }));
@@ -125,13 +121,11 @@ export function makeDockside(nodes: VizagNodes) {
   for (const frame of [boat, ...fleet.map((f) => f.frame)]) for (const l of DECK_LAMPS) glows.push({ at: inWorld(l, frame).at, size: 1.3, colour: '#ffca80' });
   // Only she is ready to sail, so only she shows red and green.
   for (const [x, colour] of [[-0.5, '#ff2a14'], [0.5, '#18c46a']] as const) glows.push({ at: new Vector3(x, 5.18, 2.12).applyMatrix4(boat).toArray(), size: 0.7, colour });
-  // Her name and number are on boards along the cabin.
+  // Her name is on a board along the cabin.
   for (const s of [-1, 1]) {
     const board = boat.clone().multiply(new Matrix4().makeRotationY((-s * Math.PI) / 2));
     paint.put('boat', 1.9, 1.9 / cellShape('boat'), northFace(board, 0, 1.36, -1.036).multiply(new Matrix4().makeTranslation(s * 1.45, 0, 0)), { age: 0.12, tint: '#2b3a40' });
-    paint.put('boatnumber', 0.9, 0.9 / cellShape('boatnumber'), northFace(board, 0, 2.56, -1.036).multiply(new Matrix4().makeTranslation(s * 1.7, 0, 0)), { age: 0.12, tint: '#2b3a40' });
   }
-  paint.put('port', 1.5, 1.5 / cellShape('port'), boat.clone().multiply(new Matrix4().setPosition(0, 0.68, 5.515)), { age: 0.12 });
   models('fibre-boat', FIBRE_BOATS.map((f) => placed(f, WATER_LEVEL)), FIBRE_BOATS.map((f) => f.colour));
 
   // Two supply ships at anchor before the hill.

@@ -220,6 +220,20 @@ export const BENCH: Placed = { x: -6.35, z: -7.5, yaw: 0 };
 export const BIN: Placed = { x: -6.4, z: -9.1, yaw: 0 };
 export const GENERATOR: Placed = { x: -6, z: -55.8, yaw: 0 };
 
+/** Working clutter round the edges of the yard, away from people, clues and the way in. `size` is its solid box. */
+export const CLUTTER: readonly (Placed & { kind: 'pallets' | 'drums' | 'reel' | 'tarp' | 'pipes' | 'cones'; size: Vec3 })[] = [
+  { kind: 'tarp', x: -20.5, z: 31.9, yaw: 0.06, size: [2.6, 1.5, 1.8] },
+  { kind: 'pallets', x: -16.4, z: 33.6, yaw: 0.1, size: [1.3, 1.3, 1.2] },
+  { kind: 'reel', x: -13.9, z: 33.9, yaw: 1.2, size: [1.5, 1.5, 1.5] },
+  { kind: 'drums', x: -30.2, z: 10.6, yaw: 0.3, size: [1.4, 0.95, 1.4] },
+  { kind: 'pipes', x: -30.6, z: 5.6, yaw: 0, size: [1.1, 0.8, 4.2] },
+  { kind: 'reel', x: 30.6, z: 21.4, yaw: 0.2, size: [1.5, 1.5, 1.5] },
+  { kind: 'drums', x: 14.4, z: 34.4, yaw: 2, size: [1.4, 0.95, 1.4] },
+  { kind: 'pallets', x: 30.7, z: 15.2, yaw: 1.5, size: [1.3, 1.3, 1.3] },
+  { kind: 'tarp', x: 30.2, z: 11.6, yaw: 1.62, size: [2.2, 1.5, 2.6] },
+  { kind: 'cones', x: 10.6, z: 33.9, yaw: 0, size: [1.5, 0.6, 0.4] },
+];
+
 /** The scene of the search. */
 export const BODY: Placed = { x: 0.2, z: -61.15, yaw: 0 };
 /** Holds the tide gauge. The nine lines are on its south side, and the winch beside it lifts the gauge's float. */
@@ -272,6 +286,7 @@ export const PIER_BOXES: readonly BoxSpec[] = [
   ...FISH_BOXES.map((b, i) => solid(`fish-boxes-${i}`, b, [0.8, b.high * 0.24, 0.5])),
   solid('lobster-pots', { x: -16.2, z: 0.96, yaw: 0 }, [1.5, 0.5, 0.5]),
   solid('crates', { x: -6.22, z: -22.48, yaw: 0 }, [0.85, 1.4, 1.8]),
+  ...CLUTTER.map((c, i) => solid(`clutter-${i}`, c, c.size)),
   solid('bench', BENCH, [0.6, 0.8, 1.7]),
   solid('bin', BIN, [0.44, 0.8, 0.44]),
   solid('generator', GENERATOR, [0.5, 0.6, 0.7]),

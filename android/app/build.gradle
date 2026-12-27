@@ -8,8 +8,8 @@ android {
         minSdk 26
         targetSdk 36
         // Raise both for every version that is given to players.
-        versionCode 2
-        versionName '0.2.0'
+        versionCode 3
+        versionName '0.3.0'
     }
     // The exported game. Next.js keeps its files in _next, which Android would leave out by default.
     sourceSets { main { assets.srcDirs = ['../../.next-android'] } }

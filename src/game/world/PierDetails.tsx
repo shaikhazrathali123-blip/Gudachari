@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { type BufferGeometry, BoxGeometry, CylinderGeometry, TorusGeometry } from 'three';
+import { type BufferGeometry, BoxGeometry, CylinderGeometry, PlaneGeometry, TorusGeometry } from 'three';
 import { Parts } from './parts';
-import { BENCH, BIN, BOAT, CRATES, FISH_BOXES, GENERATOR, LOBSTER_POTS, PIER, WATER_LEVEL, WORK_LIGHT } from './pier9';
+import { BENCH, BIN, BOAT, CLUTTER, CRATES, FISH_BOXES, GENERATOR, LOBSTER_POTS, PIER, WATER_LEVEL, WORK_LIGHT } from './pier9';
 import { weathered } from './weathered';
 
 type P = readonly [number, number, number];
@@ -37,6 +37,74 @@ function lifebuoy(p: Parts, x: number, z: number, turn: number) {
   p.box([0.62, 0.86, 0.03], [x, 1.02, z], '#c9c9c0', [0, turn, 0]);
   for (let i = 0; i < 8; i++) p.ring(0.25, 0.05, [x + out[0], 1.02, z + out[1]], i % 2 ? '#d8d6cc' : '#b3321f', [0, turn, (i * Math.PI) / 4], 8, 4, Math.PI / 4);
   p.ring(0.31, 0.008, [x + out[0], 1.02, z + out[1]], '#d8cfae', [0, turn, 0], 5, 28);
+}
+
+/** One pile of working clutter, built round its own middle and then turned into place. */
+function clutter(wood: Parts, things: Parts, { kind, x, z, yaw }: (typeof CLUTTER)[number]) {
+  const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
+  const at = (a: number, b: number, d: number): P => [x + a * c + d * s, b, z - a * s + d * c];
+  const box = (into: Parts, size: P, a: number, b: number, d: number, colour: string, turn = 0) => into.box(size, at(a, b, d), colour, [0, yaw + turn, 0]);
+  const drum = (a: number, d: number, colour: string) => {
+    const [dx, , dz] = at(a, 0, d);
+    things.add(new CylinderGeometry(0.285, 0.285, 0.88, 18).translate(dx, 0.44, dz), colour);
+    for (const y of [0.02, 0.3, 0.59, 0.87]) things.ring(0.287, 0.013, [dx, y, dz], colour, [Math.PI / 2, 0, 0], 5, 18);
+    things.add(new CylinderGeometry(0.035, 0.035, 0.02, 8).translate(dx + 0.17, 0.89, dz), '#8d9294');
+  };
+  if (kind === 'pallets') {
+    for (let i = 0; i < 8; i++) {
+      const turn = Math.sin(i * 7 + x) * 0.05;
+      for (let j = 0; j < 6; j++) box(wood, [0.13, 0.02, 1.1], -0.48 + j * 0.19, 0.13 + i * 0.15, 0, j % 2 ? '#7a6448' : '#87704f', turn);
+      for (const d of [-0.46, 0, 0.46]) box(wood, [1.1, 0.1, 0.09], 0, 0.06 + i * 0.15, d, '#685540', turn);
+    }
+  } else if (kind === 'drums') {
+    drum(-0.32, -0.28, '#2f5a70');
+    drum(0.32, -0.3, '#8a4526');
+    drum(0.02, 0.3, '#2f5a70');
+  } else if (kind === 'reel') {
+    // A cable drum on its side edge: two wooden wheels with black cable between them.
+    for (const d of [-0.42, 0.42]) {
+      const [rx, , rz] = at(0, 0, d);
+      wood.add(new CylinderGeometry(0.72, 0.72, 0.06, 26).rotateX(Math.PI / 2).rotateY(yaw).translate(rx, 0.73, rz), '#7d6a4c');
+      wood.ring(0.66, 0.03, [rx, 0.73, rz], '#5e4d37', [0, yaw, 0], 4, 26);
+      things.add(new CylinderGeometry(0.07, 0.07, 0.09, 10).rotateX(Math.PI / 2).rotateY(yaw).translate(rx, 0.73, rz), '#3a4144');
+    }
+    for (let i = 0; i < 11; i++) {
+      const [rx, , rz] = at(0, 0, -0.36 + i * 0.072);
+      things.ring(0.5 + (i % 2) * 0.012, 0.038, [rx, 0.73, rz], '#16191b', [0, yaw, 0], 6, 24);
+    }
+  } else if (kind === 'pipes') {
+    for (const [a, y] of [[-0.36, 0.17], [0, 0.17], [0.36, 0.17], [-0.18, 0.47], [0.18, 0.47]] as const) {
+      things.bar(at(a, y, -2), at(a, y, 2), 0.165, y > 0.3 ? '#7b8286' : '#6d4a34', 12);
+      for (const e of [-2.003, 2.003]) things.bar(at(a, y, e - 0.002), at(a, y, e + 0.002), 0.135, '#090a0b', 12);
+    }
+    for (const d of [-1.2, 1.2]) {
+      box(wood, [1.15, 0.09, 0.1], 0, 0.0, d, '#685540');
+      for (const e of [-0.56, 0.56]) things.bar(at(e, 0, d), at(e, 0.6, d), 0.025, '#3a4144', 6);
+    }
+  } else if (kind === 'cones') {
+    for (const a of [-0.5, 0, 0.5]) {
+      const [cx, , cz] = at(a, 0, 0);
+      box(things, [0.34, 0.035, 0.34], a, 0.018, 0, '#1b1d1f', a);
+      things.add(new CylinderGeometry(0.025, 0.13, 0.5, 14).translate(cx, 0.28, cz), '#c4501c');
+      things.add(new CylinderGeometry(0.065, 0.09, 0.12, 14).translate(cx, 0.33, cz), '#dcdcd4');
+    }
+  } else {
+    // Goods under a blue sheet that hangs in folds and is tied down.
+    const [w, h, d] = [1.1, 1.25, 0.75];
+    const sheet = new PlaneGeometry(2, 2, 44, 34).rotateX(-Math.PI / 2);
+    const p = sheet.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      const [u, v] = [p.getX(i) * 2.05, p.getZ(i) * 2.2];
+      const over = Math.max(Math.abs(u) - 1, Math.abs(v) - 1, 0);
+      const fold = Math.sin(u * 9 + v * 2) * 0.03 + Math.sin(v * 11 + u) * 0.03;
+      const out = Math.min(1, over * 3) * (0.05 + fold);
+      const y = Math.max(0.03, h - over * 1.22 + (over ? 0 : Math.sin(u * 3.1) * Math.cos(v * 2.7) * 0.07));
+      p.setXYZ(i, Math.max(-1, Math.min(1, u)) * w * (1 + out), y, Math.max(-1, Math.min(1, v)) * d * (1 + out));
+    }
+    sheet.computeVertexNormals();
+    things.add(sheet.rotateY(yaw).translate(x, 0, z), '#2a5a86');
+    for (const e of [-0.5, 0.5]) things.rope([at(e * w * 1.2, 0.05, -d * 1.12), at(e * w * 1.2, h + 0.03, -d * 0.98), at(e * w * 1.2, h + 0.09, 0), at(e * w * 1.2, h + 0.03, d * 0.98), at(e * w * 1.2, 0.05, d * 1.12)], 0.012, ROPE);
+  }
 }
 
 function harbour(): { wood: BufferGeometry; things: BufferGeometry } {
@@ -132,6 +200,8 @@ function harbour(): { wood: BufferGeometry; things: BufferGeometry } {
   things.box([0.52, 0.35, 0.035], [kx, 0.31, kz - 0.215], '#a7adb1', [-0.22, 0, 0]);
   for (let i = 0; i < 6; i++) things.add(new CylinderGeometry(0.018, 0.018, 0.09, 8).translate(kx - 0.18 + i * 0.05, 0.17, kz - 0.06), i % 2 ? '#c9d2d6' : '#d58b2a');
   things.box([0.14, 0.05, 0.09], [kx + 0.15, 0.16, kz + 0.02], '#e7e4da');
+
+  for (const c of CLUTTER) clutter(wood, things, c);
 
   // Iron drain covers in the yard, and cleats along the pier.
   for (const [x, z] of [[-12, 18], [13, 22], [-3, 27.5]] as const) {
