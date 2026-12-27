@@ -7,6 +7,7 @@ import { CURRENT } from '@/content/current';
 import { type Save, readSaves } from '../core/saves';
 import { goSideways, openedAsApp } from '../core/screen';
 import { useGame } from '../core/store';
+import { Trailer } from './Trailer';
 import { usePadNavigation } from './usePadNavigation';
 
 const STORIES = Object.values(CASES).filter((c) => !c.mission.practice);
@@ -26,7 +27,8 @@ export function StartScreen({ onStart }: { onStart: (mission: string, save: Save
     ].filter((l) => l.cases.length > 0),
   );
   const touch = useGame((s) => s.touch);
-  usePadNavigation();
+  // The only thing here to go back from is the trailer.
+  usePadNavigation(() => document.querySelector<HTMLDialogElement>('dialog[open]')?.close());
 
   useEffect(() => {
     let open = true;
@@ -82,6 +84,7 @@ export function StartScreen({ onStart }: { onStart: (mission: string, save: Save
             <h1>{THIS_WEEK.mission.title}</h1>
             <p>{CURRENT.teaser}</p>
             {buttons(THIS_WEEK.mission.id)}
+            {CURRENT.trailer && <Trailer film={CURRENT.trailer} title={THIS_WEEK.mission.title} />}
           </section>
         )}
 

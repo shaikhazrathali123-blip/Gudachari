@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
             Map.entry("html", "text/html"), Map.entry("js", "text/javascript"), Map.entry("css", "text/css"),
             Map.entry("json", "application/json"), Map.entry("txt", "text/plain"), Map.entry("svg", "image/svg+xml"),
             Map.entry("webp", "image/webp"), Map.entry("png", "image/png"), Map.entry("ico", "image/x-icon"),
-            Map.entry("woff2", "font/woff2"), Map.entry("mp3", "audio/mpeg"), Map.entry("wasm", "application/wasm"),
+            Map.entry("woff2", "font/woff2"), Map.entry("mp3", "audio/mpeg"), Map.entry("mp4", "video/mp4"), Map.entry("wasm", "application/wasm"),
             Map.entry("glb", "model/gltf-binary"));
 
     private WebView web;
