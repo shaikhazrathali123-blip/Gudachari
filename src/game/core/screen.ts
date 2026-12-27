@@ -8,5 +8,5 @@ export async function goSideways(): Promise<void> {
   }
 }
 
-/** True when the game was opened from its own icon on the home screen. */
-export const openedAsApp = () => window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+/** True when the game was opened from its own icon on the home screen, or is the Android app. */
+export const openedAsApp = () => !!process.env.OFFLINE || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;

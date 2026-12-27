@@ -22,6 +22,7 @@ To see the city, choose Explore Port Verity on the start screen. M opens the map
 - The film look (glow, contact shadows, colours) is in `src/game/core/CinematicCamera.tsx`. The values to tune are in `LOOK` at the top.
 - Detailed people are made by `blender/people` from settings in `people.json`. Run `node blender/people/build.mjs rhea --preview` (or another name from that file), then copy the GLB it makes into `public/assets/models/people`. It needs the MPFB add-on and CC0 asset packs in `~/.cache/ninth-tide-art`.
 - The city is plain data in `src/game/world/city.ts`. Districts load and unload by distance (`streaming.ts`), and vehicles are described in `src/game/vehicles/specs.ts`.
-- Solutions are in `src/server` and never go to the browser.
+- Solutions are in `src/server` and never go to the browser. The Android app is the exception: it plays without a network, so it carries them.
+- To make the Android app, run `npm run android`. It writes `gudachari.apk`, and needs Android Studio. Run `npm run build` again before `npm start`, because both use `.next`. Raise `versionCode` in `android/app/build.gradle` for every new version.
 - To play on a phone, run `npm run build` and `npm start`, then open `http://<this computer's address>:3000/play` on a phone on the same Wi-Fi.
 - Add `?fps=30` to the /play address to check that the game plays the same at a lower frame rate.

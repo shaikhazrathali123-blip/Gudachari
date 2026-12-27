@@ -1,5 +1,11 @@
 node_modules
 .next
+.next-android
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+*.apk
 next-env.d.ts
 *.tsbuildinfo
 .env*

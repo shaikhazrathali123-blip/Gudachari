@@ -5,14 +5,27 @@ import { useCase } from './caseStore';
 
 /** Everything that asks the server how the case ends. The browser never holds the solution. */
 
+/**
+ * The Android app plays without a network, so it carries the backend routes and calls them directly.
+ * The imports must stay inside this `if`. That is what keeps the solutions out of the website.
+ */
+async function post(path: string, init: RequestInit): Promise<Response> {
+  if (process.env.OFFLINE) {
+    const { POST } = path === '/api/accuse' ? await import('@/app/api/accuse/route') : await import('@/app/api/faceoff/route');
+    return POST(new Request(new URL(path, window.location.origin), init));
+  }
+  return fetch(path, init);
+}
+
 async function ask(path: string, body: object): Promise<unknown> {
   const { content, state } = useCase.getState();
-  const response = await fetch(path, {
+  const init: RequestInit = {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ mission: content!.mission.id, clues: state.clues, flags: state.flags, ...body }),
     signal: AbortSignal.timeout(10_000),
-  });
+  };
+  const response = await post(path, init);
   if (!response.ok) throw new Error(`${path} failed: ${response.status}`);
   return response.json();
 }

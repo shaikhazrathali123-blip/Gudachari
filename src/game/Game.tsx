@@ -188,6 +188,15 @@ export default function Game() {
     }
   };
 
+  /** Leaves the open screen, or pauses, or goes on playing. */
+  const back = () => {
+    const { phase: now } = useGame.getState();
+    if (now === 'playing' && !isLive()) closePanel();
+    else if (now === 'playing') pause();
+    // One press of Escape can both release the mouse and arrive as a key. Do not undo the pause.
+    else if (now === 'paused' && performance.now() - pausedAt.current > 300) play();
+  };
+
   const [input] = useState(
     () =>
       new InputManager({
@@ -196,16 +205,13 @@ export default function Game() {
         active: isLive,
         driving: () => useGame.getState().driving,
         onAction: (action) => {
-          const { phase: now, debug } = useGame.getState();
+          const { debug } = useGame.getState();
           if (action === 'debug') return useGame.getState().set({ debug: !debug });
           if (action === 'interact') return interact();
           if (action === 'board') return useGame.getState().set({ panel: 'board', target: null });
           if (action === 'map') return openMap();
           if (action === 'shove' || action === 'arrest' || action === 'fire') return life.act?.(action);
-          if (now === 'playing' && !isLive()) closePanel();
-          else if (now === 'playing') pause();
-          // One press of Escape can both release the mouse and arrive as a key. Do not undo the pause.
-          else if (now === 'paused' && performance.now() - pausedAt.current > 300) play();
+          back();
         },
       }),
   );
@@ -221,6 +227,13 @@ export default function Game() {
       pause();
       void saveNow();
     };
+    // The Android app sends this for the phone's Back button, and closes when nobody here has used it.
+    const onBack = (e: Event) => {
+      const { phase: now } = useGame.getState();
+      if (now !== 'playing' && now !== 'paused') return;
+      e.preventDefault();
+      back();
+    };
     const onTouch = (e: PointerEvent) => {
       unlockSound();
       if (e.pointerType === 'touch' && !useGame.getState().touch) useGame.getState().set({ touch: true });
@@ -230,6 +243,7 @@ export default function Game() {
       const known = Object.values(useSettings.getState().bindings).includes(e.code);
       if (known && useGame.getState().touch) useGame.getState().set({ touch: false });
     };
+    window.addEventListener('app-back', onBack);
     window.addEventListener('pointerdown', onTouch, { capture: true });
     window.addEventListener('keydown', onKey, { capture: true });
     const stopAutosave = startAutosave();
@@ -264,6 +278,7 @@ export default function Game() {
       stopGame();
       stopCase();
       leaveCase();
+      window.removeEventListener('app-back', onBack);
       window.removeEventListener('pointerdown', onTouch, { capture: true });
       window.removeEventListener('keydown', onKey, { capture: true });
       document.removeEventListener('pointerlockchange', onLock);

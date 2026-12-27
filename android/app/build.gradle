@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.gudachari.game'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.gudachari.game'
+        minSdk 26
+        targetSdk 36
+        // Raise both for every version that is given to players.
+        versionCode 1
+        versionName '0.1.0'
+    }
+    // The exported game. Next.js keeps its files in _next, which Android would leave out by default.
+    sourceSets { main { assets.srcDirs = ['../../.next-android'] } }
+    androidResources { ignoreAssetsPattern '!.git:!.DS_Store' }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Good for installing by hand. Google Play needs a key of its own.
+            signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
